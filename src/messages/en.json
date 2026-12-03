@@ -1,0 +1,86 @@
+{
+  "app": {
+    "name": "Leadership Journey",
+    "tagline": "Bilingual, gamified leadership onboarding",
+    "footerNote": "The rubber duck has approved this message."
+  },
+  "nav": {
+    "home": "Home",
+    "chat": "AI chat",
+    "admin": "Admin",
+    "login": "Sign in",
+    "logout": "Sign out"
+  },
+  "language": {
+    "label": "Language",
+    "en": "English",
+    "cs": "Czech"
+  },
+  "common": {
+    "loading": "Loading…",
+    "error": "Something went wrong",
+    "retry": "Retry",
+    "signedInAs": "Signed in as",
+    "notSignedIn": "Not signed in"
+  },
+  "home": {
+    "title": "Welcome to Leadership Journey",
+    "subtitle": "This page is an integration smoke test: localization, authentication, tRPC and styling. It is meant to be replaced by the real product.",
+    "publicApi": {
+      "title": "Public tRPC",
+      "description": "Calls health.ping without authentication.",
+      "ok": "Reachable"
+    },
+    "identity": {
+      "title": "Your identity",
+      "description": "Resolved through Payload authentication via the auth boundary.",
+      "signedInAs": "Signed in as {email}",
+      "role": "Role: {role}",
+      "notSignedIn": "You are not signed in.",
+      "goToLogin": "Go to sign in"
+    },
+    "protected": {
+      "title": "Protected tRPC",
+      "description": "Calls demo.secured, which requires any signed-in user.",
+      "requiresAuth": "Sign in to call this procedure.",
+      "hello": "Server says: {message}"
+    },
+    "admin": {
+      "title": "Admin-only tRPC",
+      "description": "Calls admin.stats, which requires the admin role.",
+      "requiresAdmin": "This procedure requires the admin role.",
+      "users": "Users: {count}"
+    },
+    "locale": {
+      "title": "Locale-aware tRPC",
+      "description": "Calls demo.locale with a validated locale input.",
+      "date": "Server-formatted date: {date}"
+    },
+    "ai": {
+      "title": "AI status",
+      "description": "Checks whether the AI subsystem is configured.",
+      "enabled": "Enabled (model: {model})",
+      "disabled": "Disabled. Set AI_ENABLED=true in .env to try it.",
+      "tryIt": "Open AI chat"
+    },
+    "adminPanel": "Open Payload admin"
+  },
+  "login": {
+    "title": "Sign in",
+    "subtitle": "Use one of the demo accounts created by the seed script.",
+    "email": "Email",
+    "password": "Password",
+    "submit": "Sign in",
+    "submitting": "Signing in…",
+    "failed": "Sign in failed. Please check your credentials.",
+    "success": "Welcome back!"
+  },
+  "chat": {
+    "title": "AI chat",
+    "subtitle": "Minimal authenticated streaming test view.",
+    "disabled": "AI is not configured. Set AI_ENABLED=true and provider settings in .env to enable it.",
+    "placeholder": "Say something…",
+    "send": "Send",
+    "error": "The chat request failed. Please check that AI is configured correctly."
+  }
+}

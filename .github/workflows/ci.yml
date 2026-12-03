@@ -1,0 +1,53 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  quality:
+    name: Lint, types and production build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build CI image (shared Dockerfile stages)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: ci
+          load: true
+          tags: leadership-journey:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      # Placeholder values: generation and checks must never need real
+      # secrets or database connectivity.
+      - name: Validate generated Payload artifacts are committed and current
+        run: |
+          docker run --rm \
+            -e DATABASE_URL=postgresql://ci:ci@127.0.0.1:5432/ci \
+            -e PAYLOAD_SECRET=ci-placeholder-secret-0000000000000000000000 \
+            leadership-journey:ci \
+            sh -c "cp src/payload-types.ts /tmp/payload-types.expected.ts \
+                   && cp 'src/app/(payload)/admin/importMap.js' /tmp/importMap.expected.js \
+                   && pnpm generate:all \
+                   && diff -u /tmp/payload-types.expected.ts src/payload-types.ts \
+                   && diff -u /tmp/importMap.expected.js 'src/app/(payload)/admin/importMap.js' \
+                   && echo 'Generated Payload artifacts are in sync.'"
+
+      - name: ESLint, Prettier check and TypeScript
+        run: docker run --rm leadership-journey:ci pnpm check
+
+      - name: Production build
+        run: |
+          docker run --rm \
+            -e DATABASE_URL=postgresql://ci:ci@127.0.0.1:5432/ci \
+            -e PAYLOAD_SECRET=ci-placeholder-secret-0000000000000000000000 \
+            leadership-journey:ci \
+            pnpm build

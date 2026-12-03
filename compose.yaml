@@ -1,0 +1,60 @@
+name: leadership-journey
+
+services:
+  app:
+    build:
+      context: .
+      target: dev
+    ports:
+      - '3000:3000'
+    env_file:
+      - .env
+    environment:
+      # Inside the Compose network the database hostname is "db".
+      DATABASE_URL: postgresql://${POSTGRES_USER:-leadership}:${POSTGRES_PASSWORD:-development-only}@db:5432/${POSTGRES_DB:-leadership}
+      APP_URL: http://localhost:3000
+      # Git hooks are a host-side concern; never run them in containers.
+      HUSKY: '0'
+    volumes:
+      # Source bind mount for hot reloading.
+      - .:/app
+      # Container-managed dependencies, initialized from the image on first
+      # use. After changing dependencies run:
+      #   docker compose run --rm app pnpm install
+      - app_node_modules:/app/node_modules
+      - pnpm_store:/pnpm/store
+    depends_on:
+      db:
+        condition: service_healthy
+    # Matches the unprivileged image user (uid 1000) to avoid root-owned
+    # files appearing in the repository.
+    user: node
+    stdin_open: true
+    tty: true
+    # Sync dependency volume with the lockfile, then start the dev server.
+    command: sh -c "pnpm install --frozen-lockfile && pnpm dev --hostname 0.0.0.0"
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-leadership}
+      POSTGRES_USER: ${POSTGRES_USER:-leadership}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-development-only}
+    # Localhost-only mapping for host-native development and inspection;
+    # not published to the network.
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - db_data:/var/lib/postgresql
+    healthcheck:
+      test:
+        ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-leadership} -d ${POSTGRES_DB:-leadership}']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  app_node_modules:
+  pnpm_store:

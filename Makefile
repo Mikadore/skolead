@@ -8,6 +8,7 @@ ingest:
 	@echo "TODO: Implement the data pipeline"
 	@exit 1
 
+# Start the development stack (PostgreSQL + Next.js dev server).
+# See README.md "Development with Docker" for first-time setup.
 run:
-	@echo "TODO: Implement the app startup"
-	@exit 1
+	docker compose up

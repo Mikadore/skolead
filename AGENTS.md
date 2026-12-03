@@ -1,29 +1,109 @@
 # Agent instructions
 
-This repository is a hackathon project template. Read README.md before making changes.
+This repository is a hackathon project: a bilingual, gamified leadership onboarding
+platform built on the scaffold documented in README.md. Read README.md before making changes.
 
 ## Working together
 
 - Preserve existing work. Do not discard or overwrite changes made by others.
 - Ask before destructive actions or when a requirement is unclear and cannot be resolved from the repository.
-- Use the stack chosen by the team. Do not impose a framework or package manager.
 - Keep instructions and comments short, accurate and in plain English.
 - Prefer simple solutions that the team can explain and maintain during the hackathon.
 - Check existing project conventions before introducing new dependencies or tools.
 - Keep changes focused on the requested task and update related documentation.
 - Run relevant checks for the changes and report any that could not be run.
 
-## Project rules
+## Architecture
 
-- Keep application code, pipelines, prompts, configuration and setup instructions in the repository.
-- Use relative paths. Do not depend on files or settings found only on one machine.
-- Keep real secrets in .env or another local secret store. Never commit them or hard-code them.
-- Document every required environment variable in .env.example with a dummy value.
-- Use synthetic or mock data only. Do not add real Skoda or personal data.
-- Keep Slack source files unchanged in data/raw/. Generate data/processed/ with the pipeline.
-- Do not commit raw or generated data. Keep the .gitkeep placeholders.
-- Pin dependencies using the chosen stack's lock file where possible.
-- Keep README.md and the setup, ingest and run commands accurate as the project develops.
-- Document a test login using dummy credentials and make its setup reproducible.
-- Include the phrase "the rubber duck has approved this message" in one small piece of user-facing copy.
-- Keep the app usable on common screen sizes and check that text remains readable.
+- Single Next.js 16 App Router modular monolith; no monorepo, no separate backend.
+- Payload CMS 3 is the backend and the sole persistence schema authority (migrations).
+- All persistence uses the existing Payload instance via `getPayloadClient()` from
+  `src/server/payload.ts`. Prefer the Local API; use `payload.db.drizzle` only where
+  the Local API is genuinely insufficient (it bypasses access control - enforce
+  invariants explicitly and never assume Payload transactions).
+- tRPC (`src/server/trpc/`) is the primary application API; Payload's REST/GraphQL
+  endpoints remain for its admin UI and authentication; AI streaming uses
+  `/api/chat` (never wrapped in tRPC).
+- Do not introduce new infrastructure (Redis, queues, Prisma, separate services,
+  DI frameworks) without an explicit requirement.
+- Feature code lives in `src/features/<feature>/`; shared UI in `src/components/`;
+  feature-specific tRPC routers in `src/server/trpc/routers/`.
+
+## Type safety
+
+- Strict TypeScript. Reuse generated Payload types from `src/payload-types.ts`.
+- Shared Zod schemas in `src/schemas/` define runtime contracts; reuse them across
+  tRPC inputs, forms and AI structured output. Do not duplicate domain types.
+- Do not expose unrestricted database records or IDs as mutation inputs without
+  validating access.
+
+## Configuration
+
+- Read deployment configuration through `src/server/config.ts` (`loadConfig`,
+  `getAiConfig`, `loadDemoAuthConfig`). Never read `process.env` in feature code.
+- Update the configuration schema and `.env.example` whenever introducing an
+  environment variable.
+- Keep secrets server-only; never expose configuration objects to the client or API.
+
+## Authentication and authorization
+
+- Resolve identity through `src/server/auth` (`getCurrentUser`, `requireUser`,
+  `requireAdmin`) - never parse cookies or JWTs directly.
+- Enforce authorization in every protected server operation (tRPC procedures,
+  route handlers, server components) and with Payload collection/field access
+  controls. Use `overrideAccess: false` plus the authenticated user for
+  user-scoped Local API calls.
+- Treat direct database access as privileged. Never rely on frontend visibility
+  for authorization.
+
+## Frontend
+
+- Reuse shadcn/ui components (`src/components/ui`) and AI Elements
+  (`src/components/ai-elements`); avoid hand-built primitives.
+- Style with Tailwind v4 and the semantic theme tokens in
+  `src/app/(frontend)/globals.css`.
+- Use TanStack Query (via `useTRPC()`) for server state; avoid new global state.
+- Prefer responsive, accessible interfaces; keep the app usable on common screen sizes.
+
+## Internationalization
+
+- Every user-facing UI string uses next-intl; update BOTH `src/messages/en.json`
+  and `src/messages/cs.json` and keep them structurally consistent.
+- Editable content belongs in localized Payload fields (field-level localization),
+  never duplicated into message catalogs.
+- Use the shared locale type/schema from `src/i18n/config.ts` everywhere.
+- Accept `locale` as validated input in localized queries (per-locale caching).
+
+## Development practices
+
+- Prefer conventional, readable code. Avoid speculative abstraction, unnecessary
+  wrappers, `any`, unsafe casts and suppression directives.
+- Do not introduce dependencies that duplicate existing functionality.
+- Keep changes scoped to the requested feature; avoid modifying unrelated files.
+- Run `pnpm check` (lint, format, typecheck) before completing tasks; commit
+  migrations and regenerate `pnpm generate:all` artifacts whenever persistence
+  schemas change.
+- Keep real secrets in `.env` (never committed). Use synthetic or mock data only;
+  do not add real Skoda or personal data. Keep Slack source files unchanged in
+  `data/raw/` and do not commit raw or generated data.
+- Include the phrase "the rubber duck has approved this message" in user-facing
+  copy where it already exists (see `src/messages/*.json`); keep it intact.
+- Report verification failures honestly.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

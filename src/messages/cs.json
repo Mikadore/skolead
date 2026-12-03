@@ -1,0 +1,86 @@
+{
+  "app": {
+    "name": "Leadership Journey",
+    "tagline": "Dvojjazyčná gamifikovaná leadershipová onboardovací platforma",
+    "footerNote": "The rubber duck has approved this message."
+  },
+  "nav": {
+    "home": "Domů",
+    "chat": "AI chat",
+    "admin": "Administrace",
+    "login": "Přihlásit se",
+    "logout": "Odhlásit se"
+  },
+  "language": {
+    "label": "Jazyk",
+    "en": "Angličtina",
+    "cs": "Čeština"
+  },
+  "common": {
+    "loading": "Načítání…",
+    "error": "Něco se pokazilo",
+    "retry": "Zkusit znovu",
+    "signedInAs": "Přihlášen jako",
+    "notSignedIn": "Nepřihlášen"
+  },
+  "home": {
+    "title": "Vítejte v Leadership Journey",
+    "subtitle": "Tato stránka je integrační smoke test: lokalizace, autentizace, tRPC a stylování. Bude nahrazena skutečným produktem.",
+    "publicApi": {
+      "title": "Veřejné tRPC",
+      "description": "Volá health.ping bez autentizace.",
+      "ok": "Dostupné"
+    },
+    "identity": {
+      "title": "Vaše identita",
+      "description": "Řešeno přes autentizaci Payloadu pomocí autentizační hranice.",
+      "signedInAs": "Přihlášen jako {email}",
+      "role": "Role: {role}",
+      "notSignedIn": "Nejste přihlášeni.",
+      "goToLogin": "Přejít na přihlášení"
+    },
+    "protected": {
+      "title": "Chráněné tRPC",
+      "description": "Volá demo.secured, který vyžaduje přihlášeného uživatele.",
+      "requiresAuth": "Pro volání této procedury se přihlaste.",
+      "hello": "Server odpovídá: {message}"
+    },
+    "admin": {
+      "title": "Pouze pro administrátory",
+      "description": "Volá admin.stats, který vyžaduje roli admin.",
+      "requiresAdmin": "Tato procedura vyžaduje roli administrátora.",
+      "users": "Uživatelé: {count}"
+    },
+    "locale": {
+      "title": "tRPC s lokalizací",
+      "description": "Volá demo.locale s validovaným vstupem jazyka.",
+      "date": "Datum formátované serverem: {date}"
+    },
+    "ai": {
+      "title": "Stav AI",
+      "description": "Kontroluje, zda je AI subsystém nakonfigurován.",
+      "enabled": "Zapnuto (model: {model})",
+      "disabled": "Vypnuto. Pro zapnutí nastavte AI_ENABLED=true v .env.",
+      "tryIt": "Otevřít AI chat"
+    },
+    "adminPanel": "Otevřít administraci Payloadu"
+  },
+  "login": {
+    "title": "Přihlášení",
+    "subtitle": "Použijte jeden z demo účtů vytvořených seed skriptem.",
+    "email": "E-mail",
+    "password": "Heslo",
+    "submit": "Přihlásit se",
+    "submitting": "Přihlašování…",
+    "failed": "Přihlášení se nezdařilo. Zkontrolujte přihlašovací údaje.",
+    "success": "Vítejte zpět!"
+  },
+  "chat": {
+    "title": "AI chat",
+    "subtitle": "Minimální autentizovaný test streamování.",
+    "disabled": "AI není nakonfigurováno. Pro zapnutí nastavte AI_ENABLED=true a nastavení poskytovatele v .env.",
+    "placeholder": "Napište něco…",
+    "send": "Odeslat",
+    "error": "Požadavek na chat selhal. Zkontrolujte, zda je AI správně nakonfigurováno."
+  }
+}
