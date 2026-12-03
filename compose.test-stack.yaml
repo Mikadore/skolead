@@ -1,6 +1,6 @@
 # Ephemeral test stack: a separate Compose project with its own in-memory
 # database, so tests never touch the development or production databases.
-# The test tooling (tests/stack.ts) starts and removes it on every run:
+# The test tooling (tests/global-setup.ts) starts and removes it on every run:
 #
 #   docker compose -f compose.prod.yaml -f compose.test.yaml \
 #     -f compose.test-stack.yaml -p leadership-journey-test ...
@@ -21,10 +21,11 @@ services:
     restart: 'no'
 
   app:
+    # One local test-runner tag shared with migrate, so it is built only once.
     image: !override skolead:test
     build:
       context: .
-      target: runner
+      target: test-runner
     ports: !override
       - '127.0.0.1:3100:3000'
     environment:
@@ -34,9 +35,4 @@ services:
 
   migrate:
     image: !override skolead:test
-    restart: 'no'
-
-  mock-ai:
-    # Reached over the Compose network only; leaves 8787 free for development.
-    ports: !reset []
     restart: 'no'

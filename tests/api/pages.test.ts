@@ -41,6 +41,25 @@ describe('redirects', () => {
     expect(response.headers.get('location')).toBe('/login')
   })
 
+  it('redirects anonymous /home to /login', async () => {
+    const response = await session().request('/home')
+
+    expect(response.status).toBe(307)
+    expect(response.headers.get('location')).toBe('/login')
+  })
+
+  it('serves /home to a signed-in user until they sign out', async () => {
+    const user = await createDisposableUser(adminSession, { name: 'Home test user' })
+    expect((await user.session.request('/home')).status).toBe(200)
+    const oldCookie = `payload-token=${user.session.cookieValue('payload-token')}`
+
+    await user.session.logout()
+
+    const response = await session().request('/home', { headers: { cookie: oldCookie } })
+    expect(response.status).toBe(307)
+    expect(response.headers.get('location')).toBe('/login')
+  })
+
   it('redirects signed-in /login back to /', async () => {
     const response = await redirectsUser.session.request('/login')
 

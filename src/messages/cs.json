@@ -90,5 +90,40 @@
     "placeholder": "Napište něco…",
     "send": "Odeslat",
     "error": "Požadavek na chat selhal. Zkontrolujte, zda je AI správně nakonfigurováno."
+  },
+  "sidebar": {
+    "tagline": "Onboarding nových lídrů",
+    "navLabel": "Hlavní navigace",
+    "openMenu": "Otevřít menu",
+    "closeMenu": "Zavřít menu",
+    "menu": "Menu",
+    "nav": {
+      "home": "Domů",
+      "learn": "Učení",
+      "timeline": "Časová osa",
+      "myTeam": "Můj tým",
+      "knowledgeBase": "Znalostní báze",
+      "lessonStudio": "Studio lekcí",
+      "hrBadge": "HR"
+    },
+    "streak": {
+      "title": "{days, plural, one {# den} few {# dny} other {# dní}} v řadě",
+      "progress": "Den {day} z prvních {total}"
+    },
+    "roles": {
+      "admin": "Administrátor",
+      "user": "Uživatel"
+    }
+  },
+  "appHome": {
+    "title": "Ahoj světe",
+    "sampleHeading": "Ukázková sekce {number}",
+    "sampleText": "Toto je zástupný text pro vyzkoušení posouvání stránky. Nový lídr tráví první týdny seznamováním s týmem, poznáváním toho, jak se přijímají rozhodnutí, a domlouváním priorit se svým nadřízeným. Malé pravidelné návyky — týdenní schůzka jeden na jednoho, krátká retrospektiva, jasný písemný plán — budují důvěru rychleji než velká oznámení. Posuňte stránku dolů a horní lišta se na telefonu skryje, posuňte ji nahoru a lišta se vrátí."
+  },
+  "placeholder": {
+    "label": "Ukázka",
+    "soon": "Brzy",
+    "soonHint": "Tato stránka zatím není hotová",
+    "notice": "Zástupná stránka: vše označené „Ukázka“ je ukázkový obsah nebo ukázková data a odkazy označené „Brzy“ vedou na stránky, které zatím nejsou hotové."
   }
 }

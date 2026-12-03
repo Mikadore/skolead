@@ -19,6 +19,9 @@ export const baseUrl = 'http://localhost:3100'
 /** `TEST_KEEP_STACK=1` leaves the test stack running after the run (debugging, CI logs). */
 export const keepStack = process.env.TEST_KEEP_STACK === '1'
 
+/** `TEST_PROFILE=1` prints stack setup and teardown phase timings. */
+export const profileTestRun = process.env.TEST_PROFILE === '1'
+
 /**
  * Demo account credentials, read from the same variables `pnpm db:seed` uses.
  * Never send wrong passwords to these accounts: Payload locks accounts after

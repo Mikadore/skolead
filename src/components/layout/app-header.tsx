@@ -29,7 +29,7 @@ export async function AppHeader() {
 
         <nav className="flex items-center gap-1 sm:gap-2">
           <Button asChild variant="ghost" size="sm">
-            <Link href="/">{t('home')}</Link>
+            <Link href="/home">{t('home')}</Link>
           </Button>
           {user ? (
             <Button asChild variant="ghost" size="sm">

@@ -39,6 +39,8 @@ export const Users: CollectionConfig = {
     // administrators (or the seed script).
     create: isAdmin,
     delete: isAdmin,
+    // Clears the failed-login lockout. Payload's default allows any signed-in user.
+    unlock: isAdmin,
     read: isSelfOrAdmin,
     update: isSelfOrAdmin,
   },
