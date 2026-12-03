@@ -39,8 +39,8 @@ function useHiddenOnScrollDown(): boolean {
 }
 
 /**
- * Page frame with the app sidebar: a fixed column on medium screens and up.
- * On small screens a top bar (hidden while scrolling down) opens the sidebar
+ * Page frame with the app sidebar: a fixed column on large screens and up.
+ * On narrower screens a top bar (hidden while scrolling down) opens the sidebar
  * in a sheet.
  */
 export function AppShell({
@@ -53,14 +53,14 @@ export function AppShell({
 
   return (
     <div className="flex min-h-dvh">
-      <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 md:block">
+      <aside className="sticky top-0 hidden h-dvh w-72 shrink-0 lg:block">
         <AppSidebar {...sidebarProps} />
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
         <header
           className={cn(
-            'sticky top-0 z-40 flex items-center justify-between gap-2 bg-sidebar py-2 pr-4 pl-2 text-sidebar-foreground transition-transform duration-300 motion-reduce:transition-none md:hidden',
+            'sticky top-0 z-40 flex items-center justify-between gap-2 bg-sidebar py-2 pr-4 pl-2 text-sidebar-foreground transition-transform duration-300 motion-reduce:transition-none lg:hidden',
             scrolledAway && !open && '-translate-y-full',
           )}
         >
