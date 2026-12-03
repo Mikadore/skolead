@@ -7,6 +7,7 @@ import { buildConfig } from 'payload'
 import { fileURLToPath } from 'node:url'
 
 import { locales, defaultLocale, localeLabels } from '@/i18n/config'
+import { adminTranslations } from '@/i18n/admin-translations'
 import { Users } from './collections/Users'
 import { loadConfig } from './server/config'
 
@@ -28,13 +29,18 @@ export default buildConfig({
     importMap: {
       baseDir: path.resolve(dirname),
     },
+    components: {
+      actions: ['/components/admin/admin-header-actions#AdminHeaderActions'],
+    },
   },
 
   // Payload admin interface languages. Independent from the learner locale,
-  // which is managed by next-intl.
+  // which is managed by next-intl. Kept in step with the content "Locale"
+  // dropdown by src/components/admin/admin-header-actions.tsx.
   i18n: {
     supportedLanguages: { en, cs },
     fallbackLanguage: 'en',
+    translations: adminTranslations,
   },
 
   // Content localization: editable multilingual content lives in localized

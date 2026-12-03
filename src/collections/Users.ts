@@ -23,6 +23,11 @@ const isSelfOrAdmin = ({ req: { user } }: AccessArgs<User>): boolean | Where => 
 
 export const Users: CollectionConfig = {
   slug: 'users',
+  // Admin labels per admin language (see `i18n` in src/payload.config.ts).
+  labels: {
+    singular: { en: 'User', cs: 'Uživatel' },
+    plural: { en: 'Users', cs: 'Uživatelé' },
+  },
   admin: {
     useAsTitle: 'email',
   },
@@ -41,16 +46,17 @@ export const Users: CollectionConfig = {
     {
       name: 'name',
       type: 'text',
-      label: 'Display name',
+      label: { en: 'Display name', cs: 'Zobrazované jméno' },
     },
     {
       name: 'role',
       type: 'select',
       required: true,
       defaultValue: 'user',
+      label: { en: 'Role', cs: 'Role' },
       options: [
-        { label: 'User', value: 'user' },
-        { label: 'Admin', value: 'admin' },
+        { label: { en: 'User', cs: 'Uživatel' }, value: 'user' },
+        { label: { en: 'Admin', cs: 'Administrátor' }, value: 'admin' },
       ],
       // Field-level access control: only administrators may create or change
       // roles, so users cannot elevate themselves.
