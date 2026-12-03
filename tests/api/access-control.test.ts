@@ -147,6 +147,20 @@ describe('an ordinary user', () => {
   })
 })
 
+describe('unlocking an account', () => {
+  const unlock = (current: Session) =>
+    jsonRequest(current, '/api/users/unlock', 'POST', { email: bob.email })
+
+  it('is forbidden to anonymous callers and ordinary users', async () => {
+    expect((await unlock(session())).status).toBe(403)
+    expect((await unlock(alice.session)).status).toBe(403)
+  })
+
+  it('is allowed for an administrator', async () => {
+    expect((await unlock(admin)).status).toBe(200)
+  })
+})
+
 describe('an administrator', () => {
   it('creates a user with an explicit role', async () => {
     const elevated = await createDisposableUser(admin, { name: 'Admin-made admin', role: 'admin' })

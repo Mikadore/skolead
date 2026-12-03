@@ -1,3 +1,13 @@
+# IMPORTANT TODO
+
+Pages and navigation are being redone. These gaps are known and accepted **for now**,
+and must be resolved as part of that work:
+
+- **No link from `/home` back to `/`.** The sidebar brand links to `/home`, and
+  `(app)` pages have no header.
+- **No link to `/admin` from `(app)` pages.** Administrators open `/admin` by URL
+  or from the header on `(site)` pages.
+
 # Leadership Journey — hackathon project
 
 A bilingual (English/Czech), gamified leadership onboarding platform. This repository
@@ -226,6 +236,13 @@ seeding anything reachable by others.
 - If an existing account has the wrong role, the role is corrected.
 - To change a seeded password, use `/admin` (or reset the database in development
   with `pnpm db:reset`, then seed again). Editing `.env` alone does not change it.
+
+## Enforcing authentication
+
+An `(app)` or `(site)` layout is not a security boundary: layouts do not re-run on
+client-side navigation. Check access in every protected page, procedure, route
+handler and server action. The full rules are in
+[AGENTS.md](AGENTS.md#authentication-and-authorization).
 
 ## Payload admin
 

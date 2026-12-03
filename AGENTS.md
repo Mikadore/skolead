@@ -54,9 +54,21 @@ platform built on the scaffold documented in README.md. Read README.md before ma
 - Resolve identity through `src/server/auth` (`getCurrentUser`, `requireUser`,
   `requireAdmin`) - never parse cookies or JWTs directly.
 - Enforce authorization in every protected server operation (tRPC procedures,
-  route handlers, server components) and with Payload collection/field access
-  controls. Use `overrideAccess: false` plus the authenticated user for
-  user-scoped Local API calls.
+  route handlers, server actions, server components) and with Payload
+  collection/field access controls. Use `overrideAccess: false` plus the
+  authenticated user for user-scoped Local API calls.
+- Every protected `page.tsx` checks the session itself, even under a layout that
+  already does, with `requirePageUser` (`src/server/auth/page.ts`). Layouts do not re-run on client-side navigation and do not stop
+  their pages from rendering. A layout may redirect or read the user for display,
+  but that never replaces the page check.
+- Check the role on the server for admin-only pages and operations. Hiding a link
+  or button is not a check.
+- tRPC: use `protectedProcedure` or `adminProcedure`; `publicProcedure` only for
+  data anyone may see. Route handlers: `requireUser` or `requireAdmin`.
+- Set access rules explicitly on every collection, including auth operations such
+  as `unlock`. Payload's defaults let any signed-in user through.
+- Test each protected surface as anonymous, as an ordinary user and, where roles
+  differ, as an administrator.
 - Treat direct database access as privileged. Never rely on frontend visibility
   for authorization.
 - Keep the documented dummy test login reproducible (demo accounts come from
