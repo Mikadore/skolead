@@ -1,12 +1,10 @@
 import type { Metadata } from 'next'
-import { headers } from 'next/headers'
-import { redirect } from 'next/navigation'
 import { getTranslations } from 'next-intl/server'
 import { Sparkles } from 'lucide-react'
 
 import { ChatPanel } from '@/components/chat/chat-panel'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { getCurrentUser } from '@/server/auth'
+import { requirePageUser } from '@/server/auth/page'
 import { tryGetAiConfig } from '@/server/config'
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -19,8 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
  * notice when the AI subsystem is not configured instead of failing.
  */
 export default async function ChatPage() {
-  const user = await getCurrentUser(await headers())
-  if (!user) redirect('/login')
+  await requirePageUser()
 
   const t = await getTranslations('chat')
   const aiConfig = tryGetAiConfig()

@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server'
 import { Info } from 'lucide-react'
 
 import { PlaceholderBadge } from '@/components/placeholder-badge'
+import { requirePageUser } from '@/server/auth/page'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('appHome')
@@ -17,6 +18,8 @@ const SAMPLE_SECTIONS = 15
  * dashboard exists, and is labelled as such on the page.
  */
 export default async function AppHomePage() {
+  await requirePageUser()
+
   const [t, tPlaceholder] = await Promise.all([
     getTranslations('appHome'),
     getTranslations('placeholder'),
