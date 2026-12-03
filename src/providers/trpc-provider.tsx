@@ -3,7 +3,7 @@
 import { useState, type ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
-import { createTRPCClient, httpBatchLink } from '@trpc/client'
+import { createTRPCClient, httpBatchLink, TRPCClientError } from '@trpc/client'
 import { createTRPCContext } from '@trpc/tanstack-react-query'
 import type { AppRouter } from '@/server/trpc/router'
 
@@ -21,6 +21,21 @@ import type { AppRouter } from '@/server/trpc/router'
 
 export const { TRPCProvider, useTRPC, useTRPCClient } = createTRPCContext<AppRouter>()
 
+/**
+ * Never retry 4xx responses (authentication/authorization/validation) -
+ * the outcome will not change. Retry other failures once.
+ */
+function retryOnRetryableFailure<TError extends Error>(
+  failureCount: number,
+  error: TError,
+): boolean {
+  if (error instanceof TRPCClientError) {
+    const httpStatus = error.data?.httpStatus
+    if (typeof httpStatus === 'number' && httpStatus < 500) return false
+  }
+  return failureCount < 1
+}
+
 function makeQueryClient(): QueryClient {
   return new QueryClient({
     defaultOptions: {
@@ -28,7 +43,7 @@ function makeQueryClient(): QueryClient {
         // Keep app data feeling fresh without refetch storms.
         staleTime: 30 * 1000,
         refetchOnWindowFocus: false,
-        retry: 1,
+        retry: retryOnRetryableFailure,
       },
     },
   })

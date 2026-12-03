@@ -65,11 +65,15 @@ separate backend, or monorepo.
 ## Prerequisites
 
 - **Docker and Docker Compose** (primary workflow).
-- For Git hooks (pre-commit lint/format) on the host: Node.js ≥ 22.23 and pnpm 10
+- For Git hooks (pre-commit lint/format) on the host: Node.js ≥ 22.23.5 and pnpm 10
   (`corepack enable` or a pnpm install). CI and containers never run Git hooks.
 - Optionally, for native (non-Docker) development: Node.js 24 LTS and pnpm 10.
 
 ## Setup
+
+1. Download the provided files from Slack into `data/raw/`. Keep their names and
+   contents unchanged (raw files are not committed; `data/processed/` is generated).
+2. Copy the environment template and fill in the values:
 
 ```sh
 cp .env.example .env
@@ -93,8 +97,12 @@ credentials never block startup.
 
 ```sh
 docker compose up -d db          # PostgreSQL with health check
-docker compose up app            # builds the dev image, installs deps, starts next dev
+docker compose up -d app         # builds the dev image, installs deps, starts next dev
 ```
+
+`make setup` wraps the documented first-time steps (create `.env` only if missing,
+start the database, apply migrations, seed demo accounts); `make run` starts the
+development stack (`docker compose up`).
 
 First start may take a few minutes (image build + dependency volume initialization).
 The app is then available at:
@@ -102,7 +110,8 @@ The app is then available at:
 - Learner app: http://localhost:3000
 - Payload admin: http://localhost:3000/admin
 
-Apply the committed migrations and create the demo accounts:
+Apply the committed migrations and create the demo accounts (each `compose run`
+starts its own one-off container, so this works while `app` runs detached):
 
 ```sh
 docker compose run --rm app pnpm db:migrate
@@ -126,8 +135,8 @@ Source files are bind-mounted; hot reloading works. Dependencies live in the
 
 ## Development without Docker (native)
 
-Requires Node.js 24 LTS (22.23+ also works) and pnpm 10. Keep PostgreSQL in Compose
-and point `DATABASE_URL` at `localhost`:
+Requires Node.js 24 LTS (Node.js ≥ 22.23.5 also works) and pnpm 10. Keep PostgreSQL
+in Compose and point `DATABASE_URL` at `localhost`:
 
 ```sh
 docker compose up -d db
@@ -159,7 +168,7 @@ changes. CI validates that the committed generated artifacts are current.
 
 `pnpm db:seed` is idempotent: it creates the two accounts if missing, never resets
 existing passwords, and refuses to run when `DEMO_ACCOUNTS_ENABLED=false`
-(production compose sets it to `false`).
+(the production `init` service defaults to `false` and follows `.env` when set).
 
 | Account       | Email               | Password (development defaults) |
 | ------------- | ------------------- | ------------------------------- |
@@ -212,10 +221,12 @@ docker compose -f compose.prod.yaml run --rm init   # apply committed migrations
 docker compose -f compose.prod.yaml up -d app       # runner image, port 3000
 ```
 
-- Set real `PAYLOAD_SECRET`, `APP_URL` (public origin), `POSTGRES_*` and
-  `DATABASE_URL` in `.env`.
-- Demo accounts are disabled (`DEMO_ACCOUNTS_ENABLED=false`); enable temporarily
-  only if you explicitly want them: `docker compose -f compose.prod.yaml run --rm init pnpm db:seed`.
+- Set real `PAYLOAD_SECRET`, `APP_URL` (public origin) and `POSTGRES_*` in `.env`.
+  The `DATABASE_URL` used inside the stack is built by Compose from the `POSTGRES_*`
+  values (host `db`); a `DATABASE_URL` set in `.env` has no effect for this stack.
+- Demo accounts stay disabled by default. To create them for a demo deployment, set
+  `DEMO_ACCOUNTS_ENABLED=true` in `.env` and run:
+  `docker compose -f compose.prod.yaml run --rm init pnpm db:seed`.
 - HTTPS termination is expected from the deployment environment. The service worker
   and PWA installation require a secure context (HTTPS, or localhost for testing).
 - Persistent media storage can later be added as a mounted volume (e.g. for
@@ -256,9 +267,11 @@ limits and returns a clear 503 when AI is not configured.
 - No conversation persistence, RAG, embeddings or agent orchestration.
 - No uploads/Media collection yet (add one plus `sharp` when needed).
 - No test framework yet; CI covers lint, types and build.
-- The service worker caches only hashed static assets; nothing authenticated.
-- Payload admin pages are client-redirected for unauthorized roles; all data access
-  is additionally enforced by collection/field access control server-side.
+- The service worker caches `/_next/static/` (hashed assets), `/icons/` and
+  `/manifest.webmanifest` only; nothing authenticated.
+- Unauthorized users hitting `/admin` receive a server-side 307 redirect to
+  `/admin/unauthorized`; all data access is additionally enforced by
+  collection/field access control server-side.
 
 ## Team & members
 

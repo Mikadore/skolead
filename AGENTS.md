@@ -43,6 +43,7 @@ platform built on the scaffold documented in README.md. Read README.md before ma
   `getAiConfig`, `loadDemoAuthConfig`). Never read `process.env` in feature code.
 - Update the configuration schema and `.env.example` whenever introducing an
   environment variable.
+- Document every required environment variable in `.env.example` with a dummy value.
 - Keep secrets server-only; never expose configuration objects to the client or API.
 
 ## Authentication and authorization
@@ -55,6 +56,8 @@ platform built on the scaffold documented in README.md. Read README.md before ma
   user-scoped Local API calls.
 - Treat direct database access as privileged. Never rely on frontend visibility
   for authorization.
+- Keep the documented dummy test login reproducible (demo accounts come from
+  the idempotent seed script; see README "Demo accounts").
 
 ## Frontend
 
@@ -76,10 +79,14 @@ platform built on the scaffold documented in README.md. Read README.md before ma
 
 ## Development practices
 
+- Use relative paths. Do not depend on files or settings found only on one machine.
+- Pin dependencies using the lockfile (`pnpm-lock.yaml`); commit it.
 - Prefer conventional, readable code. Avoid speculative abstraction, unnecessary
   wrappers, `any`, unsafe casts and suppression directives.
 - Do not introduce dependencies that duplicate existing functionality.
 - Keep changes scoped to the requested feature; avoid modifying unrelated files.
+- Keep README.md and the setup, ingest and run commands accurate as the project
+  develops.
 - Run `pnpm check` (lint, format, typecheck) before completing tasks; commit
   migrations and regenerate `pnpm generate:all` artifacts whenever persistence
   schemas change.

@@ -36,6 +36,10 @@
       "description": "Resolved through Payload authentication via the auth boundary.",
       "signedInAs": "Signed in as {email}",
       "role": "Role: {role}",
+      "roles": {
+        "admin": "Administrator",
+        "user": "User"
+      },
       "notSignedIn": "You are not signed in.",
       "goToLogin": "Go to sign in"
     },
@@ -73,7 +77,11 @@
     "submit": "Sign in",
     "submitting": "Signing in…",
     "failed": "Sign in failed. Please check your credentials.",
-    "success": "Welcome back!"
+    "success": "Welcome back!",
+    "errors": {
+      "invalidEmail": "Please enter a valid email address",
+      "passwordRequired": "Please enter your password"
+    }
   },
   "chat": {
     "title": "AI chat",

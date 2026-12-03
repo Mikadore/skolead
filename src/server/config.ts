@@ -1,17 +1,17 @@
 import { z } from 'zod'
-import { APP_NAME } from '@/lib/site'
 
 /**
  * Centralized, runtime-validated application configuration.
  *
  * Environment variables are the only deployment-specific source. Application
- * code never reads `process.env` directly; it imports `getConfig()` (or the
+ * code never reads `process.env` directly; it imports `loadConfig()` (or the
  * narrow loaders below) instead.
  *
  * Lifecycle rules:
  * - `loadConfig()` validates configuration required for ordinary operation
- *   (app metadata, database URL, Payload secret). It is called by runtime
- *   entry points (Payload config, tRPC context, route handlers, seed script).
+ *   (app environment, base URL, database URL, Payload secret). It is called
+ *   by runtime entry points (Payload config, tRPC context, route handlers,
+ *   seed script).
  * - During a Next.js production build (`NEXT_PHASE=phase-production-build`)
  *   required values may be build placeholders, so `next build` never needs
  *   real secrets or database connectivity. The runtime process re-validates
@@ -78,8 +78,6 @@ const postgresUrl = z.string().refine(
 /* ------------------------------------------------------------------ */
 
 export const appConfigSchema = z.object({
-  /** Human readable application name, used in metadata and the PWA manifest. */
-  name: envString.pipe(z.string().min(1).default(APP_NAME)),
   /** Follows NODE_ENV per Next.js conventions; defaults to "development". */
   environment: z
     .enum(['development', 'test', 'production'])
@@ -164,21 +162,38 @@ export class ConfigurationError extends Error {
   }
 }
 
-/** Maps semantic configuration paths to the environment variables behind them. */
-const envVarByPath: Record<string, string> = {
-  'app.name': 'APP_NAME',
+/**
+ * Maps semantic configuration paths to the environment variables behind them,
+ * per configuration group (paths are relative to each group's schema).
+ */
+const runtimeEnvVarByPath: Record<string, string> = {
   'app.environment': 'NODE_ENV',
   'app.baseUrl': 'APP_URL',
   'database.url': 'DATABASE_URL',
   'payload.secret': 'PAYLOAD_SECRET',
-  'ai.enabled': 'AI_ENABLED',
-  'ai.provider': 'AI_PROVIDER',
-  'ai.apiKey': 'AI_API_KEY',
-  'ai.baseUrl': 'AI_BASE_URL',
-  'ai.model': 'AI_MODEL',
 }
 
-function formatIssues(prefix: string, issues: z.core.$ZodIssue[]): string {
+const aiEnvVarByPath: Record<string, string> = {
+  enabled: 'AI_ENABLED',
+  provider: 'AI_PROVIDER',
+  apiKey: 'AI_API_KEY',
+  baseUrl: 'AI_BASE_URL',
+  model: 'AI_MODEL',
+}
+
+const demoEnvVarByPath: Record<string, string> = {
+  enabled: 'DEMO_ACCOUNTS_ENABLED',
+  'user.email': 'DEMO_USER_EMAIL',
+  'user.password': 'DEMO_USER_PASSWORD',
+  'admin.email': 'DEMO_ADMIN_EMAIL',
+  'admin.password': 'DEMO_ADMIN_PASSWORD',
+}
+
+function formatIssues(
+  prefix: string,
+  issues: z.core.$ZodIssue[],
+  envVarByPath: Record<string, string>,
+): string {
   const lines = issues.map((issue) => {
     const path = issue.path.join('.')
     const envVar = path in envVarByPath ? ` (environment variable ${envVarByPath[path]})` : ''
@@ -217,7 +232,7 @@ function parseRuntimeConfig(env: Record<string, string | undefined>): AppConfig 
       aiEnabled: envBoolean(false),
     })
     .safeParse({
-      app: { name: env.APP_NAME, environment: env.NODE_ENV, baseUrl: env.APP_URL },
+      app: { environment: env.NODE_ENV, baseUrl: env.APP_URL },
       database: { url: env.DATABASE_URL },
       payload: { secret: env.PAYLOAD_SECRET },
       aiEnabled: env.AI_ENABLED,
@@ -225,7 +240,7 @@ function parseRuntimeConfig(env: Record<string, string | undefined>): AppConfig 
 
   if (!parsed.success) {
     throw new ConfigurationError(
-      formatIssues('Invalid application configuration:', parsed.error.issues),
+      formatIssues('Invalid application configuration:', parsed.error.issues, runtimeEnvVarByPath),
     )
   }
 
@@ -250,7 +265,9 @@ function parseAiConfig(env: Record<string, string | undefined>): AiConfig {
   })
 
   if (!parsed.success) {
-    throw new ConfigurationError(formatIssues('Invalid AI configuration:', parsed.error.issues))
+    throw new ConfigurationError(
+      formatIssues('Invalid AI configuration:', parsed.error.issues, aiEnvVarByPath),
+    )
   }
 
   return parsed.data
@@ -291,7 +308,7 @@ export function loadDemoAuthConfig(): DemoAuthConfig {
 
   if (!parsed.success) {
     throw new ConfigurationError(
-      formatIssues('Invalid demo account configuration:', parsed.error.issues),
+      formatIssues('Invalid demo account configuration:', parsed.error.issues, demoEnvVarByPath),
     )
   }
 
