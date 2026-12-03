@@ -5,8 +5,9 @@
  * then body size limits (Content-Length header and streamed bytes, so a
  * chunked or multibyte body cannot sneak past), then JSON parsing, then the
  * `chatRequestSchema` validation. Limits are imported from `@/schemas/chat`
- * instead of copied. The streaming path only runs when AI is enabled, so the
- * suite passes against stacks with and without the mock AI server.
+ * instead of copied. The streaming path only runs when `ai.status` reports
+ * the mock AI, so the suite passes on stacks without AI and never calls a
+ * real (paid) provider.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -22,8 +23,11 @@ import { rawRequest } from './support/http1'
 import { session, type Session } from './support/session'
 import { trpc } from './support/trpc'
 
-// Determined once per file: the streaming tests only make sense with AI enabled.
-const aiEnabled = (await trpc(session()).ai.status.query()).enabled
+// Determined once per file: streaming is only exercised against the mock AI.
+const aiStatus = await trpc(session()).ai.status.query()
+const mockAiEnabled = aiStatus.enabled && aiStatus.model === 'mock-model'
+const streamingSkipReason =
+  'Streaming tests only run when ai.status reports the mock AI (enabled with model "mock-model"); a real provider is never called.'
 
 let admin: Session
 let disposable: DisposableUser
@@ -192,8 +196,10 @@ describe('request schema violations', () => {
   })
 })
 
-describe.runIf(aiEnabled)('streaming with the mock AI', () => {
-  it('streams the mock reply as an event stream', async () => {
+describe('streaming with the mock AI', () => {
+  it('streams the mock reply as an event stream', async ({ skip }) => {
+    skip(!mockAiEnabled, streamingSkipReason)
+
     const response = await disposable.session.request('/api/chat', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -205,7 +211,9 @@ describe.runIf(aiEnabled)('streaming with the mock AI', () => {
     expect(streamedText(await response.text())).toContain('Hello from the mock AI server!')
   })
 
-  it('accepts locale "cs" and assistant messages in the history', async () => {
+  it('accepts locale "cs" and assistant messages in the history', async ({ skip }) => {
+    skip(!mockAiEnabled, streamingSkipReason)
+
     const response = await disposable.session.request('/api/chat', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
@@ -240,8 +248,13 @@ function streamedText(sse: string): string {
   return text
 }
 
-describe.skipIf(aiEnabled)('with AI disabled', () => {
-  it('answers 503 ai-not-configured for a valid authenticated request', async () => {
+describe('with AI disabled', () => {
+  it('answers 503 ai-not-configured for a valid authenticated request', async ({ skip }) => {
+    skip(
+      aiStatus.enabled,
+      'AI is configured on this stack; the not-configured response only occurs with AI disabled.',
+    )
+
     const response = await disposable.session.request('/api/chat', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

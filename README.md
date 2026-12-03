@@ -284,7 +284,8 @@ The API tests' global setup waits for `GET /api/health` to report the database
 reachable, so a cold development server is tolerated; a stack must be running
 before `pnpm test:api`.
 
-Development stack (AI disabled — the AI streaming tests skip themselves):
+Development stack (AI disabled — the AI streaming tests skip; they only run
+against the mock AI, never a real provider):
 
 ```sh
 docker compose up -d db app

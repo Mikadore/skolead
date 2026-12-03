@@ -1,4 +1,4 @@
-import { request as httpRequest, type IncomingHttpHeaders } from 'node:http'
+import { request as httpRequest, type IncomingHttpHeaders, type IncomingMessage } from 'node:http'
 
 import { baseUrl } from './env'
 
@@ -34,7 +34,9 @@ export function rawRequest(options: RawRequestOptions): Promise<RawResponse> {
   const headers: Record<string, string> = { ...options.headers }
   if (options.cookie) headers.cookie = options.cookie
   // Same default as Session: Payload ignores cookies without an Origin header.
-  if (!('origin' in headers) && options.origin !== null) headers.origin = baseUrl
+  // The check ignores casing so a caller's own Origin is not sent twice.
+  const hasOriginHeader = Object.keys(headers).some((key) => key.toLowerCase() === 'origin')
+  if (!hasOriginHeader && options.origin !== null) headers.origin = baseUrl
 
   if (typeof options.contentLength === 'number') {
     headers['content-length'] = String(options.contentLength)
@@ -51,6 +53,23 @@ export function rawRequest(options: RawRequestOptions): Promise<RawResponse> {
       }
     }
 
+    // Set once the server has started answering. From that moment a later
+    // socket error (e.g. EPIPE/ECONNRESET when the server closes without
+    // reading the rest of the body) must not reject: the response received so
+    // far is what the tests assert on. Only a failure with no response at all
+    // rejects.
+    let incoming: IncomingMessage | null = null
+    let status = 0
+    let responseHeaders: IncomingHttpHeaders = {}
+    const bodyChunks: Buffer[] = []
+    const resolveFromResponse = () => {
+      resolve({
+        status,
+        headers: responseHeaders,
+        body: Buffer.concat(bodyChunks).toString('utf8'),
+      })
+    }
+
     const request = httpRequest(
       {
         hostname: url.hostname,
@@ -63,24 +82,23 @@ export function rawRequest(options: RawRequestOptions): Promise<RawResponse> {
         agent: false,
       },
       (response) => {
-        const chunks: Buffer[] = []
-        response.on('data', (chunk: Buffer) => chunks.push(chunk))
-        response.on('end', () => {
-          settle(() =>
-            resolve({
-              status: response.statusCode ?? 0,
-              headers: response.headers,
-              body: Buffer.concat(chunks).toString('utf8'),
-            }),
-          )
-        })
+        incoming = response
+        status = response.statusCode ?? 0
+        responseHeaders = response.headers
+        response.on('data', (chunk: Buffer) => bodyChunks.push(chunk))
+        response.on('end', () => settle(resolveFromResponse))
+        response.on('aborted', () => settle(resolveFromResponse))
         // A server that answers before reading the body may reset the socket
-        // afterwards; the response above is what the test asserts on.
-        response.on('error', () => {})
+        // afterwards; whatever arrived is what the test asserts on.
+        response.on('error', () => settle(resolveFromResponse))
       },
     )
     request.on('error', (error) => {
-      settle(() => reject(error))
+      if (incoming) {
+        settle(resolveFromResponse)
+      } else {
+        settle(() => reject(error))
+      }
     })
 
     void (async () => {

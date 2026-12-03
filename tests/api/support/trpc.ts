@@ -1,4 +1,4 @@
-import { createTRPCClient, httpLink, TRPCClientError, type TRPCClientErrorLike } from '@trpc/client'
+import { createTRPCClient, httpLink, TRPCClientError } from '@trpc/client'
 
 import type { AppRouter } from '@/server/trpc/router'
 
@@ -38,10 +38,4 @@ export async function trpcError(call: Promise<unknown>): Promise<TRPCClientError
     throw error
   }
   throw new Error('Expected the tRPC call to fail, but it succeeded')
-}
-
-/** Narrows a caught value to the typed client error for assertions. */
-export function asTrpcError(error: unknown): TRPCClientErrorLike<AppRouter> {
-  if (error instanceof TRPCClientError) return error
-  throw error
 }
