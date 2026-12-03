@@ -47,10 +47,10 @@ self.addEventListener('fetch', (event) => {
           }
           return response
         })
-        .catch(() => cached)
+        // Offline: use the cached copy, or a network error when there is none.
+        .catch(() => cached ?? Response.error())
 
-      // Fall back to a network error response when there is no cached copy.
-      return cached ?? network ?? Response.error()
+      return cached ?? network
     }),
   )
 })

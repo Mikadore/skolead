@@ -7,9 +7,10 @@ name: leadership-journey-prod
 # One-off initialization (applies committed migrations):
 #   docker compose -f compose.prod.yaml run --rm init
 #
-# Demo accounts stay disabled unless DEMO_ACCOUNTS_ENABLED=true is set in
-# .env. To create them for a demo deployment, set it there and run:
-#   docker compose -f compose.prod.yaml run --rm init pnpm db:seed
+# Demo accounts are disabled here regardless of .env (which usually comes
+# from .env.example with DEMO_ACCOUNTS_ENABLED=true). To create them for a
+# demo deployment, opt in on the seed command itself:
+#   docker compose -f compose.prod.yaml run --rm -e DEMO_ACCOUNTS_ENABLED=true init pnpm db:seed
 
 services:
   app:
@@ -57,8 +58,9 @@ services:
       - .env
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-leadership}:${POSTGRES_PASSWORD:-development-only}@db:5432/${POSTGRES_DB:-leadership}
-      # Defaults to disabled; an operator may enable demo seeding via .env.
-      DEMO_ACCOUNTS_ENABLED: ${DEMO_ACCOUNTS_ENABLED:-false}
+      # Always disabled here, ignoring .env. Opt in per command with
+      # `run --rm -e DEMO_ACCOUNTS_ENABLED=true init pnpm db:seed`.
+      DEMO_ACCOUNTS_ENABLED: 'false'
       HUSKY: '0'
     depends_on:
       db:
