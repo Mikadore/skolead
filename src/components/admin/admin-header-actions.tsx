@@ -9,28 +9,24 @@ import type { AdminTranslationKeys, AdminTranslations } from '@/i18n/admin-trans
 /**
  * Top-right actions in the Payload admin: a link back to the learner site.
  *
- * It also keeps the admin interface language in step with Payload's built-in
- * "Locale" dropdown, so that single dropdown switches both the edited content
- * language and the admin UI language (`payload-lng` cookie). The learner
- * locale (`NEXT_LOCALE`) stays independent.
+ * It also switches the admin interface language (`payload-lng` cookie) when
+ * the editor changes Payload's built-in "Locale" dropdown, so one dropdown
+ * changes both the edited content and the admin UI. It reacts only to changes,
+ * so the language chosen on the Account page is kept and the first load does
+ * not refresh. The learner locale (`NEXT_LOCALE`) stays independent.
  */
 export function AdminHeaderActions() {
-  const { i18n, switchLanguage, t } = useTranslation<AdminTranslations, AdminTranslationKeys>()
+  const { switchLanguage, t } = useTranslation<AdminTranslations, AdminTranslationKeys>()
   const locale = useLocale()
-  const requested = useRef<string | null>(null)
-
   const code = locale?.code
+  const previousCode = useRef(code)
+
   useEffect(() => {
-    if (code === i18n.language) {
-      requested.current = null
-      return
-    }
-    if (!switchLanguage || !isLocale(code)) return
-    // Avoid repeat requests while the refresh for this language is in flight.
-    if (requested.current === code) return
-    requested.current = code
-    void switchLanguage(code)
-  }, [code, i18n.language, switchLanguage])
+    if (code === previousCode.current) return
+    previousCode.current = code
+    // switchLanguage logs its own errors and refreshes the page on success.
+    if (switchLanguage && isLocale(code)) void switchLanguage(code)
+  }, [code, switchLanguage])
 
   return (
     <Button el="anchor" url="/" buttonStyle="secondary" size="small" margin={false}>

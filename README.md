@@ -234,7 +234,8 @@ run `pnpm generate:all` and create a migration.
 The admin header (`src/components/admin/admin-header-actions.tsx`) has a "Back to
 site" link. Payload's "Locale" dropdown switches both the edited content language
 and the admin UI language (stored by Payload in the `payload-lng` cookie),
-separately from the learner `NEXT_LOCALE`. The admin is not
+separately from the learner `NEXT_LOCALE`. The admin UI language can still be set
+on its own in Account; it follows the dropdown only when the dropdown changes. The admin is not
 wrapped in next-intl, so custom admin strings live in `src/i18n/admin-translations.ts`,
 and collection/field labels use `{ en, cs }` objects. After adding an admin
 component, run `pnpm generate:importmap`.
