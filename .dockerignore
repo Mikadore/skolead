@@ -1,0 +1,28 @@
+# Keep Docker build contexts small and hermetic.
+.git
+.gitignore
+.github
+.husky
+.vscode
+.idea
+
+# Dependencies and build outputs (installed/built inside the image).
+node_modules
+.next
+next-env.d.ts
+*.tsbuildinfo
+.eslintcache
+
+# Local secrets; configuration arrives at runtime.
+.env
+.env.*
+!.env.example
+
+# Hackathon datasets and docs not needed inside images.
+data
+docs/temp
+
+# Editor noise
+*.swp
+*~
+.DS_Store

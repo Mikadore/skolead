@@ -1,0 +1,28 @@
+# Dependencies and build output
+node_modules
+.next
+out
+next-env.d.ts
+
+# Generated artifacts (owner: payload CLI, not Prettier)
+src/payload-types.ts
+src/app/(payload)/admin/importMap.js
+src/migrations
+
+# Lockfiles
+pnpm-lock.yaml
+package-lock.json
+
+# Data and archives
+data/raw
+data/processed
+*.zip
+*.tar.gz
+
+# Misc
+public/icons
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.svg

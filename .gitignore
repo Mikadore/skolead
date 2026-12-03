@@ -199,3 +199,24 @@ venv.bak/
 /data/processed/*
 !/data/processed/.gitkeep
 data/data.tar.gz
+
+# ----- Next.js and Payload application -----
+
+# Build output
+.next/
+out/
+.pnpm-store/
+
+# Regenerated on dev/build; do not commit.
+next-env.d.ts
+
+# Husky internal scripts
+.husky/_
+
+# Payload local uploads (add a Media collection later; keep files out of Git)
+/public/media/
+/public/uploads/
+
+# Payload temp files
+*.payload-temp
+

@@ -1,0 +1,73 @@
+name: leadership-journey-prod
+
+# Production stack: the Next.js application and PostgreSQL only. HTTPS
+# termination is expected to be provided by the deployment environment
+# (set APP_URL to the public origin in .env).
+#
+# One-off initialization (applies committed migrations):
+#   docker compose -f compose.prod.yaml run --rm init
+#
+# Demo accounts are disabled by default in production. If you explicitly
+# want them for a demo deployment, set DEMO_ACCOUNTS_ENABLED=true in .env
+# and run: docker compose -f compose.prod.yaml run --rm init pnpm db:seed
+
+services:
+  app:
+    build:
+      context: .
+      target: runner
+    ports:
+      - '3000:3000'
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER:-leadership}:${POSTGRES_PASSWORD:-development-only}@db:5432/${POSTGRES_DB:-leadership}
+      # Never auto-create demo accounts in production.
+      DEMO_ACCOUNTS_ENABLED: 'false'
+      HUSKY: '0'
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: unless-stopped
+    init: true
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-leadership}
+      POSTGRES_USER: ${POSTGRES_USER:-leadership}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-development-only}
+    volumes:
+      - db_data_prod:/var/lib/postgresql
+    healthcheck:
+      test:
+        ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-leadership} -d ${POSTGRES_DB:-leadership}']
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  # One-off migration/seed job built from the same shared image stages.
+  init:
+    build:
+      context: .
+      target: build
+    profiles:
+      - init
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-leadership}:${POSTGRES_PASSWORD:-development-only}@db:5432/${POSTGRES_DB:-leadership}
+      # Demo accounts stay disabled unless explicitly re-enabled by the operator.
+      DEMO_ACCOUNTS_ENABLED: 'false'
+      HUSKY: '0'
+    depends_on:
+      db:
+        condition: service_healthy
+    user: node
+    # Applies committed migrations by default; override the command to seed.
+    command: sh -c "pnpm db:migrate"
+
+volumes:
+  db_data_prod:

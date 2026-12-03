@@ -1,59 +1,277 @@
-# Hackathon project
+# Leadership Journey — hackathon project
 
-> Replace the placeholders and update the commands as the project is built.
+A bilingual (English/Czech), gamified leadership onboarding platform. This repository
+currently contains the **application foundation**: a single Next.js modular monolith with
+Payload CMS, tRPC, PostgreSQL, Docker-based development and CI. The onboarding domain
+(content models, gamification) is built on top of this scaffold.
+
+## Architecture
+
+```text
+                Browser / Installed PWA
+                          |
+            +-------------+-------------+
+            |                           |
+     Learner frontend             Payload Admin (/admin)
+            |                           |
+     +------+-------+                   |
+     |              |                   |
+    tRPC         AI SDK POST /api/chat  |
+     |              |                   |
+     +------+-------+-------------------+
+            |
+     Auth boundary (src/server/auth)
+            |
+     Business logic
+            |
+     +------+--------+
+     |               |
+ Payload Local   Direct Drizzle
+ API             (escape hatch only)
+     |               |
+     +------+--------+
+            |
+   @payloadcms/db-postgres
+            |
+        PostgreSQL
+```
+
+- **Next.js 16 (App Router)** — routing, rendering, HTTP runtime. Route groups:
+  `(frontend)` learner PWA, `(payload)` admin interface, `src/app/api/*` application API.
+- **Payload CMS 3** — persistence, schema authority (migrations), authentication,
+  access control, admin UI, localized content (Lexical rich text included).
+- **tRPC 11 + TanStack Query** — primary application API (`/api/trpc`), end-to-end types.
+- **Zod 4** — runtime-validated app configuration, tRPC inputs, form schemas, chat contract.
+- **next-intl** — static UI translations (cookie-based locale, no URL prefixes).
+  Payload localization handles editable multilingual content.
+- **AI SDK 7** — streaming chat endpoint (`/api/chat`); optional, app runs without it.
+- **PWA** — web manifest, icons, minimal service worker (static assets only).
+
+PostgreSQL is the only required infrastructure service. No Redis, queues, Prisma,
+separate backend, or monorepo.
+
+### Stack versions
+
+| Tool             | Version                          |
+| ---------------- | -------------------------------- |
+| Node.js (Docker) | 24.22.3 (pinned in `Dockerfile`) |
+| pnpm             | 10.17.1 (`packageManager`)       |
+| Next.js / React  | 16.5.0 / 19.3.1                  |
+| Payload          | 3.94.2                           |
+| TypeScript       | 6.0.3 (strict)                   |
+| Tailwind CSS     | 4.3.5                            |
+| AI SDK           | 7.x                              |
+
+## Prerequisites
+
+- **Docker and Docker Compose** (primary workflow).
+- For Git hooks (pre-commit lint/format) on the host: Node.js ≥ 22.23 and pnpm 10
+  (`corepack enable` or a pnpm install). CI and containers never run Git hooks.
+- Optionally, for native (non-Docker) development: Node.js 24 LTS and pnpm 10.
+
+## Setup
+
+```sh
+cp .env.example .env
+```
+
+Then configure in `.env`:
+
+- `PAYLOAD_SECRET` — generate with `openssl rand -hex 32`
+  (the example file ships a development-only placeholder; change it for anything shared).
+- `DATABASE_URL` — with Docker Compose keep `@db:5432`; for native host development
+  change it to `@localhost:5432` (the Compose `db` publishes `127.0.0.1:5432`).
+- `APP_URL` — public origin; `http://localhost:3000` for development.
+- Demo credentials (`DEMO_*`) — development-only defaults are provided; the seed
+  script validates them only when it runs.
+
+All variables are documented in `.env.example`. Configuration is validated by
+`src/server/config.ts` (Zod) at startup with actionable errors; optional AI
+credentials never block startup.
+
+## Development with Docker (primary)
+
+```sh
+docker compose up -d db          # PostgreSQL with health check
+docker compose up app            # builds the dev image, installs deps, starts next dev
+```
+
+First start may take a few minutes (image build + dependency volume initialization).
+The app is then available at:
+
+- Learner app: http://localhost:3000
+- Payload admin: http://localhost:3000/admin
+
+Apply the committed migrations and create the demo accounts:
+
+```sh
+docker compose run --rm app pnpm db:migrate
+docker compose run --rm app pnpm db:seed
+```
+
+Useful commands (replace `pnpm <cmd>` as needed):
+
+```sh
+docker compose run --rm app pnpm install      # after changing dependencies
+docker compose run --rm app pnpm add <pkg>    # updates package.json + lockfile on the host
+docker compose run --rm app pnpm dev          # same as the default service command
+docker compose run --rm app pnpm check        # lint + format + typecheck
+docker compose down                           # stop; data persists in the db volume
+docker compose build app                      # rebuild after Dockerfile changes
+```
+
+Source files are bind-mounted; hot reloading works. Dependencies live in the
+`app_node_modules` volume — after changing dependencies run
+`docker compose run --rm app pnpm install` so the volume matches the lockfile.
+
+## Development without Docker (native)
+
+Requires Node.js 24 LTS (22.23+ also works) and pnpm 10. Keep PostgreSQL in Compose
+and point `DATABASE_URL` at `localhost`:
+
+```sh
+docker compose up -d db
+pnpm install
+pnpm db:migrate
+pnpm db:seed
+pnpm dev
+```
+
+## Database migrations
+
+Payload is the single schema authority; migrations are the authoritative workflow
+(`push: false`).
+
+```sh
+pnpm db:migrate            # apply committed migrations
+pnpm db:migrate:status     # inspect status
+pnpm db:migrate:create <name>  # generate a migration (requires running DB + updated collections)
+pnpm generate:types        # regenerate src/payload-types.ts after collection changes
+pnpm generate:importmap    # regenerate the admin import map
+pnpm generate:all          # both of the above
+pnpm db:reset              # drop and re-apply all migrations (development only)
+```
+
+Commit migrations, `payload-types.ts` and the import map together with collection
+changes. CI validates that the committed generated artifacts are current.
+
+## Demo accounts
+
+`pnpm db:seed` is idempotent: it creates the two accounts if missing, never resets
+existing passwords, and refuses to run when `DEMO_ACCOUNTS_ENABLED=false`
+(production compose sets it to `false`).
+
+| Account       | Email               | Password (development defaults) |
+| ------------- | ------------------- | ------------------------------- |
+| Administrator | `admin@example.com` | `DemoAdmin123!`                 |
+| User          | `user@example.com`  | `DemoUser123!`                  |
+
+Log in at http://localhost:3000/login (learner app) or http://localhost:3000/admin
+(admin interface, administrator only). There is no public registration by design.
+
+## Payload admin
+
+The admin interface lives at `/admin`, provided by Payload with the Czech and English
+admin UI languages enabled. Collections: `users` (identity + role). Add new
+collections under `src/collections/`, register them in `src/payload.config.ts`, then
+run `pnpm generate:all` and create a migration.
+
+## Package scripts
+
+| Script                                                                     | Purpose                                                |
+| -------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `pnpm dev`                                                                 | Next.js development server                             |
+| `pnpm build`                                                               | import map generation + production build               |
+| `pnpm start`                                                               | start the production server (`next start`)             |
+| `pnpm check`                                                               | ESLint + Prettier check + TypeScript                   |
+| `pnpm lint` / `lint:fix`                                                   | ESLint                                                 |
+| `pnpm format` / `format:check`                                             | Prettier                                               |
+| `pnpm typecheck`                                                           | `tsc --noEmit`                                         |
+| `pnpm generate:types` / `generate:importmap` / `generate:db-schema`        | Payload codegen                                        |
+| `pnpm generate:all`                                                        | types + import map                                     |
+| `pnpm db:migrate` / `db:migrate:create` / `db:migrate:status` / `db:reset` | migrations                                             |
+| `pnpm db:seed`                                                             | idempotent demo seed (validates `DEMO_*` config)       |
+| `pnpm ai:mock`                                                             | local OpenAI-compatible mock server for AI development |
+
+## Code quality
+
+- ESLint 9 flat config (`eslint.config.mjs`): Next.js core-web-vitals + TypeScript
+  rules, `no-explicit-any` as an error.
+- Prettier is the formatting source of truth (`.prettierrc`, `.prettierignore`).
+- Husky pre-commit runs `lint-staged` (ESLint fix + Prettier on staged files).
+  It requires host Node.js/pnpm; containers set `HUSKY=0`.
+- CI (`.github/workflows/ci.yml`) builds the Dockerfile's `ci` target and runs:
+  generated-artifact validation, `pnpm check`, and a production build. No secrets
+  or database are required.
+
+## Production
+
+```sh
+docker compose -f compose.prod.yaml up -d db
+docker compose -f compose.prod.yaml run --rm init   # apply committed migrations
+docker compose -f compose.prod.yaml up -d app       # runner image, port 3000
+```
+
+- Set real `PAYLOAD_SECRET`, `APP_URL` (public origin), `POSTGRES_*` and
+  `DATABASE_URL` in `.env`.
+- Demo accounts are disabled (`DEMO_ACCOUNTS_ENABLED=false`); enable temporarily
+  only if you explicitly want them: `docker compose -f compose.prod.yaml run --rm init pnpm db:seed`.
+- HTTPS termination is expected from the deployment environment. The service worker
+  and PWA installation require a secure context (HTTPS, or localhost for testing).
+- Persistent media storage can later be added as a mounted volume (e.g. for
+  `public/media`) without restructuring the app.
+
+## Internationalization
+
+- Shared locale source of truth: `src/i18n/config.ts` (`en`, `cs`; English default).
+- UI strings: `src/messages/en.json` and `src/messages/cs.json` — keep both catalogs
+  structurally identical; keys are typed from the English catalog.
+- Locale selection is cookie-based (`NEXT_LOCALE`) via the language switcher;
+  no locale-prefixed URLs.
+- Editable multilingual content belongs in localized Payload fields (field-level
+  opt-in), not in the message catalogs. Localized tRPC queries accept the locale as
+  validated input so TanStack Query caches per-locale entries.
+
+## AI configuration
+
+Disabled by default (`AI_ENABLED=false`); the app builds and runs without it.
+
+```dotenv
+AI_ENABLED=true
+AI_PROVIDER=openai            # or openai-compatible
+AI_API_KEY=...                # required for "openai"
+AI_BASE_URL=                  # required for "openai-compatible"
+AI_MODEL=gpt-4o-mini
+```
+
+For local testing without external credentials: `pnpm ai:mock`, then set
+`AI_PROVIDER=openai-compatible`, `AI_BASE_URL=http://localhost:8787/v1`.
+`POST /api/chat` requires authentication, validates input and locale, enforces size
+limits and returns a clear 503 when AI is not configured.
+
+## Known limitations and intentional omissions
+
+- No onboarding domain collections yet (missions, journeys, achievements…) — by design.
+- No public registration, password recovery, email verification, OAuth/MFA.
+- No conversation persistence, RAG, embeddings or agent orchestration.
+- No uploads/Media collection yet (add one plus `sharp` when needed).
+- No test framework yet; CI covers lint, types and build.
+- The service worker caches only hashed static assets; nothing authenticated.
+- Payload admin pages are client-redirected for unauthorized roles; all data access
+  is additionally enforced by collection/field access control server-side.
 
 ## Team & members
 
 - Team: TODO
 - Members: TODO
 
-## Prerequisites
-
-- TODO: List required tools and versions.
-
-## Setup
-
-1. Create a repository from the template. The template link is shared on Slack.
-2. Copy `.env.example` to `.env` and fill in the required values.
-   ```sh
-   cp .env.example .env
-   ```
-3. Download the provided files from Slack into `data/raw/`. Keep their names and contents unchanged.
-4. Run `make setup` after the team has implemented the setup target.
-
-Use synthetic or mock data only. Do not use real Skoda or personal data. Keep secrets in `.env`, never in Git. Document every required variable with a dummy value in `.env.example`.
-
-## Run pipeline
-
-```sh
-make ingest
-```
-
-TODO: Explain the inputs and outputs. The pipeline generates `data/processed/`. Do not edit generated data by hand.
-
-### Data processing status (2026-12-03)
+## Data processing status (2026-12-03)
 
 All 47 supplied files in `data/raw/` have been processed (4 exact duplicates removed).
 `data/processed/` now contains topic summaries in `topics/`, app-ready media in `assets/`
 (infographics, logos, photos, mockups, videos, audio) and an audio transcript in
 `transcripts/`. See `data/processed/README.md` for the full index and method notes.
-
-## Run app
-
-```sh
-make run
-```
-
-- URL: TODO
-- Test login: TODO. Document reproducible dummy credentials or how to seed them. Do not publish real credentials.
-
-## Architecture
-
-TODO: Describe the main components and data flow. Add diagrams or screenshots in `docs/` if useful.
-
-## Known limitations
-
-- TODO
+Raw files are never committed; `pipelines/` is reserved for the ingestion pipeline.
 
 ## Working with Git
 
