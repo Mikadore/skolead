@@ -51,3 +51,55 @@ jobs:
             -e PAYLOAD_SECRET=ci-placeholder-secret-0000000000000000000000 \
             leadership-journey:ci \
             pnpm build
+
+  api-tests:
+    name: API tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24.22.3
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      # The example values are development placeholders; no real secrets.
+      - name: Create .env from the example
+        run: cp .env.example .env
+
+      - name: Start the production stack with the mock AI
+        run: |
+          docker compose -f compose.prod.yaml -f compose.test.yaml up -d db
+          docker compose -f compose.prod.yaml -f compose.test.yaml run --rm init
+          docker compose -f compose.prod.yaml -f compose.test.yaml run --rm \
+            -e DEMO_ACCOUNTS_ENABLED=true init pnpm db:seed
+          docker compose -f compose.prod.yaml -f compose.test.yaml up -d app mock-ai
+
+      # The API tests' global setup waits for the app to report its database
+      # reachable, so no extra wait step is needed.
+      - name: Run API tests
+        run: |
+          TEST_EXPECT_PRODUCTION=1 pnpm test:api \
+            --reporter=github-actions \
+            --reporter=junit \
+            --outputFile.junit=test-results/vitest-junit.xml
+
+      - name: Upload test report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: api-test-junit
+          path: test-results/vitest-junit.xml
+          if-no-files-found: warn
+
+      - name: Print stack logs on failure
+        if: failure()
+        run: docker compose -f compose.prod.yaml -f compose.test.yaml logs app mock-ai

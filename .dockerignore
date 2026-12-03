@@ -22,6 +22,12 @@ next-env.d.ts
 data
 docs/temp
 
+# Test tooling output (the test sources stay in the image so CI can lint and
+# typecheck them).
+test-results
+playwright-report
+playwright/.auth
+
 # Editor noise
 *.swp
 *~

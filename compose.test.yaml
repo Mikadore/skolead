@@ -1,0 +1,29 @@
+# Test override: adds the OpenAI-compatible mock AI server and points the app
+# at it. Usable with both stacks; the model is cached per app process, so the
+# app must be (re)started with these values:
+#
+#   development: docker compose -f compose.yaml -f compose.test.yaml up -d app mock-ai
+#   production:  docker compose -f compose.prod.yaml -f compose.test.yaml up -d app mock-ai
+#
+# The mock is only reachable on the Compose network (and on
+# 127.0.0.1:8787 for host-native development); it never talks to the internet.
+services:
+  mock-ai:
+    build:
+      context: .
+      target: deps
+    # Dependencies are installed in the image; only the script is mounted.
+    volumes:
+      - ./scripts:/app/scripts:ro
+    command: pnpm ai:mock
+    ports:
+      # For host-native development (pnpm dev on the host, mock in Compose).
+      - '127.0.0.1:8787:8787'
+    restart: unless-stopped
+
+  app:
+    environment:
+      AI_ENABLED: 'true'
+      AI_PROVIDER: openai-compatible
+      AI_BASE_URL: http://mock-ai:8787/v1
+      AI_MODEL: mock-model

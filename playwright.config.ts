@@ -1,0 +1,50 @@
+import { defineConfig, devices } from '@playwright/test'
+
+import { baseUrl } from './tests/api/support/env'
+
+/**
+ * Browser tests for developers, run locally against an already running
+ * application stack - never in CI (no webServer, no browser installs there).
+ *
+ * The `setup` project signs the demo user and demo admin in through the API
+ * (with the Origin header Payload requires) and saves the session cookies;
+ * every other project starts from the signed-in demo user. Outputs are tuned
+ * for coding agents: failure screenshots, retained traces and an HTML report
+ * that never opens a browser by itself.
+ */
+export default defineConfig({
+  testDir: 'tests/browser',
+  testMatch: '**/*.spec.ts',
+  timeout: 60_000,
+  expect: { timeout: 15_000 },
+  // The suite shares one development stack; keep it deterministic.
+  fullyParallel: false,
+  workers: 1,
+  reporter: [['list'], ['html', { open: 'never' }]],
+  use: {
+    baseURL: baseUrl,
+    screenshot: 'only-on-failure',
+    trace: 'retain-on-failure',
+  },
+  projects: [
+    {
+      name: 'setup',
+      testMatch: '**/*.setup.ts',
+    },
+    {
+      name: 'desktop-chromium',
+      use: { ...devices['Desktop Chrome'], storageState: 'playwright/.auth/user.json' },
+      dependencies: ['setup'],
+    },
+    {
+      name: 'mobile-chromium',
+      use: { ...devices['Pixel 7'], storageState: 'playwright/.auth/user.json' },
+      dependencies: ['setup'],
+    },
+    {
+      name: 'mobile-webkit',
+      use: { ...devices['iPhone 15'], storageState: 'playwright/.auth/user.json' },
+      dependencies: ['setup'],
+    },
+  ],
+})

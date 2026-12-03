@@ -220,3 +220,13 @@ next-env.d.ts
 # Payload temp files
 *.payload-temp
 
+# ----- Test tooling -----
+
+# Playwright outputs (traces, screenshots, auth states) and reports
+test-results/
+playwright-report/
+playwright/.auth/
+# JUnit output written by the API tests in CI
+junit*.xml
+vitest-junit.xml
+
