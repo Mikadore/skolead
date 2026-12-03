@@ -36,9 +36,29 @@ export async function POST(request: Request): Promise<Response> {
       return Response.json({ error: 'payload-too-large' }, { status: 413 })
     }
 
+    // Read the body with a running byte count so chunked (or missing
+    // Content-Length) requests cannot bypass the size limit.
+    let bodyText = ''
+    const reader = request.body?.getReader()
+    if (reader) {
+      const decoder = new TextDecoder()
+      let received = 0
+      for (;;) {
+        const { done, value } = await reader.read()
+        if (done) break
+        received += value.byteLength
+        if (received > MAX_CHAT_BODY_BYTES) {
+          void reader.cancel()
+          return Response.json({ error: 'payload-too-large' }, { status: 413 })
+        }
+        bodyText += decoder.decode(value, { stream: true })
+      }
+      bodyText += decoder.decode()
+    }
+
     let rawBody: unknown
     try {
-      rawBody = await request.json()
+      rawBody = JSON.parse(bodyText)
     } catch {
       return Response.json({ error: 'invalid-json' }, { status: 400 })
     }

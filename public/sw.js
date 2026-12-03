@@ -49,7 +49,8 @@ self.addEventListener('fetch', (event) => {
         })
         .catch(() => cached)
 
-      return cached ?? network
+      // Fall back to a network error response when there is no cached copy.
+      return cached ?? network ?? Response.error()
     }),
   )
 })

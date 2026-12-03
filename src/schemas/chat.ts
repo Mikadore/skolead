@@ -6,6 +6,9 @@ import { localeSchema } from '@/i18n/config'
  * Contract for POST /api/chat. Text-only chat messages, deliberately
  * conservative limits. The AI SDK `UIMessage` shape is validated loosely;
  * only text parts are supported in this scaffold.
+ *
+ * Clients may send only `user` and `assistant` messages; the server prompt
+ * (`system`) is constructed by the endpoint itself and cannot be injected.
  */
 
 export const MAX_CHAT_MESSAGES = 50
@@ -19,7 +22,7 @@ export const chatTextPartSchema = z.object({
 
 export const chatMessageSchema = z.object({
   id: z.string().min(1).max(256).optional(),
-  role: z.enum(['system', 'user', 'assistant']),
+  role: z.enum(['user', 'assistant']),
   parts: z.array(chatTextPartSchema).min(1).max(20),
 })
 

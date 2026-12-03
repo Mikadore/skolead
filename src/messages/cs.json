@@ -36,6 +36,10 @@
       "description": "Řešeno přes autentizaci Payloadu pomocí autentizační hranice.",
       "signedInAs": "Přihlášen jako {email}",
       "role": "Role: {role}",
+      "roles": {
+        "admin": "Administrátor",
+        "user": "Uživatel"
+      },
       "notSignedIn": "Nejste přihlášeni.",
       "goToLogin": "Přejít na přihlášení"
     },
@@ -73,7 +77,11 @@
     "submit": "Přihlásit se",
     "submitting": "Přihlašování…",
     "failed": "Přihlášení se nezdařilo. Zkontrolujte přihlašovací údaje.",
-    "success": "Vítejte zpět!"
+    "success": "Vítejte zpět!",
+    "errors": {
+      "invalidEmail": "Zadejte platnou e-mailovou adresu",
+      "passwordRequired": "Zadejte své heslo"
+    }
   },
   "chat": {
     "title": "AI chat",

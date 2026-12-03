@@ -25,7 +25,7 @@ export function IdentityCard() {
         <div className="flex flex-col gap-1">
           <span className="font-medium">{t('signedInAs', { email: user.email })}</span>
           <Badge variant="secondary" className="w-fit">
-            {t('role', { role: user.role })}
+            {t('role', { role: t(`roles.${user.role}`) })}
           </Badge>
         </div>
       ) : (

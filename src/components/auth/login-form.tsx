@@ -3,12 +3,13 @@
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useTranslations } from 'next-intl'
+import { useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { toast } from 'sonner'
 import { Loader2, LogIn } from 'lucide-react'
 
-import { loginFormSchema, type LoginFormValues } from '@/schemas/auth'
+import { isLoginFormFieldError, loginFormSchema, type LoginFormValues } from '@/schemas/auth'
 import { loginWithPayload } from '@/lib/auth-client'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -21,7 +22,9 @@ import { Label } from '@/components/ui/label'
  */
 export function LoginForm() {
   const t = useTranslations('login')
+  const tErrors = useTranslations('login.errors')
   const router = useRouter()
+  const queryClient = useQueryClient()
   const [isSubmitting, setIsSubmitting] = useState(false)
 
   const form = useForm<LoginFormValues>({
@@ -38,6 +41,8 @@ export function LoginForm() {
         return
       }
       toast.success(t('success'))
+      // Drop cached identity/admin data so the new session starts fresh.
+      queryClient.clear()
       // Re-render server components with the new session, then navigate.
       router.refresh()
       router.replace('/')
@@ -70,8 +75,11 @@ export function LoginForm() {
               required
               {...form.register('email')}
             />
-            {form.formState.errors.email ? (
-              <p className="text-sm text-destructive">{form.formState.errors.email.message}</p>
+            {form.formState.errors.email &&
+            isLoginFormFieldError(form.formState.errors.email.message) ? (
+              <p className="text-sm text-destructive">
+                {tErrors(form.formState.errors.email.message)}
+              </p>
             ) : null}
           </div>
           <div className="flex flex-col gap-2">
@@ -83,8 +91,11 @@ export function LoginForm() {
               required
               {...form.register('password')}
             />
-            {form.formState.errors.password ? (
-              <p className="text-sm text-destructive">{form.formState.errors.password.message}</p>
+            {form.formState.errors.password &&
+            isLoginFormFieldError(form.formState.errors.password.message) ? (
+              <p className="text-sm text-destructive">
+                {tErrors(form.formState.errors.password.message)}
+              </p>
             ) : null}
           </div>
           <Button type="submit" disabled={isSubmitting}>

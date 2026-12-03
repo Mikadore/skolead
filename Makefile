@@ -1,8 +1,13 @@
 .PHONY: setup ingest run
 
+# First-time setup, wrapping the steps documented in README.md:
+# create .env only if missing, start PostgreSQL, apply migrations and seed
+# the demo accounts.
 setup:
-	@echo "TODO: Implement project setup"
-	@exit 1
+	@test -f .env || cp .env.example .env
+	docker compose up -d db
+	docker compose run --rm app pnpm db:migrate
+	docker compose run --rm app pnpm db:seed
 
 ingest:
 	@echo "TODO: Implement the data pipeline"
