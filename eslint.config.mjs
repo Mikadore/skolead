@@ -38,7 +38,19 @@ const eslintConfig = [
       // Hackathon datasets and docs are out of scope for linting.
       'data/**',
       'docs/**',
+      // Test tooling output.
+      'test-results/**',
+      'playwright-report/**',
+      'playwright/.auth/**',
     ],
+  },
+  {
+    // Playwright's fixture pattern destructures a `use` callback parameter,
+    // which the react-hooks rule misreads as conditional hook usage.
+    files: ['tests/browser/**'],
+    rules: {
+      'react-hooks/rules-of-hooks': 'off',
+    },
   },
   // Prettier is the single source of truth for formatting.
   prettier,

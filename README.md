@@ -233,20 +233,25 @@ run `pnpm generate:all` and create a migration.
 
 ## Package scripts
 
-| Script                                                                     | Purpose                                                |
-| -------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `pnpm dev`                                                                 | Next.js development server                             |
-| `pnpm build`                                                               | import map generation + production build               |
-| `pnpm start`                                                               | start the production server (`next start`)             |
-| `pnpm check`                                                               | ESLint + Prettier check + TypeScript                   |
-| `pnpm lint` / `lint:fix`                                                   | ESLint                                                 |
-| `pnpm format` / `format:check`                                             | Prettier                                               |
-| `pnpm typecheck`                                                           | `tsc --noEmit`                                         |
-| `pnpm generate:types` / `generate:importmap` / `generate:db-schema`        | Payload codegen                                        |
-| `pnpm generate:all`                                                        | types + import map                                     |
-| `pnpm db:migrate` / `db:migrate:create` / `db:migrate:status` / `db:reset` | migrations                                             |
-| `pnpm db:seed`                                                             | idempotent demo seed (validates `DEMO_*` config)       |
-| `pnpm ai:mock`                                                             | local OpenAI-compatible mock server for AI development |
+| Script                                                                      | Purpose                                                |
+| --------------------------------------------------------------------------- | ------------------------------------------------------ |
+| `pnpm dev`                                                                  | Next.js development server                             |
+| `pnpm build`                                                                | import map generation + production build               |
+| `pnpm start`                                                                | start the production server (`next start`)             |
+| `pnpm check`                                                                | ESLint + Prettier check + TypeScript                   |
+| `pnpm lint` / `lint:fix`                                                    | ESLint                                                 |
+| `pnpm format` / `format:check`                                              | Prettier                                               |
+| `pnpm typecheck`                                                            | `tsc --noEmit`                                         |
+| `pnpm generate:types` / `generate:importmap` / `generate:db-schema`         | Payload codegen                                        |
+| `pnpm generate:all`                                                         | types + import map                                     |
+| `pnpm db:migrate` / `db:migrate:create` / `db:migrate:status` / `db:reset`  | migrations                                             |
+| `pnpm db:seed`                                                              | idempotent demo seed (validates `DEMO_*` config)       |
+| `pnpm ai:mock`                                                              | local OpenAI-compatible mock server for AI development |
+| `pnpm test:api` / `test:api:watch`                                          | Vitest API tests against a running stack (watch mode)  |
+| `pnpm test:browser`                                                         | Playwright browser tests (all projects, local only)    |
+| `pnpm test:browser:desktop` / `test:browser:mobile` / `test:browser:webkit` | Playwright, one project each                           |
+| `pnpm test:browser:install`                                                 | install Playwright browsers (chromium + webkit)        |
+| `pnpm test:browser:report`                                                  | open the Playwright HTML report                        |
 
 ## Code quality
 
@@ -255,9 +260,114 @@ run `pnpm generate:all` and create a migration.
 - Prettier is the formatting source of truth (`.prettierrc`, `.prettierignore`).
 - Husky pre-commit runs `lint-staged` (ESLint fix + Prettier on staged files).
   It requires host Node.js/pnpm; containers set `HUSKY=0`.
-- CI (`.github/workflows/ci.yml`) builds the Dockerfile's `ci` target and runs:
-  generated-artifact validation, `pnpm check`, and a production build. No secrets
-  or database are required.
+- CI (`.github/workflows/ci.yml`) runs two jobs in parallel:
+  - **Lint, types and production build** — builds the Dockerfile's `ci` target and
+    runs generated-artifact validation, `pnpm check` (which also covers the test
+    sources) and a production build. No secrets or database are required.
+  - **API tests** — starts the production stack with the mock AI in Compose and
+    runs `pnpm test:api` (see [Testing](#testing)). Browser tests never run in CI.
+
+## Testing
+
+Testing happens in two layers. Both drive a **real running application stack**
+(Payload, PostgreSQL, Next.js) over HTTP — nothing is mocked.
+
+| Layer                             | Tool       | Runs                                      |
+| --------------------------------- | ---------- | ----------------------------------------- |
+| API tests in `tests/api/`         | Vitest     | locally and in CI (job `API tests`)       |
+| Browser tests in `tests/browser/` | Playwright | on developers' machines only, never in CI |
+
+### Starting a stack for tests
+
+The tests need a running stack with the [demo accounts](#demo-accounts) seeded.
+The API tests' global setup waits for `GET /api/health` to report the database
+reachable, so a cold development server is tolerated; a stack must be running
+before `pnpm test:api`.
+
+Development stack (AI disabled — the AI streaming tests skip themselves):
+
+```sh
+docker compose up -d db app
+docker compose run --rm app pnpm db:migrate   # first time only
+docker compose run --rm app pnpm db:seed
+```
+
+Development stack **with the mock AI** (`compose.test.yaml` adds a `mock-ai`
+service and points the app at it; the model is cached per app process, so the
+app is recreated with these values):
+
+```sh
+docker compose -f compose.yaml -f compose.test.yaml up -d app mock-ai
+```
+
+Production-shaped stack (what CI runs; the app answers without development
+stack traces):
+
+```sh
+docker compose -f compose.prod.yaml -f compose.test.yaml up -d db
+docker compose -f compose.prod.yaml -f compose.test.yaml run --rm init
+docker compose -f compose.prod.yaml -f compose.test.yaml run --rm \
+  -e DEMO_ACCOUNTS_ENABLED=true init pnpm db:seed
+docker compose -f compose.prod.yaml -f compose.test.yaml up -d app mock-ai
+```
+
+Native development (no Docker for the app) works too: start `db` in Compose,
+run `pnpm ai:mock` on the host if needed, `pnpm dev`, then run the tests.
+
+### Running the tests
+
+```sh
+pnpm test:api            # all API tests (Vitest run mode)
+pnpm test:api:watch      # watch mode for development
+
+pnpm test:browser        # all Playwright projects (setup + 3 browsers)
+pnpm test:browser:desktop
+pnpm test:browser:mobile
+pnpm test:browser:webkit
+pnpm test:browser:install   # one-time browser install (chromium + webkit)
+pnpm test:browser:report    # open the HTML report after a run
+```
+
+Environment variables (documented in `.env.example`):
+
+- `TEST_BASE_URL` — root URL of the stack under test; default
+  `http://localhost:3000`. Used by the API tests and Playwright.
+- `TEST_EXPECT_PRODUCTION=1` — set when testing a production-shaped stack
+  (`compose.prod.yaml`): the API tests then assert that error responses carry
+  no stack traces. Leave unset for development stacks.
+
+### Rules the tests follow
+
+- Tests that mutate anything, or could lock an account, create their own
+  **disposable users** (`test-<uuid>@example.com`) through the admin session
+  and delete them again in `afterAll`. The demo accounts are never used for
+  failing logins or mutations — Payload locks accounts after 5 failed logins.
+- Tests never reset, truncate or re-migrate the developer's database.
+- Tests of scaffold procedures (`demo.*`, `admin.stats`, `ai.status`,
+  `/api/chat`) live in `tests/api/scaffold-*.test.ts` and must be updated when
+  those procedures change; auth, access control, health, locale and chat
+  contract tests are long-lived.
+
+### Playwright for interactive checks
+
+The browser tests are a developer tool for checking UI behavior against a real
+stack (they expect the demo accounts and reuse the session cookie through the
+`setup` project):
+
+```sh
+pnpm test:browser:desktop                 # the usual quick check
+pnpm exec playwright test --headed        # watch the browser
+pnpm exec playwright test --ui            # interactive UI mode
+pnpm exec playwright codegen http://localhost:3000   # record a test
+pnpm test:browser:report                  # HTML report (also opens traces)
+pnpm exec playwright show-trace <trace.zip>          # failure trace from test-results/
+```
+
+One-off screenshots without writing a test:
+
+```sh
+pnpm exec playwright screenshot --device="iPhone 15" http://localhost:3000 shot.png
+```
 
 ## Production
 
@@ -311,7 +421,6 @@ limits and returns a clear 503 when AI is not configured.
 - No public registration, password recovery, email verification, OAuth/MFA.
 - No conversation persistence, RAG, embeddings or agent orchestration.
 - No uploads/Media collection yet (add one plus `sharp` when needed).
-- No test framework yet; CI covers lint, types and build.
 - The service worker caches `/_next/static/` (hashed assets), `/icons/` and
   `/manifest.webmanifest` only; nothing authenticated.
 - Unauthorized users hitting `/admin` receive a server-side 307 redirect to

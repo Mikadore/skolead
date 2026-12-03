@@ -1,0 +1,265 @@
+/**
+ * POST /api/chat contract (long-lived tests).
+ *
+ * The endpoint is scaffold, but its contract is not: authentication first,
+ * then body size limits (Content-Length header and streamed bytes, so a
+ * chunked or multibyte body cannot sneak past), then JSON parsing, then the
+ * `chatRequestSchema` validation. Limits are imported from `@/schemas/chat`
+ * instead of copied. The streaming path only runs when AI is enabled, so the
+ * suite passes against stacks with and without the mock AI server.
+ */
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+import { MAX_CHAT_BODY_BYTES, MAX_CHAT_MESSAGES, MAX_CHAT_TEXT_LENGTH } from '@/schemas/chat'
+
+import {
+  cleanupDisposableUsers,
+  createDisposableUser,
+  type DisposableUser,
+} from './support/disposable-user'
+import { demoAccounts } from './support/env'
+import { rawRequest } from './support/http1'
+import { session, type Session } from './support/session'
+import { trpc } from './support/trpc'
+
+// Determined once per file: the streaming tests only make sense with AI enabled.
+const aiEnabled = (await trpc(session()).ai.status.query()).enabled
+
+let admin: Session
+let disposable: DisposableUser
+
+beforeAll(async () => {
+  admin = session()
+  await admin.login(demoAccounts.admin.email, demoAccounts.admin.password)
+  disposable = await createDisposableUser(admin, { name: 'Chat test user' })
+})
+
+afterAll(async () => {
+  await cleanupDisposableUsers()
+})
+
+/** A schema-valid chat request body with the given text in every message. */
+function chatBody(text: string, messageCount = 1, locale?: string): string {
+  return JSON.stringify({
+    messages: Array.from({ length: messageCount }, () => ({
+      role: 'user' as const,
+      parts: [{ type: 'text' as const, text }],
+    })),
+    ...(locale === undefined ? {} : { locale }),
+  })
+}
+
+describe('authentication and body handling', () => {
+  it('answers 401 for anonymous requests', async () => {
+    const response = await session().request('/api/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: chatBody('Hello'),
+    })
+
+    expect(response.status).toBe(401)
+    expect(((await response.json()) as { error?: string }).error).toBe('unauthorized')
+  })
+
+  it('rejects before reading the body: an oversized anonymous chunked body still gets 401, not 413', async () => {
+    const response = await rawRequest({
+      method: 'POST',
+      path: '/api/chat',
+      headers: { 'content-type': 'application/json' },
+      bodyChunks: chunkBody(chatBody('x'.repeat(6_600), 10), 8),
+      chunkDelayMs: 25,
+      contentLength: 'chunked',
+    })
+
+    expect(response.status).toBe(401)
+  })
+
+  it('answers 413 when Content-Length is over the limit', async () => {
+    const response = await rawRequest({
+      method: 'POST',
+      path: '/api/chat',
+      headers: { 'content-type': 'application/json' },
+      bodyChunks: [chatBody('Hello')],
+      contentLength: MAX_CHAT_BODY_BYTES + 1,
+      cookie: `payload-token=${disposable.session.cookieValue('payload-token') ?? ''}`,
+    })
+
+    expect(response.status).toBe(413)
+    expect(JSON.parse(response.body)).toMatchObject({ error: 'payload-too-large' })
+  })
+
+  it('answers 413 for a chunked body streamed over the limit', async () => {
+    const body = chatBody('x'.repeat(6_600), 10)
+    expect(Buffer.byteLength(body)).toBeGreaterThan(MAX_CHAT_BODY_BYTES)
+    const response = await rawRequest({
+      method: 'POST',
+      path: '/api/chat',
+      headers: { 'content-type': 'application/json' },
+      bodyChunks: chunkBody(body, 8),
+      chunkDelayMs: 25,
+      contentLength: 'chunked',
+      cookie: `payload-token=${disposable.session.cookieValue('payload-token') ?? ''}`,
+    })
+
+    expect(response.status).toBe(413)
+    expect(JSON.parse(response.body)).toMatchObject({ error: 'payload-too-large' })
+  })
+
+  it('answers 413 for a multibyte body under the character count but over the byte limit', async () => {
+    // 'ž' is 2 bytes in UTF-8: 6 × 5500 chars = 33 000 characters - well under
+    // MAX_CHAT_BODY_BYTES read as characters - but ~66 400 bytes, over the
+    // byte limit. Bodies stay just over the limit: the server cancels the
+    // request stream mid-upload, and a large overage races the connection
+    // teardown, which would turn the clean 413 into a client-side socket error.
+    const body = chatBody('ž'.repeat(5_500), 6)
+    expect(Buffer.byteLength(body)).toBeGreaterThan(MAX_CHAT_BODY_BYTES)
+    expect(body.length).toBeLessThan(MAX_CHAT_BODY_BYTES)
+    const response = await rawRequest({
+      method: 'POST',
+      path: '/api/chat',
+      headers: { 'content-type': 'application/json' },
+      bodyChunks: chunkBody(body, 8),
+      chunkDelayMs: 25,
+      contentLength: 'chunked',
+      cookie: `payload-token=${disposable.session.cookieValue('payload-token') ?? ''}`,
+    })
+
+    expect(response.status).toBe(413)
+    expect(JSON.parse(response.body)).toMatchObject({ error: 'payload-too-large' })
+  })
+
+  it('answers 400 invalid-json for a body that is not JSON', async () => {
+    const response = await disposable.session.request('/api/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: 'this is not json',
+    })
+
+    expect(response.status).toBe(400)
+    expect(await response.json()).toMatchObject({ error: 'invalid-json' })
+  })
+})
+
+describe('request schema violations', () => {
+  async function expectInvalidMessages(payload: unknown): Promise<void> {
+    const response = await disposable.session.request('/api/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(payload),
+    })
+    expect(response.status).toBe(400)
+    expect(await response.json()).toMatchObject({ error: 'invalid-messages' })
+  }
+
+  it('rejects an empty message list', async () => {
+    await expectInvalidMessages({ messages: [] })
+  })
+
+  it(`rejects more than ${MAX_CHAT_MESSAGES} messages`, async () => {
+    await expectInvalidMessages({
+      messages: Array.from({ length: MAX_CHAT_MESSAGES + 1 }, () => ({
+        role: 'user',
+        parts: [{ type: 'text', text: 'Hello' }],
+      })),
+    })
+  })
+
+  it(`rejects text longer than ${MAX_CHAT_TEXT_LENGTH} characters`, async () => {
+    await expectInvalidMessages({
+      messages: [
+        { role: 'user', parts: [{ type: 'text', text: 'x'.repeat(MAX_CHAT_TEXT_LENGTH + 1) }] },
+      ],
+    })
+  })
+
+  it('rejects a system role', async () => {
+    await expectInvalidMessages({
+      messages: [{ role: 'system', parts: [{ type: 'text', text: 'Hello' }] }],
+    })
+  })
+
+  it('rejects a non-text part', async () => {
+    await expectInvalidMessages({
+      messages: [{ role: 'user', parts: [{ type: 'image', image: 'not-really-an-image' }] }],
+    })
+  })
+
+  it('rejects an invalid locale', async () => {
+    await expectInvalidMessages({
+      messages: [{ role: 'user', parts: [{ type: 'text', text: 'Hello' }] }],
+      locale: 'fr',
+    })
+  })
+})
+
+describe.runIf(aiEnabled)('streaming with the mock AI', () => {
+  it('streams the mock reply as an event stream', async () => {
+    const response = await disposable.session.request('/api/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: chatBody('Hello'),
+    })
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('content-type')).toContain('text/event-stream')
+    expect(streamedText(await response.text())).toContain('Hello from the mock AI server!')
+  })
+
+  it('accepts locale "cs" and assistant messages in the history', async () => {
+    const response = await disposable.session.request('/api/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        locale: 'cs',
+        messages: [
+          { role: 'user', parts: [{ type: 'text', text: 'Dobrý den' }] },
+          { role: 'assistant', parts: [{ type: 'text', text: 'Dobrý den! Jak vám mohu pomoci?' }] },
+          { role: 'user', parts: [{ type: 'text', text: 'Jak se máš?' }] },
+        ],
+      }),
+    })
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('content-type')).toContain('text/event-stream')
+    expect(streamedText(await response.text())).toContain('Hello from the mock AI server!')
+  })
+})
+
+/** Joins the `text-delta` events of a UI message stream (SSE) into plain text. */
+function streamedText(sse: string): string {
+  let text = ''
+  for (const line of sse.split('\n')) {
+    if (!line.startsWith('data: ')) continue
+    try {
+      const event = JSON.parse(line.slice('data: '.length)) as { type?: string; delta?: string }
+      if (event.type === 'text-delta' && typeof event.delta === 'string') text += event.delta
+    } catch {
+      // Framing lines that are not JSON objects carry no text.
+    }
+  }
+  return text
+}
+
+describe.skipIf(aiEnabled)('with AI disabled', () => {
+  it('answers 503 ai-not-configured for a valid authenticated request', async () => {
+    const response = await disposable.session.request('/api/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: chatBody('Hello'),
+    })
+
+    expect(response.status).toBe(503)
+    expect(await response.json()).toMatchObject({ error: 'ai-not-configured' })
+  })
+})
+
+/** Splits a body into `pieceCount` roughly even byte chunks (multibyte-safe). */
+function chunkBody(body: string, pieceCount: number): Uint8Array[] {
+  const bytes = Buffer.from(body, 'utf8')
+  const perPiece = Math.max(1, Math.ceil(bytes.byteLength / pieceCount))
+  const pieces: Uint8Array[] = []
+  for (let offset = 0; offset < bytes.byteLength; offset += perPiece) {
+    pieces.push(bytes.subarray(offset, offset + perPiece))
+  }
+  return pieces
+}

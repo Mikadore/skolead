@@ -97,6 +97,22 @@ platform built on the scaffold documented in README.md. Read README.md before ma
   copy where it already exists (see `src/messages/*.json`); keep it intact.
 - Report verification failures honestly.
 
+## Testing and verification
+
+- Add or update API tests (`tests/api/`) with every API, authentication or
+  access-control change, and run `pnpm test:api` against a running stack before
+  finishing. See README "Testing" for starting a stack.
+- Use the Playwright browser tests (`tests/browser/`) and screenshots to check
+  UI changes; they run locally only, never in CI.
+- Never mock Payload, PostgreSQL, tRPC or authentication; the tests exercise a
+  real stack over HTTP.
+- Tests that mutate anything, or could lock an account, use disposable users
+  created through the admin session - never the demo accounts and never a
+  database reset.
+- Keep tests of scaffold procedures (`demo.*`, `admin.stats`, `ai.status`,
+  `/api/chat`) in the `tests/api/scaffold-*.test.ts` files, and update them
+  when the procedures change.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
