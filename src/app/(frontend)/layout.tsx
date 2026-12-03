@@ -3,8 +3,6 @@ import { NextIntlClientProvider } from 'next-intl'
 import { getLocale, getTranslations } from 'next-intl/server'
 import { Toaster } from 'sonner'
 
-import { AppHeader } from '@/components/layout/app-header'
-import { AppFooter } from '@/components/layout/app-footer'
 import { ServiceWorkerRegistrar } from '@/components/pwa/service-worker-registrar'
 import { AppProviders } from '@/providers/trpc-provider'
 import { APP_NAME } from '@/lib/site'
@@ -47,9 +45,9 @@ export default async function LearnerLayout({ children }: { children: React.Reac
         <NextIntlClientProvider>
           <AppProviders>
             <ServiceWorkerRegistrar />
-            <AppHeader />
-            <main className="flex-1">{children}</main>
-            <AppFooter />
+            {/* Page chrome lives in the route group layouts: (site) has the
+                header and footer, (app) has the sidebar. */}
+            {children}
           </AppProviders>
         </NextIntlClientProvider>
         <Toaster position="top-right" richColors />
