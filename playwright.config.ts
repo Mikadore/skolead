@@ -3,8 +3,9 @@ import { defineConfig, devices } from '@playwright/test'
 import { baseUrl } from './tests/api/support/env'
 
 /**
- * Browser tests for developers, run locally against an already running
- * application stack - never in CI (no webServer, no browser installs there).
+ * Browser tests for developers, run locally - never in CI (no browser
+ * installs there). tests/global-setup.ts starts a fresh ephemeral stack with
+ * an in-memory database for every run and removes it afterwards.
  *
  * The `setup` project signs the demo user and demo admin in through the API
  * (with the Origin header Payload requires) and saves the session cookies;
@@ -14,10 +15,11 @@ import { baseUrl } from './tests/api/support/env'
  */
 export default defineConfig({
   testDir: 'tests/browser',
+  globalSetup: './tests/global-setup.ts',
   testMatch: '**/*.spec.ts',
   timeout: 60_000,
   expect: { timeout: 15_000 },
-  // The suite shares one development stack; keep it deterministic.
+  // The suite shares one test stack; keep it deterministic.
   fullyParallel: false,
   workers: 1,
   reporter: [['list'], ['html', { open: 'never' }]],

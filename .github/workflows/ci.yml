@@ -75,19 +75,14 @@ jobs:
       - name: Create .env from the example
         run: cp .env.example .env
 
-      - name: Start the production stack with the mock AI
-        run: |
-          docker compose -f compose.prod.yaml -f compose.test.yaml up -d db
-          docker compose -f compose.prod.yaml -f compose.test.yaml run --rm init
-          docker compose -f compose.prod.yaml -f compose.test.yaml run --rm \
-            -e DEMO_ACCOUNTS_ENABLED=true init pnpm db:seed
-          docker compose -f compose.prod.yaml -f compose.test.yaml up -d app mock-ai
-
-      # The API tests' global setup waits for the app to report its database
-      # reachable, so no extra wait step is needed.
+      # The global setup builds and starts the ephemeral test stack (production
+      # image, mock AI, in-memory database). It is kept after the run so the
+      # logs step below can read it; the runner is discarded anyway.
       - name: Run API tests
+        env:
+          TEST_KEEP_STACK: '1'
         run: |
-          TEST_EXPECT_PRODUCTION=1 pnpm test:api \
+          pnpm test:api \
             --reporter=github-actions \
             --reporter=junit \
             --outputFile.junit=test-results/vitest-junit.xml
@@ -102,4 +97,4 @@ jobs:
 
       - name: Print stack logs on failure
         if: failure()
-        run: docker compose -f compose.prod.yaml -f compose.test.yaml logs app mock-ai
+        run: docker compose -f compose.prod.yaml -f compose.test.yaml -f compose.test-stack.yaml logs app mock-ai

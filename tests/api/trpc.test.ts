@@ -13,7 +13,7 @@ import {
   createDisposableUser,
   type DisposableUser,
 } from './support/disposable-user'
-import { demoAccounts, expectProduction } from './support/env'
+import { demoAccounts } from './support/env'
 import { session, type Session } from './support/session'
 import { trpc } from './support/trpc'
 
@@ -57,13 +57,8 @@ describe('tRPC transport', () => {
     expect(body.error?.data?.httpStatus).toBe(404)
   })
 
-  it.skipIf(expectProduction)('includes the stack in development error responses', async () => {
-    const response = await session().request('/api/trpc/definitely.missing')
-    const body = (await response.json()) as { error?: { data?: { stack?: string } } }
-    expect(body.error?.data?.stack).toBeTruthy()
-  })
-
-  it.skipIf(!expectProduction)('omits stacks from production error responses', async () => {
+  // The test stack runs the production build.
+  it('omits stacks from production error responses', async () => {
     const response = await session().request('/api/trpc/definitely.missing')
     const serialized = JSON.stringify(await response.json())
     expect(serialized).not.toContain('stack')
