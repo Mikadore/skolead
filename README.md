@@ -166,9 +166,11 @@ changes. CI validates that the committed generated artifacts are current.
 
 ## Demo accounts
 
-`pnpm db:seed` is idempotent: it creates the two accounts if missing, never resets
-existing passwords, and refuses to run when `DEMO_ACCOUNTS_ENABLED=false`
-(the production `init` service defaults to `false` and follows `.env` when set).
+There is no public registration, so every account comes from the seed script
+(`scripts/seed.ts`, run with `pnpm db:seed`) or from an administrator in `/admin`.
+The application never creates accounts on its own.
+
+### Default accounts
 
 | Account       | Email               | Password (development defaults) |
 | ------------- | ------------------- | ------------------------------- |
@@ -176,7 +178,51 @@ existing passwords, and refuses to run when `DEMO_ACCOUNTS_ENABLED=false`
 | User          | `user@example.com`  | `DemoUser123!`                  |
 
 Log in at http://localhost:3000/login (learner app) or http://localhost:3000/admin
-(admin interface, administrator only). There is no public registration by design.
+(admin interface, administrator only).
+
+### Configuration
+
+The seed script reads these variables (defaults in `.env.example`):
+
+| Variable                                   | Purpose                                          |
+| ------------------------------------------ | ------------------------------------------------ |
+| `DEMO_ACCOUNTS_ENABLED`                    | `true` to allow seeding; `false` makes it refuse |
+| `DEMO_ADMIN_EMAIL` / `DEMO_ADMIN_PASSWORD` | administrator account                            |
+| `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD`   | ordinary user account                            |
+
+Emails must be valid and passwords at least 8 characters; the script stops with
+an error naming the variable otherwise. The variables are only checked when the
+seed runs, never at application startup.
+
+### Seeding in development
+
+The seed needs the migrations applied first; `make setup` does both:
+
+```sh
+make setup                                   # first time: .env, database, migrations, seed
+docker compose run --rm app pnpm db:seed     # Docker, any time later
+pnpm db:seed                                 # native development (reads .env)
+```
+
+### Seeding a production stack
+
+`compose.prod.yaml` always sets `DEMO_ACCOUNTS_ENABLED=false`, ignoring `.env`, so
+demo accounts can't be created by accident. To create them for a demo deployment,
+opt in on the seed command:
+
+```sh
+docker compose -f compose.prod.yaml run --rm -e DEMO_ACCOUNTS_ENABLED=true init pnpm db:seed
+```
+
+The emails and passwords still come from `.env`; set non-default passwords before
+seeding anything reachable by others.
+
+### Behavior
+
+- Idempotent: missing accounts are created; existing accounts keep their password.
+- If an existing account has the wrong role, the role is corrected.
+- To change a seeded password, use `/admin` (or reset the database in development
+  with `pnpm db:reset`, then seed again). Editing `.env` alone does not change it.
 
 ## Payload admin
 
@@ -224,9 +270,8 @@ docker compose -f compose.prod.yaml up -d app       # runner image, port 3000
 - Set real `PAYLOAD_SECRET`, `APP_URL` (public origin) and `POSTGRES_*` in `.env`.
   The `DATABASE_URL` used inside the stack is built by Compose from the `POSTGRES_*`
   values (host `db`); a `DATABASE_URL` set in `.env` has no effect for this stack.
-- Demo accounts stay disabled by default. To create them for a demo deployment, set
-  `DEMO_ACCOUNTS_ENABLED=true` in `.env` and run:
-  `docker compose -f compose.prod.yaml run --rm init pnpm db:seed`.
+- Demo accounts are always disabled in this stack, whatever `.env` says. To create
+  them, see "Seeding a production stack" under [Demo accounts](#demo-accounts).
 - HTTPS termination is expected from the deployment environment. The service worker
   and PWA installation require a secure context (HTTPS, or localhost for testing).
 - Persistent media storage can later be added as a mounted volume (e.g. for
