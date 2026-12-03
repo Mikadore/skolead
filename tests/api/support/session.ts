@@ -105,13 +105,19 @@ export class Session {
       if (equals <= 0) continue
       const name = pair.slice(0, equals).trim()
       const value = pair.slice(equals + 1).trim()
-      const lowerAttributes = attributes.map((attribute) => attribute.trim().toLowerCase())
+      const lowered = attributes.map((attribute) => attribute.trim().toLowerCase())
 
-      const maxAge = lowerAttributes.find((attribute) => attribute.startsWith('max-age='))
-      const expired =
-        (maxAge !== undefined && Number(maxAge.slice('max-age='.length)) <= 0) ||
-        lowerAttributes.some((attribute) => attribute.startsWith('expires=thu, 01 jan 1970')) ||
-        value === ''
+      const maxAgeExpired = lowered.some(
+        (attribute) =>
+          attribute.startsWith('max-age=') && Number(attribute.slice('max-age='.length)) <= 0,
+      )
+      const expiresExpired = lowered.some((attribute) => {
+        if (!attribute.startsWith('expires=')) return false
+        const expires = Date.parse(attribute.slice('expires='.length))
+        return Number.isFinite(expires) && expires <= Date.now()
+      })
+      const expired = value === '' || maxAgeExpired || expiresExpired
+
       if (expired) {
         this.cookies.delete(name)
         continue

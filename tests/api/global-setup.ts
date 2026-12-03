@@ -1,3 +1,5 @@
+import { baseUrl } from './support/env'
+
 /**
  * Vitest global setup for the API tests.
  *
@@ -6,9 +8,12 @@
  * as reachable, so a cold (still compiling) development server is tolerated,
  * and fails fast with actionable guidance when there is nothing to test
  * against.
+ *
+ * The base URL comes from `tests/api/support/env.ts`, so this setup and the
+ * tests always target the same stack - including a `TEST_BASE_URL` that is
+ * only set in `.env`.
  */
 
-const baseUrl = process.env.TEST_BASE_URL ?? 'http://localhost:3000'
 const timeoutMs = 120_000
 
 export default async function waitForApplicationStack(): Promise<void> {
@@ -33,9 +38,7 @@ export default async function waitForApplicationStack(): Promise<void> {
 
   throw new Error(
     `No application stack with a reachable database at ${baseUrl} within ${timeoutMs / 1000} seconds (${lastFailure}).\n` +
-      'Start a stack first, for example:\n' +
-      '  docker compose up -d db app                                           # development\n' +
-      '  docker compose -f compose.prod.yaml -f compose.test.yaml up -d db app mock-ai  # production-shaped\n' +
+      'Start a stack first - see README "Testing > Starting a stack for tests" - ' +
       'or point TEST_BASE_URL at an already running instance.',
   )
 }

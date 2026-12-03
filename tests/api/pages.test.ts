@@ -3,21 +3,33 @@
  *
  * Plain HTTP assertions only - status codes, redirects and attributes, no
  * page copy. The browser-level behavior is covered by the Playwright tests.
+ *
+ * Sessions: the admin session exists to create the disposable user and for
+ * the admin-only check; it is logged out again in `afterAll`. The signed-in
+ * redirect tests use a disposable user so the demo accounts are never
+ * written to.
  */
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
+import {
+  cleanupDisposableUsers,
+  createDisposableUser,
+  type DisposableUser,
+} from './support/disposable-user'
 import { demoAccounts } from './support/env'
 import { session, type Session } from './support/session'
 
 let adminSession: Session
+let redirectsUser: DisposableUser
 
 beforeAll(async () => {
   adminSession = session()
   await adminSession.login(demoAccounts.admin.email, demoAccounts.admin.password)
+  redirectsUser = await createDisposableUser(adminSession, { name: 'Pages test user' })
 })
 
-// Read-only demo logins only; nothing to clean up.
 afterAll(async () => {
+  await cleanupDisposableUsers()
   await adminSession.logout().catch(() => undefined)
 })
 
@@ -30,18 +42,14 @@ describe('redirects', () => {
   })
 
   it('redirects signed-in /login back to /', async () => {
-    const browser = session()
-    await browser.login(demoAccounts.user.email, demoAccounts.user.password)
-    const response = await browser.request('/login')
+    const response = await redirectsUser.session.request('/login')
 
     expect(response.status).toBe(307)
     expect(response.headers.get('location')).toBe('/')
   })
 
   it('redirects /admin for an ordinary user to /admin/unauthorized', async () => {
-    const browser = session()
-    await browser.login(demoAccounts.user.email, demoAccounts.user.password)
-    const response = await browser.request('/admin')
+    const response = await redirectsUser.session.request('/admin')
 
     expect(response.status).toBe(307)
     expect(response.headers.get('location')).toBe('/admin/unauthorized')

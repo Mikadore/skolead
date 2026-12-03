@@ -45,6 +45,9 @@ platform built on the scaffold documented in README.md. Read README.md before ma
   environment variable.
 - Document every required environment variable in `.env.example` with a dummy value.
 - Keep secrets server-only; never expose configuration objects to the client or API.
+- Variables read only by test tooling (`TEST_*`) never go into the app config
+  schema: document them in `.env.example` and README "Testing", and read them
+  through `tests/api/support/env.ts` (which `playwright.config.ts` also uses).
 
 ## Authentication and authorization
 
