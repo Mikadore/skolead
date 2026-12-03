@@ -3,16 +3,21 @@ import 'dotenv/config'
 /**
  * Shared test environment configuration.
  *
- * Used by the API tests, the Playwright config and the Playwright setup
- * project. Values come from the environment (or `.env`, loaded with dotenv)
- * and fall back to the documented development defaults from `.env.example`.
+ * Used by the API tests, the Playwright config and the shared global setup.
+ * Values come from the environment (or `.env`, loaded with dotenv; the test
+ * stack seeds its demo accounts from the same file) and fall back to the
+ * documented development defaults from `.env.example`.
  */
 
-/** Root URL of the running application under test. */
-export const baseUrl = process.env.TEST_BASE_URL ?? 'http://localhost:3000'
+/**
+ * Root URL of the ephemeral test stack started by tests/global-setup.ts. Fixed
+ * on purpose: the tests never target another stack or database. Keep it in
+ * sync with the app port in compose.test-stack.yaml.
+ */
+export const baseUrl = 'http://localhost:3100'
 
-/** `TEST_EXPECT_PRODUCTION=1` asserts production-shaped error responses (no stacks). */
-export const expectProduction = process.env.TEST_EXPECT_PRODUCTION === '1'
+/** `TEST_KEEP_STACK=1` leaves the test stack running after the run (debugging, CI logs). */
+export const keepStack = process.env.TEST_KEEP_STACK === '1'
 
 /**
  * Demo account credentials, read from the same variables `pnpm db:seed` uses.

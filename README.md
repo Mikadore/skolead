@@ -247,7 +247,7 @@ run `pnpm generate:all` and create a migration.
 | `pnpm db:migrate` / `db:migrate:create` / `db:migrate:status` / `db:reset`  | migrations                                             |
 | `pnpm db:seed`                                                              | idempotent demo seed (validates `DEMO_*` config)       |
 | `pnpm ai:mock`                                                              | local OpenAI-compatible mock server for AI development |
-| `pnpm test:api` / `test:api:watch`                                          | Vitest API tests against a running stack (watch mode)  |
+| `pnpm test:api` / `test:api:watch`                                          | Vitest API tests on an ephemeral stack (watch mode)    |
 | `pnpm test:browser`                                                         | Playwright browser tests (all projects, local only)    |
 | `pnpm test:browser:desktop` / `test:browser:mobile` / `test:browser:webkit` | Playwright, one project each                           |
 | `pnpm test:browser:install`                                                 | install Playwright browsers (chromium + webkit)        |
@@ -264,8 +264,8 @@ run `pnpm generate:all` and create a migration.
   - **Lint, types and production build** — builds the Dockerfile's `ci` target and
     runs generated-artifact validation, `pnpm check` (which also covers the test
     sources) and a production build. No secrets or database are required.
-  - **API tests** — starts the production stack with the mock AI in Compose and
-    runs `pnpm test:api` (see [Testing](#testing)). Browser tests never run in CI.
+  - **API tests** — runs `pnpm test:api`, which starts the ephemeral test stack
+    (see [Testing](#testing)). Browser tests never run in CI.
 
 ## Testing
 
@@ -277,49 +277,32 @@ Testing happens in two layers. Both drive a **real running application stack**
 | API tests in `tests/api/`         | Vitest     | locally and in CI (job `API tests`)       |
 | Browser tests in `tests/browser/` | Playwright | on developers' machines only, never in CI |
 
-### Starting a stack for tests
+### The ephemeral test stack
 
-The tests need a running stack with the [demo accounts](#demo-accounts) seeded.
-The API tests' global setup waits for `GET /api/health` to report the database
-reachable, so a cold development server is tolerated; a stack must be running
-before `pnpm test:api`.
+The tests never use the development (or any other existing) database. Every
+`pnpm test:api` and `pnpm test:browser` run starts its own stack in global
+setup (`tests/global-setup.ts`) and removes it afterwards:
 
-Development stack (AI disabled — the AI streaming tests skip; they only run
-against the mock AI, never a real provider):
+- a separate Compose project, `leadership-journey-test`
+  (`compose.prod.yaml` + `compose.test.yaml` + `compose.test-stack.yaml`);
+- the production image built from the current source, so error responses
+  carry no stack traces;
+- PostgreSQL in memory (tmpfs, no volume), migrated and seeded with the
+  [demo accounts](#demo-accounts) from `.env` on every run;
+- the mock AI (`compose.test.yaml`), never a real provider;
+- the app on `http://localhost:3100`, so a development stack on port 3000 can
+  keep running alongside.
 
-```sh
-docker compose up -d db app
-docker compose run --rm app pnpm db:migrate   # first time only
-docker compose run --rm app pnpm db:seed
-```
-
-Development stack **with the mock AI** (`compose.test.yaml` adds a `mock-ai`
-service and points the app at it; the model is cached per app process, so the
-app is recreated with these values):
-
-```sh
-docker compose -f compose.yaml -f compose.test.yaml up -d app mock-ai
-```
-
-Production-shaped stack (what CI runs; the app answers without development
-stack traces):
-
-```sh
-docker compose -f compose.prod.yaml -f compose.test.yaml up -d db
-docker compose -f compose.prod.yaml -f compose.test.yaml run --rm init
-docker compose -f compose.prod.yaml -f compose.test.yaml run --rm \
-  -e DEMO_ACCOUNTS_ENABLED=true init pnpm db:seed
-docker compose -f compose.prod.yaml -f compose.test.yaml up -d app mock-ai
-```
-
-Native development (no Docker for the app) works too: start `db` in Compose,
-run `pnpm ai:mock` on the host if needed, `pnpm dev`, then run the tests.
+Requirements: Docker with Compose and a `.env` (copied from `.env.example`).
+The first run builds the images and takes a few minutes; later runs reuse
+Docker's build cache. Set `TEST_KEEP_STACK=1` to keep the test stack running
+after a run (for example to inspect its logs); the next run replaces it anyway.
 
 ### Running the tests
 
 ```sh
 pnpm test:api            # all API tests (Vitest run mode)
-pnpm test:api:watch      # watch mode for development
+pnpm test:api:watch      # watch mode (the stack is built once per session)
 
 pnpm test:browser        # all Playwright projects (setup + 3 browsers)
 pnpm test:browser:desktop
@@ -329,13 +312,8 @@ pnpm test:browser:install   # one-time browser install (chromium + webkit)
 pnpm test:browser:report    # open the HTML report after a run
 ```
 
-Environment variables (documented in `.env.example`):
-
-- `TEST_BASE_URL` — root URL of the stack under test; default
-  `http://localhost:3000`. Used by the API tests and Playwright.
-- `TEST_EXPECT_PRODUCTION=1` — set when testing a production-shaped stack
-  (`compose.prod.yaml`): the API tests then assert that error responses carry
-  no stack traces. Leave unset for development stacks.
+Watch mode serves the image built when the session started; restart it after
+changing application code.
 
 ### Rules the tests follow
 
@@ -343,7 +321,8 @@ Environment variables (documented in `.env.example`):
   **disposable users** (`test-<uuid>@example.com`) through the admin session
   and delete them again in `afterAll`. The demo accounts are never used for
   failing logins or mutations — Payload locks accounts after 5 failed logins.
-- Tests never reset, truncate or re-migrate the developer's database.
+- Tests only ever run against the ephemeral test stack; never point them at the
+  development or production database.
 - Tests of scaffold procedures (`demo.*`, `admin.stats`, `ai.status`,
   `/api/chat`) live in `tests/api/scaffold-*.test.ts` and must be updated when
   those procedures change; auth, access control, health, locale and chat
@@ -351,9 +330,10 @@ Environment variables (documented in `.env.example`):
 
 ### Playwright for interactive checks
 
-The browser tests are a developer tool for checking UI behavior against a real
-stack (they expect the demo accounts and reuse the session cookie through the
-`setup` project):
+The browser tests are a developer tool for checking UI behavior against the
+ephemeral test stack (they sign in the demo accounts and reuse the session
+cookie through the `setup` project). `codegen` and `screenshot` below are
+interactive tools that only read pages, so they target your development stack:
 
 ```sh
 pnpm test:browser:desktop                 # the usual quick check

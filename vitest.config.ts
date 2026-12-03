@@ -1,9 +1,10 @@
 import { defineConfig } from 'vitest/config'
 
 /**
- * API tests run against a real, already-running application stack (Payload +
- * PostgreSQL + Next.js) over HTTP only. Nothing is mocked; see
- * tests/api/global-setup.ts for the readiness requirement.
+ * API tests run against a real application stack (Payload + PostgreSQL +
+ * Next.js) over HTTP only. Nothing is mocked. tests/global-setup.ts starts a
+ * fresh ephemeral stack with an in-memory database for every run and removes
+ * it afterwards.
  */
 export default defineConfig({
   resolve: {
@@ -16,10 +17,9 @@ export default defineConfig({
     // All files share one running application and database, so files must not
     // run in parallel with each other.
     fileParallelism: false,
-    // Generous timeouts: in development mode Next.js compiles routes on first
-    // request, which can take a while on a cold stack.
+    // Generous timeouts for a freshly started stack.
     testTimeout: 60_000,
     hookTimeout: 60_000,
-    globalSetup: ['./tests/api/global-setup.ts'],
+    globalSetup: ['./tests/global-setup.ts'],
   },
 })

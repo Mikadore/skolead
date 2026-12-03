@@ -102,19 +102,36 @@ platform built on the scaffold documented in README.md. Read README.md before ma
 
 ## Testing and verification
 
-- Add or update API tests (`tests/api/`) with every API, authentication or
-  access-control change, and run `pnpm test:api` against a running stack before
-  finishing. See README "Testing" for starting a stack.
+- Every nontrivial feature or change needs tests: API tests (`tests/api/`) for
+  API, authentication, access-control and server behavior, Playwright tests
+  (`tests/browser/`) for UI behavior. Add or update them in the same change.
+- A feature or commit is only done when its tests exist and pass. Run
+  `pnpm test:api` (and `pnpm test:browser` for UI changes) before committing;
+  never commit or hand over work with failing tests.
+- Tests run only against the ephemeral test stack their global setup starts
+  (in-memory database, see README "Testing"); never point them at the
+  development or production database.
 - Use the Playwright browser tests (`tests/browser/`) and screenshots to check
   UI changes; they run locally only, never in CI.
 - Never mock Payload, PostgreSQL, tRPC or authentication; the tests exercise a
   real stack over HTTP.
 - Tests that mutate anything, or could lock an account, use disposable users
-  created through the admin session - never the demo accounts and never a
-  database reset.
+  created through the admin session - never the demo accounts.
 - Keep tests of scaffold procedures (`demo.*`, `admin.stats`, `ai.status`,
   `/api/chat`) in the `tests/api/scaffold-*.test.ts` files, and update them
   when the procedures change.
+
+## Git authorship and sign-off
+
+- Agents commit as themselves: use a dedicated git user for the agent where
+  possible. Otherwise make the agent the author of every commit it produces
+  (`git commit --author="<agent name> <agent email>"`).
+- Agents sign off everything they produce:
+  - every commit, with a `Signed-off-by: <agent name> <agent email>` trailer
+    (`git commit --trailer "Signed-off-by: ..."`; `git commit -s` signs as the
+    committer, which may be the human);
+  - every pull request, review, PR comment and other message, ending with a
+    sign-off line naming the agent.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

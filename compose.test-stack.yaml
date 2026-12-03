@@ -1,0 +1,30 @@
+# Ephemeral test stack: a separate Compose project with its own in-memory
+# database, so tests never touch the development or production databases.
+# The test tooling (tests/stack.ts) starts and removes it on every run:
+#
+#   docker compose -f compose.prod.yaml -f compose.test.yaml \
+#     -f compose.test-stack.yaml -p leadership-journey-test ...
+#
+# The app listens on http://localhost:3100 (tests/stack.ts uses the same URL).
+name: leadership-journey-test
+
+services:
+  db:
+    # No volume: the database lives in memory and disappears with the stack.
+    volumes: !reset []
+    tmpfs:
+      - /var/lib/postgresql
+    restart: 'no'
+
+  app:
+    ports: !override
+      - '127.0.0.1:3100:3000'
+    environment:
+      # Payload's serverURL (CSRF/Origin checks) must match the test URL.
+      APP_URL: http://localhost:3100
+    restart: 'no'
+
+  mock-ai:
+    # Reached over the Compose network only; leaves 8787 free for development.
+    ports: !reset []
+    restart: 'no'
