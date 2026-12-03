@@ -262,25 +262,25 @@ component, run `pnpm generate:importmap`.
 
 ## Package scripts
 
-| Script                                                                      | Purpose                                                |
-| --------------------------------------------------------------------------- | ------------------------------------------------------ |
-| `pnpm dev`                                                                  | Next.js development server                             |
-| `pnpm build`                                                                | import map generation + production build               |
-| `pnpm start`                                                                | start the production server (`next start`)             |
-| `pnpm check`                                                                | ESLint + Prettier check + TypeScript                   |
-| `pnpm lint` / `lint:fix`                                                    | ESLint                                                 |
-| `pnpm format` / `format:check`                                              | Prettier                                               |
-| `pnpm typecheck`                                                            | `tsc --noEmit`                                         |
-| `pnpm generate:types` / `generate:importmap` / `generate:db-schema`         | Payload codegen                                        |
-| `pnpm generate:all`                                                         | types + import map                                     |
-| `pnpm db:migrate` / `db:migrate:create` / `db:migrate:status` / `db:reset`  | migrations                                             |
-| `pnpm db:seed`                                                              | idempotent demo seed (validates `DEMO_*` config)       |
-| `pnpm ai:mock`                                                              | local OpenAI-compatible mock server for AI development |
-| `pnpm test:api` / `test:api:watch`                                          | Vitest API tests on an ephemeral stack (watch mode)    |
-| `pnpm test:browser`                                                         | Playwright browser tests (all projects, local only)    |
-| `pnpm test:browser:desktop` / `test:browser:mobile` / `test:browser:webkit` | Playwright, one project each                           |
-| `pnpm test:browser:install`                                                 | install Playwright browsers (chromium + webkit)        |
-| `pnpm test:browser:report`                                                  | open the Playwright HTML report                        |
+| Script                                                                      | Purpose                                             |
+| --------------------------------------------------------------------------- | --------------------------------------------------- |
+| `pnpm dev`                                                                  | Next.js development server                          |
+| `pnpm build`                                                                | import map generation + production build            |
+| `pnpm start`                                                                | start the production server (`next start`)          |
+| `pnpm check`                                                                | ESLint + Prettier check + TypeScript                |
+| `pnpm lint` / `lint:fix`                                                    | ESLint                                              |
+| `pnpm format` / `format:check`                                              | Prettier                                            |
+| `pnpm typecheck`                                                            | `tsc --noEmit`                                      |
+| `pnpm generate:types` / `generate:importmap` / `generate:db-schema`         | Payload codegen                                     |
+| `pnpm generate:all`                                                         | types + import map                                  |
+| `pnpm db:migrate` / `db:migrate:create` / `db:migrate:status` / `db:reset`  | migrations                                          |
+| `pnpm db:seed`                                                              | idempotent demo seed (validates `DEMO_*` config)    |
+| `pnpm test:api` / `test:api:watch`                                          | Vitest API tests on an ephemeral stack (watch mode) |
+| `pnpm profile:api`                                                          | Profile API test setup and slowest tests            |
+| `pnpm test:browser`                                                         | Playwright browser tests (all projects, local only) |
+| `pnpm test:browser:desktop` / `test:browser:mobile` / `test:browser:webkit` | Playwright, one project each                        |
+| `pnpm test:browser:install`                                                 | install Playwright browsers (chromium + webkit)     |
+| `pnpm test:browser:report`                                                  | open the Playwright HTML report                     |
 
 ## Code quality
 
@@ -298,8 +298,9 @@ component, run `pnpm generate:importmap`.
 
 ## Testing
 
-Testing happens in two layers. Both drive a **real running application stack**
-(Payload, PostgreSQL, Next.js) over HTTP — nothing is mocked.
+Testing happens in two layers. Both drive a real application stack (Payload,
+PostgreSQL and Next.js) over HTTP. Chat tests use the test-only AI mock described
+below; the application services and persistence layer are real.
 
 | Layer                             | Tool       | Runs                                      |
 | --------------------------------- | ---------- | ----------------------------------------- |
@@ -319,19 +320,28 @@ setup (`tests/global-setup.ts`) and removes it afterwards:
 - PostgreSQL in memory (tmpfs, no volume), migrated and seeded with the
   [demo accounts](#demo-accounts) from `.env` on every run;
 - the mock AI (`compose.test.yaml`), never a real provider;
+- a GitHub Actions-only Compose override for the BuildKit layer cache;
 - the app on `http://localhost:3100`, so a development stack on port 3000 can
   keep running alongside.
 
 Requirements: Docker with Compose and a `.env` (copied from `.env.example`).
 The first run builds the images and takes a few minutes; later runs reuse
-Docker's build cache. Set `TEST_KEEP_STACK=1` to keep the test stack running
-after a run (for example to inspect its logs); the next run replaces it anyway.
+Docker's build cache, including Next.js build cache. GitHub Actions also imports
+and exports BuildKit layers through its cache backend. Set `TEST_KEEP_STACK=1`
+to keep the test stack running after a run (for example to inspect its logs);
+the next run replaces it anyway.
+
+The test app image starts a small HTTP server from `tests/mock-ai/` alongside
+Next.js. It streams a fixed chat response, exists only in the ephemeral test
+image, and keeps chat tests from contacting an external AI provider. Production
+and development app images do not contain or start it.
 
 ### Running the tests
 
 ```sh
 pnpm test:api            # all API tests (Vitest run mode)
 pnpm test:api:watch      # watch mode (the stack is built once per session)
+pnpm profile:api         # time stack phases and list slowest API tests
 
 pnpm test:browser        # all Playwright projects (setup + 3 browsers)
 pnpm test:browser:desktop
@@ -343,6 +353,11 @@ pnpm test:browser:report    # open the HTML report after a run
 
 Watch mode serves the image built when the session started; restart it after
 changing application code.
+
+`pnpm profile:api` runs the API suite and reports overall wall time, stack
+setup/teardown phases, and the slowest test files and individual tests. It uses
+`TEST_PROFILE=1` internally; set `TEST_KEEP_STACK=1` separately when retaining
+the stack for inspection.
 
 ### Rules the tests follow
 
@@ -420,8 +435,8 @@ AI_BASE_URL=                  # required for "openai-compatible"
 AI_MODEL=gpt-4o-mini
 ```
 
-For local testing without external credentials: `pnpm ai:mock`, then set
-`AI_PROVIDER=openai-compatible`, `AI_BASE_URL=http://localhost:8787/v1`.
+For local development with an OpenAI-compatible provider, set
+`AI_PROVIDER=openai-compatible` and point `AI_BASE_URL` at that provider.
 `POST /api/chat` requires authentication, validates input and locale, enforces size
 limits and returns a clear 503 when AI is not configured.
 

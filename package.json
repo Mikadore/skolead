@@ -20,6 +20,7 @@
     "check": "pnpm lint && pnpm format:check && pnpm typecheck",
     "test:api": "vitest run",
     "test:api:watch": "vitest",
+    "profile:api": "tsx scripts/profile-api-tests.ts",
     "test:browser": "playwright test",
     "test:browser:desktop": "playwright test --project=desktop-chromium",
     "test:browser:mobile": "playwright test --project=mobile-chromium",
@@ -36,7 +37,6 @@
     "db:migrate:status": "payload migrate:status",
     "db:reset": "payload migrate:fresh",
     "db:seed": "tsx scripts/seed.ts",
-    "ai:mock": "tsx scripts/mock-ai-server.ts",
     "prepare": "husky"
   },
   "dependencies": {

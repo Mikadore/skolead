@@ -51,7 +51,7 @@ services:
   init:
     build:
       context: .
-      target: build
+      target: init
     profiles:
       - init
     env_file:
