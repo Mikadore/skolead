@@ -38,6 +38,9 @@ Payload CMS, tRPC, PostgreSQL, Docker-based development and CI. The onboarding d
 
 - **Next.js 16 (App Router)** — routing, rendering, HTTP runtime. Route groups:
   `(frontend)` learner PWA, `(payload)` admin interface, `src/app/api/*` application API.
+  Inside `(frontend)`, `(site)` pages (landing, sign in, chat) use the top header,
+  and `(app)` pages (e.g. `/home`) require a session and use the shared sidebar
+  (`src/components/layout/app-shell.tsx` and `app-sidebar.tsx`).
 - **Payload CMS 3** — persistence, schema authority (migrations), authentication,
   access control, admin UI, localized content (Lexical rich text included).
 - **tRPC 11 + TanStack Query** — primary application API (`/api/trpc`), end-to-end types.

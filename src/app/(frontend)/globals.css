@@ -34,14 +34,15 @@
   --chart-3: #78faae;
   --chart-4: #78b0fa;
   --chart-5: #fa78e0;
-  --sidebar: #ffffff;
-  --sidebar-foreground: #10201a;
-  --sidebar-primary: #0e3a2f;
-  --sidebar-primary-foreground: #eafcf1;
-  --sidebar-accent: #e3f6eb;
-  --sidebar-accent-foreground: #0e3a2f;
-  --sidebar-border: #d9e4df;
-  --sidebar-ring: #35c98a;
+  /* The app sidebar is Emerald Green with Electric Green highlights. */
+  --sidebar: #0e3a2f;
+  --sidebar-foreground: #eafcf1;
+  --sidebar-primary: #78faae;
+  --sidebar-primary-foreground: #062018;
+  --sidebar-accent: #1a4a3d;
+  --sidebar-accent-foreground: #eafcf1;
+  --sidebar-border: #2c5a4d;
+  --sidebar-ring: #78faae;
 }
 
 .dark {

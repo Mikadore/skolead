@@ -90,5 +90,39 @@
     "placeholder": "Say something…",
     "send": "Send",
     "error": "The chat request failed. Please check that AI is configured correctly."
+  },
+  "sidebar": {
+    "tagline": "New leader onboarding",
+    "navLabel": "Main navigation",
+    "openMenu": "Open menu",
+    "menu": "Menu",
+    "nav": {
+      "home": "Home",
+      "learn": "Learn",
+      "timeline": "Timeline",
+      "myTeam": "My team",
+      "knowledgeBase": "Knowledge base",
+      "lessonStudio": "Lesson studio",
+      "hrBadge": "HR"
+    },
+    "streak": {
+      "title": "{days}-day streak",
+      "progress": "Day {day} of your first {total}"
+    },
+    "roles": {
+      "admin": "Administrator",
+      "user": "User"
+    }
+  },
+  "appHome": {
+    "title": "Hello world",
+    "sampleHeading": "Sample section {number}",
+    "sampleText": "This is placeholder text for checking how the page scrolls. A new leader spends the first weeks meeting the team, learning how decisions are made and agreeing on priorities with their manager. Small, regular habits — a weekly one-to-one, a short retrospective, a clear written plan — build trust faster than big announcements. Scroll down to hide the top bar on a phone, and scroll up to bring it back."
+  },
+  "placeholder": {
+    "label": "Placeholder",
+    "soon": "Soon",
+    "soonHint": "This page is not built yet",
+    "notice": "Placeholder page: everything marked \"Placeholder\" is sample content or sample data, and links marked \"Soon\" lead to pages that are not built yet."
   }
 }
