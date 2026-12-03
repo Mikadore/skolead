@@ -36,6 +36,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await cleanupDisposableUsers()
+  await admin.logout().catch(() => undefined)
 })
 
 function jsonRequest(

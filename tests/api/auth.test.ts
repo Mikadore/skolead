@@ -27,6 +27,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await cleanupDisposableUsers()
+  await admin.logout().catch(() => undefined)
 })
 
 function loginRequest(current: Session, email: string, password: string): Promise<Response> {
