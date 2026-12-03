@@ -1,38 +1,31 @@
 /**
- * Minimal OpenAI-compatible chat completions server for local development.
+ * Test-only OpenAI-compatible chat completions server.
  *
- * Lets you exercise the AI streaming endpoint without external credentials:
- *
- *   pnpm ai:mock
- *   # .env
- *   AI_ENABLED=true
- *   AI_PROVIDER=openai-compatible
- *   AI_BASE_URL=http://localhost:8787/v1
- *   AI_MODEL=mock-model
- *
- * Responds to POST /v1/chat/completions with a short SSE stream.
+ * It streams a fixed response so API tests never contact a real AI provider.
  */
-import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
+import { createServer } from 'node:http'
 
 const port = Number(process.env.AI_MOCK_PORT ?? 8787)
 
-async function readBody(request: IncomingMessage): Promise<string> {
-  const chunks: Buffer[] = []
+async function readBody(request) {
+  const chunks = []
   for await (const chunk of request) {
-    chunks.push(chunk as Buffer)
+    chunks.push(chunk)
   }
   return Buffer.concat(chunks).toString('utf8')
 }
 
-async function handleChatCompletions(request: IncomingMessage, response: ServerResponse) {
+async function handleChatCompletions(request, response) {
   const body = await readBody(request)
 
   let reply = 'Hello from the mock AI server!'
   try {
-    const parsed = JSON.parse(body) as { messages?: Array<{ role: string; content: string }> }
-    let lastUserContent: string | undefined
+    const parsed = JSON.parse(body)
+    let lastUserContent
     for (const message of parsed.messages ?? []) {
-      if (message.role === 'user') lastUserContent = message.content
+      if (message.role === 'user' && typeof message.content === 'string') {
+        lastUserContent = message.content
+      }
     }
     if (lastUserContent) {
       reply = `You said: "${lastUserContent}". Hello from the mock AI server!`

@@ -48,16 +48,32 @@ ENV NODE_ENV=production
 COPY --chown=node:node . .
 
 # ------------------------------------------------------------------------------
+# init: migrations and demo seeding; no Next.js build output is needed
+# ------------------------------------------------------------------------------
+FROM deps AS init
+ENV NODE_ENV=production
+COPY --chown=node:node tsconfig.json ./tsconfig.json
+COPY --chown=node:node src ./src
+COPY --chown=node:node scripts/seed.ts ./scripts/seed.ts
+
+# ------------------------------------------------------------------------------
 # build: production compilation; must not require real secrets or a database
 # ------------------------------------------------------------------------------
 FROM deps AS build
 ENV NODE_ENV=production
-COPY --chown=node:node . .
+# Only app inputs belong here. Test, docs and tooling edits should not invalidate
+# the production Next.js build layer.
+COPY --chown=node:node next.config.ts postcss.config.mjs tsconfig.json ./
+COPY --chown=node:node src ./src
+COPY --chown=node:node public ./public
+# Keep the parent directory writable by `node`; BuildKit mounts only cache.
+RUN mkdir -p .next
 # Placeholder values satisfy configuration validation during code generation
 # and `next build` (which additionally runs in the Next.js build phase). They
 # are set inline so nothing is baked into image config: runtime images accept
 # real configuration at runtime, and the runner stage starts from `base`.
-RUN DATABASE_URL=postgresql://placeholder:placeholder@localhost:5432/placeholder \
+RUN --mount=type=cache,id=skolead-next-cache,target=/app/.next/cache,uid=1000,gid=1000 \
+    DATABASE_URL=postgresql://placeholder:placeholder@localhost:5432/placeholder \
     PAYLOAD_SECRET=build-placeholder-secret-change-me-before-running-0000000 \
     APP_URL=http://localhost:3000 \
     pnpm generate:types \
@@ -80,3 +96,9 @@ COPY --from=build --chown=node:node /app/public ./public
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]
+
+# Test-only app image. The mock server is included and started only by the
+# ephemeral test Compose override; the production runner remains unchanged.
+FROM runner AS test-runner
+COPY --chown=node:node tests/mock-ai/server.mjs ./tests/mock-ai/server.mjs
+CMD ["sh", "-c", "node tests/mock-ai/server.mjs & exec node server.js"]

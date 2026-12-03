@@ -1,6 +1,8 @@
 import { execFileSync } from 'node:child_process'
 
-import { baseUrl, keepStack } from './api/support/env'
+import { performance } from 'node:perf_hooks'
+
+import { baseUrl, keepStack, profileTestRun } from './api/support/env'
 
 /**
  * Global setup for the API tests (Vitest) and the browser tests (Playwright).
@@ -15,8 +17,35 @@ import { baseUrl, keepStack } from './api/support/env'
  * the stack again unless `TEST_KEEP_STACK=1`.
  */
 
-const composeFiles = ['compose.prod.yaml', 'compose.test.yaml', 'compose.test-stack.yaml']
+const composeFiles = [
+  'compose.prod.yaml',
+  'compose.test.yaml',
+  'compose.test-stack.yaml',
+  ...(process.env.GITHUB_ACTIONS === 'true' ? ['compose.test-cache.yaml'] : []),
+]
 const timeoutMs = 120_000
+
+function profilePhase<T>(name: string, operation: () => T): T {
+  const startedAt = performance.now()
+  try {
+    return operation()
+  } finally {
+    if (profileTestRun) {
+      console.log(`[test-profile] setup ${name}: ${(performance.now() - startedAt).toFixed(0)}ms`)
+    }
+  }
+}
+
+async function profileAsyncPhase<T>(name: string, operation: () => Promise<T>): Promise<T> {
+  const startedAt = performance.now()
+  try {
+    return await operation()
+  } finally {
+    if (profileTestRun) {
+      console.log(`[test-profile] setup ${name}: ${(performance.now() - startedAt).toFixed(0)}ms`)
+    }
+  }
+}
 
 function compose(...args: string[]): void {
   execFileSync('docker', ['compose', ...composeFiles.flatMap((file) => ['-f', file]), ...args], {
@@ -55,15 +84,21 @@ async function waitForApplication(): Promise<void> {
 }
 
 export default async function startTestStack(): Promise<() => void> {
-  removeStack()
-  compose('build', 'app', 'init', 'mock-ai')
-  compose('up', '-d', 'db')
-  compose('run', '--rm', 'init')
-  compose('run', '--rm', '-e', 'DEMO_ACCOUNTS_ENABLED=true', 'init', 'pnpm', 'db:seed')
-  compose('up', '-d', 'app', 'mock-ai')
-  await waitForApplication()
+  const setupStartedAt = performance.now()
+  profilePhase('remove previous stack', removeStack)
+  profilePhase('build images', () => compose('build', 'app', 'init'))
+  profilePhase('start database', () => compose('up', '-d', 'db'))
+  profilePhase('run migrations', () => compose('run', '--rm', 'init'))
+  profilePhase('seed demo accounts', () =>
+    compose('run', '--rm', '-e', 'DEMO_ACCOUNTS_ENABLED=true', 'init', 'pnpm', 'db:seed'),
+  )
+  profilePhase('start application and test mock', () => compose('up', '-d', 'app'))
+  await profileAsyncPhase('wait for application health', waitForApplication)
+  if (profileTestRun) {
+    console.log(`[test-profile] setup total: ${(performance.now() - setupStartedAt).toFixed(0)}ms`)
+  }
 
   return () => {
-    if (!keepStack) removeStack()
+    if (!keepStack) profilePhase('teardown', removeStack)
   }
 }
