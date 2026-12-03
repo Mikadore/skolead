@@ -16,6 +16,9 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10
+
       - name: Build CI image (shared Dockerfile stages)
         uses: docker/build-push-action@v6
         with:
@@ -51,6 +54,15 @@ jobs:
             -e PAYLOAD_SECRET=ci-placeholder-secret-0000000000000000000000 \
             leadership-journey:ci \
             pnpm build
+
+      - name: Check infrastructure code
+        working-directory: infra
+        run: |
+          uv sync --locked
+          uv run ruff check .
+          uv run ruff format --check .
+          uv run mypy --strict
+          uv run pytest
 
   api-tests:
     name: API tests
@@ -98,3 +110,97 @@ jobs:
       - name: Print stack logs on failure
         if: failure()
         run: docker compose -f compose.prod.yaml -f compose.test.yaml -f compose.test-stack.yaml logs app mock-ai
+
+  publish:
+    name: Publish GHCR image
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: [quality, api-tests]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      image_digest: ${{ steps.build.outputs.digest }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and publish runner image
+        id: build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          target: runner
+          platforms: linux/amd64
+          push: true
+          tags: ghcr.io/mikadore/skolead:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Write image digest artifact
+        env:
+          IMAGE_DIGEST: ${{ steps.build.outputs.digest }}
+        run: printf '%s\n' "$IMAGE_DIGEST" > image-digest.txt
+
+      - name: Upload image digest
+        uses: actions/upload-artifact@v7
+        with:
+          name: image-digest
+          path: image-digest.txt
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy production
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: publish
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: skolead-production-deploy
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      packages: read
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v5
+
+      - name: Set up uv
+        uses: astral-sh/setup-uv@v10
+
+      - name: Install infra environment
+        working-directory: infra
+        run: uv sync --locked
+
+      - name: Deploy published digest
+        working-directory: infra
+        env:
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          IMAGE_DIGEST: ${{ needs.publish.outputs.image_digest }}
+          GHCR_USER: ${{ github.actor }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DEMO_ADMIN_PASSWORD: ${{ secrets.DEMO_ADMIN_PASSWORD }}
+          DEMO_USER_PASSWORD: ${{ secrets.DEMO_USER_PASSWORD }}
+          SSH_KEY: ${{ secrets.SSH_KEY }}
+        run: |
+          set -euo pipefail
+          key_path="$RUNNER_TEMP/skolead_deploy_key"
+          trap 'rm -f -- "$key_path"' EXIT
+          if [[ -z "${SSH_KEY:-}" ]]; then
+            echo 'SSH_KEY is required in the production environment.' >&2
+            exit 1
+          fi
+          (umask 077; printf '%s\n' "$SSH_KEY" > "$key_path")
+          export SSH_KEY_PATH="$key_path"
+          unset SSH_KEY
+          uv run pyinfra inventory.py deploy.py

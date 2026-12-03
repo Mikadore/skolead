@@ -1,73 +1,94 @@
-name: leadership-journey-prod
+name: skolead
 
-# Production stack: the Next.js application and PostgreSQL only. HTTPS
-# termination is expected to be provided by the deployment environment
-# (set APP_URL to the public origin in .env).
+# Production stack. Cloudflare Tunnel reaches the app through its loopback
+# binding; PostgreSQL has no published host port.
 #
-# One-off initialization (applies committed migrations):
-#   docker compose -f compose.prod.yaml run --rm init
-#
-# Demo accounts are disabled here regardless of .env (which usually comes
-# from .env.example with DEMO_ACCOUNTS_ENABLED=true). To create them for a
-# demo deployment, opt in on the seed command itself:
-#   docker compose -f compose.prod.yaml run --rm -e DEMO_ACCOUNTS_ENABLED=true init pnpm db:seed
+# Deploys use the image digest recorded in release.env.
 
 services:
   app:
-    build:
-      context: .
-      target: runner
+    image: ${APP_IMAGE_REPOSITORY:-ghcr.io/mikadore/skolead}@${APP_IMAGE_DIGEST:-unset}
     ports:
-      - '3000:3000'
+      - '127.0.0.1:${APP_PORT:-18100}:3000'
     env_file:
-      - .env
+      - path: .env
+        required: true
+      - path: secrets.env
+        required: false
     environment:
       NODE_ENV: production
-      DATABASE_URL: postgresql://${POSTGRES_USER:-leadership}:${POSTGRES_PASSWORD:-development-only}@db:5432/${POSTGRES_DB:-leadership}
+      DATABASE_URL: postgresql://${POSTGRES_USER:?POSTGRES_USER must be set}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@db:5432/${POSTGRES_DB:?POSTGRES_DB must be set}
       HUSKY: '0'
     depends_on:
       db:
         condition: service_healthy
     restart: unless-stopped
     init: true
-
-  db:
-    image: postgres:18-alpine
-    environment:
-      POSTGRES_DB: ${POSTGRES_DB:-leadership}
-      POSTGRES_USER: ${POSTGRES_USER:-leadership}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-development-only}
-    volumes:
-      - db_data_prod:/var/lib/postgresql
     healthcheck:
       test:
-        ['CMD-SHELL', 'pg_isready -U ${POSTGRES_USER:-leadership} -d ${POSTGRES_DB:-leadership}']
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(async (response) => { if (!response.ok || (await response.json()).database !== 'reachable') process.exit(1) }).catch(() => process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '5'
+
+  db:
+    image: postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?POSTGRES_DB must be set}
+      POSTGRES_USER: ${POSTGRES_USER:?POSTGRES_USER must be set}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}
+    volumes:
+      - skolead_postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U "$${POSTGRES_USER}" -d "$${POSTGRES_DB}"']
       interval: 5s
       timeout: 5s
       retries: 12
     restart: unless-stopped
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '5'
 
-  # One-off migration/seed job built from the same shared image stages.
-  init:
-    build:
-      context: .
-      target: build
+  migrate:
+    image: ${APP_IMAGE_REPOSITORY:-ghcr.io/mikadore/skolead}@${APP_IMAGE_DIGEST:-unset}
     profiles:
-      - init
+      - tools
+    working_dir: /ops
     env_file:
-      - .env
+      - path: .env
+        required: true
+      - path: secrets.env
+        required: false
+      - path: seed.env
+        required: false
+        format: raw
     environment:
-      DATABASE_URL: postgresql://${POSTGRES_USER:-leadership}:${POSTGRES_PASSWORD:-development-only}@db:5432/${POSTGRES_DB:-leadership}
-      # Always disabled here, ignoring .env. Opt in per command with
-      # `run --rm -e DEMO_ACCOUNTS_ENABLED=true init pnpm db:seed`.
+      DATABASE_URL: postgresql://${POSTGRES_USER:?POSTGRES_USER must be set}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@db:5432/${POSTGRES_DB:?POSTGRES_DB must be set}
       DEMO_ACCOUNTS_ENABLED: 'false'
       HUSKY: '0'
     depends_on:
       db:
         condition: service_healthy
     user: node
-    # Applies committed migrations by default; override the command to seed.
-    command: sh -c "pnpm db:migrate"
+    command: ['pnpm', 'db:migrate']
+    logging:
+      driver: json-file
+      options:
+        max-size: 10m
+        max-file: '5'
 
 volumes:
-  db_data_prod:
+  skolead_postgres_data:
+    external: true
+    name: ${POSTGRES_VOLUME_NAME:-skolead_postgres_data}

@@ -6,7 +6,11 @@
 #     -f compose.test-stack.yaml -p leadership-journey-test ...
 #
 # The app listens on http://localhost:3100 (tests/stack.ts uses the same URL).
+# This override builds a local runner image for both app and migrate and removes
+# the production volume declaration before the ephemeral database starts.
 name: leadership-journey-test
+
+volumes: !reset {}
 
 services:
   db:
@@ -17,11 +21,19 @@ services:
     restart: 'no'
 
   app:
+    image: !override skolead:test
+    build:
+      context: .
+      target: runner
     ports: !override
       - '127.0.0.1:3100:3000'
     environment:
       # Payload's serverURL (CSRF/Origin checks) must match the test URL.
       APP_URL: http://localhost:3100
+    restart: 'no'
+
+  migrate:
+    image: !override skolead:test
     restart: 'no'
 
   mock-ai:

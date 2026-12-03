@@ -56,10 +56,20 @@ async function waitForApplication(): Promise<void> {
 
 export default async function startTestStack(): Promise<() => void> {
   removeStack()
-  compose('build', 'app', 'init', 'mock-ai')
-  compose('up', '-d', 'db')
-  compose('run', '--rm', 'init')
-  compose('run', '--rm', '-e', 'DEMO_ACCOUNTS_ENABLED=true', 'init', 'pnpm', 'db:seed')
+  // app and migrate share one local runner tag, so build it only once.
+  compose('build', 'app', 'mock-ai')
+  compose('up', '-d', '--wait', 'db')
+  compose('run', '--rm', '--no-deps', 'migrate')
+  compose(
+    'run',
+    '--rm',
+    '--no-deps',
+    '-e',
+    'DEMO_ACCOUNTS_ENABLED=true',
+    'migrate',
+    'pnpm',
+    'db:seed',
+  )
   compose('up', '-d', 'app', 'mock-ai')
   await waitForApplication()
 

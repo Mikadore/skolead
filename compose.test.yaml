@@ -5,6 +5,9 @@
 #   development: docker compose -f compose.yaml -f compose.test.yaml up -d app mock-ai
 #   production:  docker compose -f compose.prod.yaml -f compose.test.yaml up -d app mock-ai
 #
+# The ephemeral API and browser stack applies compose.test-stack.yaml after this
+# file; that final override builds the local runner and uses an in-memory DB.
+#
 # The mock is only reachable on the Compose network (and on
 # 127.0.0.1:8787 for host-native development); it never talks to the internet.
 services:

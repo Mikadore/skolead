@@ -19,6 +19,12 @@ docs/temp/*
 # Secret manifests and credentials. Example files are kept.
 secrets.yaml
 secrets.yml
+**/secrets.env
+**/seed.env
+**/.deploy.env
+**/.deploy.token
+**/release.env
+/infra/.known_hosts
 *.secret.yaml
 *.secret.yml
 !*.example.yaml

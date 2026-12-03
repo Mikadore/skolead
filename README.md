@@ -204,18 +204,14 @@ docker compose run --rm app pnpm db:seed     # Docker, any time later
 pnpm db:seed                                 # native development (reads .env)
 ```
 
-### Seeding a production stack
+### Production accounts
 
-`compose.prod.yaml` always sets `DEMO_ACCOUNTS_ENABLED=false`, ignoring `.env`, so
-demo accounts can't be created by accident. To create them for a demo deployment,
-opt in on the seed command:
-
-```sh
-docker compose -f compose.prod.yaml run --rm -e DEMO_ACCOUNTS_ENABLED=true init pnpm db:seed
-```
-
-The emails and passwords still come from `.env`; set non-default passwords before
-seeding anything reachable by others.
+Production seeds demo accounts during each successful deployment from GitHub
+production environment secrets. `DEMO_ACCOUNTS_ENABLED` is enabled only for that
+one seed command. The seed is idempotent and never resets an existing password;
+changing a GitHub secret later has no effect on an existing account. Change an
+existing password in `/admin`. See [Production](#production) for setup and secret
+details.
 
 ### Behavior
 
@@ -269,12 +265,18 @@ component, run `pnpm generate:importmap`.
 - Prettier is the formatting source of truth (`.prettierrc`, `.prettierignore`).
 - Husky pre-commit runs `lint-staged` (ESLint fix + Prettier on staged files).
   It requires host Node.js/pnpm; containers set `HUSKY=0`.
-- CI (`.github/workflows/ci.yml`) runs two jobs in parallel:
+- CI (`.github/workflows/ci.yml`) runs quality checks and API tests on pull
+  requests and pushes. On pushes to `main`, it also publishes an image tagged by
+  commit SHA and deploys its digest through the GitHub `production` environment:
   - **Lint, types and production build** — builds the Dockerfile's `ci` target and
     runs generated-artifact validation, `pnpm check` (which also covers the test
-    sources) and a production build. No secrets or database are required.
+    sources), a production build, and the infra Ruff, mypy and pytest checks. No
+    deployment secrets or database are required.
   - **API tests** — runs `pnpm test:api`, which starts the ephemeral test stack
     (see [Testing](#testing)). Browser tests never run in CI.
+  - **Publish and deploy** — only on `main`; publishes the runner image to GHCR
+    under the commit SHA, then deploys the published digest. Pull requests never
+    publish or deploy.
 
 ## Testing
 
@@ -294,7 +296,8 @@ setup (`tests/global-setup.ts`) and removes it afterwards:
 
 - a separate Compose project, `leadership-journey-test`
   (`compose.prod.yaml` + `compose.test.yaml` + `compose.test-stack.yaml`);
-- the production image built from the current source, so error responses
+- the runner image built locally from the current source, so tests exercise the
+  production migration service and error responses
   carry no stack traces;
 - PostgreSQL in memory (tmpfs, no volume), migrated and seeded with the
   [demo accounts](#demo-accounts) from `.env` on every run;
@@ -361,21 +364,99 @@ pnpm exec playwright screenshot --device="iPhone 15" http://localhost:3000 shot.
 
 ## Production
 
+Production uses one GHCR image per commit. GitHub Actions publishes
+`ghcr.io/mikadore/skolead:<commit-sha>`, captures its registry digest, and deploys
+that digest to the VPS. The image contains the standalone Next.js server at `/app`
+and Payload migration/seed dependencies at `/ops`. `compose.prod.yaml` is the only
+production Compose file. The app binds to `127.0.0.1:18100`, and the Cloudflare
+Tunnel route for `skolead.mikadore.dev` should target `http://localhost:18100`.
+PostgreSQL has no published port and uses the externally managed volume
+`skolead_postgres_data`.
+
+### One-time GitHub and tunnel setup
+
+1. Create a GitHub Actions environment named `production` and add the secrets in
+   the table below. `GITHUB_TOKEN` is supplied automatically by Actions.
+2. Add the public half of the deployment SSH key to `skoda`'s
+   `~/.ssh/authorized_keys` on the VPS. The private key stays in the GitHub
+   environment secret `SSH_KEY`.
+3. Configure the Cloudflare Tunnel hostname `skolead.mikadore.dev` to point to
+   `http://localhost:18100`.
+4. Run first-time setup from `infra/` as the local deployment operator:
+
+   ```sh
+   export DEPLOY_HOST=<public-ip-or-dns>
+   export SSH_KEY_PATH="$HOME/.ssh/CONTABO_SKODA.key"
+   uv run pyinfra inventory.py setup.py
+   ```
+
+   Setup requires the remote SSH user to be `skoda`, in the `docker` group, with
+   Docker Compose installed. It installs nothing. Run it again to check that the
+   host files are already current.
+
+### Settings
+
+| Setting                                                               | Source                                                 | Purpose                                                                                         |
+| --------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
+| `SSH_KEY`                                                             | GitHub `production` secret                             | Private SSH key used by the deploy job. Its public key must be in `skoda`'s `authorized_keys`.  |
+| `DEPLOY_HOST`                                                         | GitHub `production` secret and local setup environment | Public VPS IP address or DNS name.                                                              |
+| `DEMO_ADMIN_PASSWORD`                                                 | GitHub `production` secret                             | Demo administrator password; at least 8 characters.                                             |
+| `DEMO_USER_PASSWORD`                                                  | GitHub `production` secret                             | Demo user password; at least 8 characters.                                                      |
+| `GITHUB_TOKEN`                                                        | Automatic GitHub Actions token                         | Package read access during deploy; package write access during publish.                         |
+| `SSH_KEY_PATH`                                                        | Local environment / deploy job temporary file          | Path to the private SSH key. Actions writes `SSH_KEY` to a mode-0600 temporary file.            |
+| `IMAGE_DIGEST`                                                        | Publish job output                                     | Required immutable `sha256:<64 lowercase hex>` digest for deployment.                           |
+| `GHCR_USER`                                                           | `github.actor` in Actions                              | GHCR login name; not a secret.                                                                  |
+| `APP_URL`                                                             | `infra/config.py` default                              | `https://skolead.mikadore.dev`.                                                                 |
+| `APP_PORT`                                                            | `infra/config.py` default / Compose variable           | Loopback host port `18100`.                                                                     |
+| `user`, `app_dir`                                                     | `infra/config.py` defaults                             | SSH user `skoda` and server directory `/srv/apps/skolead`.                                      |
+| `APP_IMAGE_REPOSITORY`                                                | `infra/config.py` default / Compose variable           | `ghcr.io/mikadore/skolead`; temporarily overridden for the loopback-registry check.             |
+| `POSTGRES_VOLUME_NAME`                                                | `infra/config.py` default / Compose variable           | External Docker volume `skolead_postgres_data`.                                                 |
+| `APP_IMAGE_DIGEST`                                                    | `IMAGE_DIGEST` input / `release.env`                   | Compose image digest; required and recorded after a successful health check.                    |
+| `DEMO_ADMIN_EMAIL`, `DEMO_USER_EMAIL`                                 | `infra/config.py` defaults                             | `admin@example.com` and `user@example.com`.                                                     |
+| `AI_ENABLED`                                                          | Setup-rendered `.env`                                  | Always `false` in this production stack.                                                        |
+| `DEMO_ACCOUNTS_ENABLED`                                               | `migrate` Compose command                              | Defaults to `false`; deployment sets it to `true` only for the one seed run.                    |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `PAYLOAD_SECRET` | Generated once in server `secrets.env`                 | Database and Payload runtime secrets. The file is mode `0600` and setup never replaces it.      |
+| `release.env`                                                         | Written by a successful deploy                         | Active `APP_IMAGE_DIGEST`; updated only after the new app passes its health check.              |
+| `seed.env`, `.deploy.token`, `.deploy.env`                            | Uploaded temporarily by deploy                         | One-run seed credentials, GHCR token, and digest/login name. Removed by the deploy script trap. |
+
+The config defaults live in [`infra/config.py`](infra/config.py). Compose requires
+`POSTGRES_*` values and constructs the internal `DATABASE_URL` for the app and
+migration service. Do not copy development `.env.example` database credentials to
+the server. The first-time setup generates `secrets.env` once and preserves it on
+later setup and deploy runs.
+
+### Deploy, backup, restore and rollback
+
+On a push to `main`, Actions waits for quality and API tests, publishes the image,
+then runs `uv run pyinfra inventory.py deploy.py` in the `production` environment.
+The deploy pulls the GHCR image by digest, waits for PostgreSQL, takes and verifies
+a database backup, applies Payload migrations, seeds the demo accounts, and waits
+for `/api/health` to report `database: reachable`. A migration failure leaves the
+existing app container running. A failed app health check fails the job and prints
+recent app logs. There is no automatic rollback.
+
+Run a manual backup or restore on the VPS from `/srv/apps/skolead`:
+
 ```sh
-docker compose -f compose.prod.yaml up -d db
-docker compose -f compose.prod.yaml run --rm init   # apply committed migrations
-docker compose -f compose.prod.yaml up -d app       # runner image, port 3000
+./backup.sh
+./restore.sh backups/<timestamp>.dump       # asks for confirmation
+./restore.sh --yes backups/<timestamp>.dump  # explicit confirmation
 ```
 
-- Set real `PAYLOAD_SECRET`, `APP_URL` (public origin) and `POSTGRES_*` in `.env`.
-  The `DATABASE_URL` used inside the stack is built by Compose from the `POSTGRES_*`
-  values (host `db`); a `DATABASE_URL` set in `.env` has no effect for this stack.
-- Demo accounts are always disabled in this stack, whatever `.env` says. To create
-  them, see "Seeding a production stack" under [Demo accounts](#demo-accounts).
-- HTTPS termination is expected from the deployment environment. The service worker
-  and PWA installation require a secure context (HTTPS, or localhost for testing).
-- Persistent media storage can later be added as a mounted volume (e.g. for
-  `public/media`) without restructuring the app.
+Backups are timestamped, compressed with `pg_dump -Fc`, verified with
+`pg_restore --list`, and atomically written under `backups/` (directory mode
+`0700`, dump mode `0600`). There is no scheduled pruning or off-site copy.
+
+To roll back the app image, deploy a previously published digest with the same
+infra command and deployment secrets, setting `IMAGE_DIGEST` to that digest. The
+migration history must remain compatible with the restored image; database
+rollback is a separate, confirmed restore operation.
+
+The later read-only public demo account is not part of this deployment. It needs a
+new role and corresponding server-side access rules before it can be exposed.
+
+The service worker and PWA installation require HTTPS (or localhost for testing).
+Persistent media storage can be added later without changing this deployment flow.
 
 ## Internationalization
 
