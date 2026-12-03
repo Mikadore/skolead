@@ -31,6 +31,13 @@ make ingest
 
 TODO: Explain the inputs and outputs. The pipeline generates `data/processed/`. Do not edit generated data by hand.
 
+### Data processing status (2026-12-03)
+
+All 47 supplied files in `data/raw/` have been processed (4 exact duplicates removed).
+`data/processed/` now contains topic summaries in `topics/`, app-ready media in `assets/`
+(infographics, logos, photos, mockups, videos, audio) and an audio transcript in
+`transcripts/`. See `data/processed/README.md` for the full index and method notes.
+
 ## Run app
 
 ```sh
