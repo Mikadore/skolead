@@ -7,6 +7,7 @@ import {
   BookOpen,
   Calendar,
   House,
+  LogOut,
   PenLine,
   Search,
   Users,
@@ -14,6 +15,7 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
+import { useSignOut } from '@/components/auth/use-sign-out'
 import { LanguageSwitcher } from '@/components/locale/language-switcher'
 import { PlaceholderBadge } from '@/components/placeholder-badge'
 import { Badge } from '@/components/ui/badge'
@@ -109,7 +111,7 @@ function SidebarLink({
 
 /**
  * Main navigation for signed-in learner pages: brand, navigation, onboarding
- * streak, current user and language. Shared by every page in the `(app)`
+ * streak, current user, language and sign-out. Shared by every page in the `(app)`
  * route group through `AppShell`.
  *
  * "Lesson studio" is shown to administrators only; that is a UI affordance,
@@ -117,6 +119,9 @@ function SidebarLink({
  */
 export function AppSidebar({ user, streak, className, onNavigate }: AppSidebarProps) {
   const t = useTranslations('sidebar')
+  const tNav = useTranslations('nav')
+  // A full page load drops the router cache, so signed-in pages cannot be revisited.
+  const { signOut, isPending } = useSignOut(() => window.location.replace('/login'))
   const pathname = usePathname()
   const progress = Math.min(100, Math.round((streak.day / streak.total) * 100))
 
@@ -127,6 +132,10 @@ export function AppSidebar({ user, streak, className, onNavigate }: AppSidebarPr
         className,
       )}
     >
+      {/*
+        IMPORTANT TODO: `(app)` pages have no link back to `/` and none to `/admin`.
+        Accepted while pages and navigation are redone; see README "IMPORTANT TODO".
+      */}
       <Link href="/home" className="flex items-center gap-3 px-1" onClick={onNavigate}>
         <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
           <Zap aria-hidden className="size-5" />
@@ -203,8 +212,19 @@ export function AppSidebar({ user, streak, className, onNavigate }: AppSidebarPr
       </div>
 
       {/* Pinned to the bottom of the sidebar. */}
-      <div className="mt-auto">
+      <div className="mt-auto flex items-center justify-between gap-2">
         <LanguageSwitcher variant="sidebar" />
+        <Button
+          variant="outline"
+          size="icon"
+          aria-label={tNav('logout')}
+          title={tNav('logout')}
+          disabled={isPending}
+          onClick={() => void signOut()}
+          className="size-11 rounded-xl border-sidebar-border bg-transparent text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground dark:bg-transparent"
+        >
+          <LogOut aria-hidden />
+        </Button>
       </div>
     </div>
   )

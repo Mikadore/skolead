@@ -95,6 +95,7 @@
     "tagline": "New leader onboarding",
     "navLabel": "Main navigation",
     "openMenu": "Open menu",
+    "closeMenu": "Close menu",
     "menu": "Menu",
     "nav": {
       "home": "Home",

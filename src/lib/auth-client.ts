@@ -26,9 +26,18 @@ export async function loginWithPayload(
   return { ok: false, status: response.status }
 }
 
+/** Resolves once there is no session; throws if the user may still be signed in. */
 export async function logoutWithPayload(): Promise<void> {
-  await fetch('/api/users/logout', {
+  const response = await fetch('/api/users/logout', {
     method: 'POST',
     credentials: 'same-origin',
   })
+  if (response.ok) return
+
+  // Payload answers 400 when there is no session left to end. Confirm that.
+  if (response.status === 400) {
+    const me = await fetch('/api/users/me', { credentials: 'same-origin' })
+    if (me.ok && ((await me.json()) as { user: unknown }).user === null) return
+  }
+  throw new Error(`Logout failed: HTTP ${response.status}`)
 }
