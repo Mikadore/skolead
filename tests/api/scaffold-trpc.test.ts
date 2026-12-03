@@ -29,6 +29,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await cleanupDisposableUsers()
+  await adminSession.logout().catch(() => undefined)
 })
 
 describe('demo.secured (scaffold)', () => {

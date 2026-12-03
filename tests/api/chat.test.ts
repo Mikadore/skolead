@@ -40,6 +40,7 @@ beforeAll(async () => {
 
 afterAll(async () => {
   await cleanupDisposableUsers()
+  await admin.logout().catch(() => undefined)
 })
 
 /** A schema-valid chat request body with the given text in every message. */
