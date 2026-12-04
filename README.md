@@ -260,7 +260,9 @@ handler and server action. The full rules are in
 ## Payload admin
 
 The admin interface lives at `/admin`, provided by Payload with the Czech and English
-admin UI languages enabled. Collections include `users` (identity + role), `media`,
+admin UI languages enabled. Its text size scales from 15px to 18px with viewport width,
+and rem-based spacing scales with it. The override targets Payload's themed HTML root,
+so the learner app's text scale is unchanged. Collections include `users` (identity + role), `media`,
 `knowledge-topics`, and `articles`. Add new
 collections under `src/collections/`, register them in `src/payload.config.ts`, then
 run `pnpm generate:all` and create a migration. Knowledge base topics and articles
