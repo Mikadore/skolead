@@ -61,6 +61,8 @@ export function LoginForm() {
       </CardHeader>
       <CardContent>
         <form
+          // A submit before hydration must not put the password in the URL.
+          method="post"
           onSubmit={form.handleSubmit((values) => void onSubmit(values))}
           className="flex flex-col gap-4"
           noValidate

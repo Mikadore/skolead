@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Leadership Journey",
+    "name": "ŠkoLead",
     "tagline": "Dvojjazyčná gamifikovaná leadershipová onboardovací platforma",
     "footerNote": "The rubber duck has approved this message."
   },
@@ -24,7 +24,7 @@
     "notSignedIn": "Nepřihlášen"
   },
   "home": {
-    "title": "Vítejte v Leadership Journey",
+    "title": "Vítejte v ŠkoLead",
     "subtitle": "Tato stránka je integrační smoke test: lokalizace, autentizace, tRPC a stylování. Bude nahrazena skutečným produktem.",
     "publicApi": {
       "title": "Veřejné tRPC",
@@ -207,5 +207,67 @@
         "nameTooLong": "Použijte nejvýše 80 znaků."
       }
     }
+  },
+  "lesson": {
+    "close": "Zavřít lekci",
+    "progressLabel": "Postup v lekci",
+    "progress": "{title} · {current} / {total}",
+    "continue": "Pokračovat",
+    "check": "Zkontrolovat",
+    "skip": "Přeskočit",
+    "skipVideo": "Přeskočit video",
+    "stepWatch": "Krok {number} · Sledujte",
+    "stepLearn": "Krok {number} · Naučte se",
+    "question": "Otázka {number} z {total}",
+    "questionMatch": "Otázka {number} z {total} · Přiřazení",
+    "correct": "Správně!",
+    "incorrect": "Tak úplně ne",
+    "true": "Pravda",
+    "false": "Nepravda",
+    "trueFalsePrompt": "Pravda, nebo nepravda: {statement}",
+    "matchHint": "Klepněte na požadavek a pak na toho, kdo ho schvaluje.",
+    "reviewAnswers": "Projít odpovědi",
+    "backToPath": "Zpět na moji cestu",
+    "recap": {
+      "badge": "Závěrečné opakování",
+      "question": "Otázka {number} z {total}",
+      "goal": "Odpovězte správně na všech {total} otázek a lekci splníte",
+      "missHint": "Chyba? Krátce si zopakujete danou část a opakování zkusíte znovu.",
+      "noSkipping": "V opakování nelze přeskakovat"
+    },
+    "review": {
+      "badge": "Rychlé zopakování",
+      "retake": "Zkusit opakování znovu"
+    },
+    "result": {
+      "title": "Lekce splněna!",
+      "xp": "+{xp} XP",
+      "xpLabel": "získáno",
+      "streak": "{days, plural, one {# den} few {# dny} other {# dní}}",
+      "streakLabel": "v řadě",
+      "recap": "{correct} / {total}",
+      "recapLabel": "správně v opakování",
+      "unlocked": "Odemčeno na vaší časové ose",
+      "due": "Termín {date}"
+    },
+    "answers": {
+      "title": "Vaše odpovědi",
+      "yours": "Vaše odpověď",
+      "correct": "Správná odpověď",
+      "skipped": "Přeskočeno",
+      "back": "Zpět na výsledky"
+    },
+    "restart": "Začít znovu",
+    "start": "Začít",
+    "stepOverview": "Krok {number} · Přehled",
+    "requiredByHr": "Zadalo HR · Povinné",
+    "basedOn": "Lekce vychází z",
+    "openSource": "Otevřít zdroj",
+    "overviewMeta": "Asi {minutes} min · +{xp} XP · Na konci závěrečné opakování",
+    "questionSort": "Otázka {number} z {total} · Třídění",
+    "pickOne": "Vyberte jednu odpověď",
+    "sortedCount": "Roztříděno {sorted} z {total}",
+    "sortHere": "Dát sem",
+    "checkToRecap": "Pokračovat na opakování"
   }
 }

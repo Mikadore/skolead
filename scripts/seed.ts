@@ -6,6 +6,7 @@
  * src/content/knowledge-base. Run with: `pnpm db:seed`.
  * `pnpm db:seed --refresh-knowledge-base` also overwrites existing seeded
  * topics and articles from the files.
+ * Lessons are seeded from src/content/lessons; `--refresh-lessons` overwrites them.
  *
  * Behavior:
  * - Refuses to run when DEMO_ACCOUNTS_ENABLED is false.
@@ -22,6 +23,7 @@ import { getPayloadClient } from '@/server/payload'
 import { loadDemoAuthConfig, ConfigurationError } from '@/server/config'
 import type { Role } from '@/server/auth'
 import { seedKnowledgeBase } from '@/features/knowledge-base/seed'
+import { seedLessons } from '@/features/lesson/seed'
 
 async function seedUser(email: string, password: string, role: Role, name: string): Promise<void> {
   const payload = await getPayloadClient()
@@ -79,6 +81,10 @@ async function main(): Promise<void> {
   await seedUser(demo.user.email, demo.user.password, 'user', 'Demo User')
   await seedKnowledgeBase(await getPayloadClient(), {
     refresh: process.argv.includes('--refresh-knowledge-base'),
+  })
+
+  await seedLessons(await getPayloadClient(), {
+    refresh: process.argv.includes('--refresh-lessons'),
   })
 
   console.log('[seed] done')

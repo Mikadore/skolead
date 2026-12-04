@@ -12,6 +12,7 @@ import { Users } from './collections/Users'
 import { Media } from './collections/Media'
 import { KnowledgeTopics } from './collections/KnowledgeTopics'
 import { Articles } from './collections/Articles'
+import { Lessons } from './collections/Lessons'
 import { AiRouting } from './globals/AiRouting'
 import { loadConfig } from './server/config'
 
@@ -56,7 +57,7 @@ export default buildConfig({
     fallback: true,
   },
 
-  collections: [Users, Media, KnowledgeTopics, Articles],
+  collections: [Users, Media, KnowledgeTopics, Articles, Lessons],
 
   upload: {
     useTempFiles: true,
