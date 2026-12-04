@@ -217,4 +217,4 @@ jobs:
           (umask 077; printf '%s\n' "$SSH_KEY" > "$key_path")
           export SSH_KEY_PATH="$key_path"
           unset SSH_KEY
-          uv run pyinfra inventory.py deploy.py
+          uv run pyinfra --yes inventory.py deploy.py
