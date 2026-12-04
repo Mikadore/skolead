@@ -119,7 +119,32 @@
     }
   },
   "appHome": {
-    "title": "Hello world",
+    "title": "Your onboarding",
+    "nextMission": "Next mission",
+    "minutes": "About {minutes} min",
+    "lessonState": {
+      "not_started": "Not started",
+      "in_progress": "In progress",
+      "completed": "Completed"
+    },
+    "openLesson": "Open lesson",
+    "resumeLesson": "Resume lesson",
+    "resumeHint": "Your place in the lesson is saved in this browser only.",
+    "lessonMissing": "The company-wide holiday lesson is not available yet. Ask an administrator to add it or load the demo content.",
+    "loadError": "Your progress could not be loaded.",
+    "updateError": "Your progress may not be up to date or saved.",
+    "actionState": {
+      "suggested": "Suggested action",
+      "accepted": "Your action",
+      "done": "Completed action"
+    },
+    "actionTitle": "Confirm on-call people and handovers.",
+    "actionNote": "This only changes your status in ŠkoLead. Nothing is sent to HR or an on-call system.",
+    "acceptAction": "Accept action",
+    "markDone": "Mark as done",
+    "actionDone": "Marked as done",
+    "browserStorage": "Your progress is saved in this browser only.",
+    "shutdownArticle": "Read: how to prepare for a team shutdown",
     "sampleHeading": "Sample section {number}",
     "sampleText": "This is placeholder text for checking how the page scrolls. A new leader spends the first weeks meeting the team, learning how decisions are made and agreeing on priorities with their manager. Small, regular habits — a weekly one-to-one, a short retrospective, a clear written plan — build trust faster than big announcements. Scroll down to hide the top bar on a phone, and scroll up to bring it back."
   },
