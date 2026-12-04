@@ -13,5 +13,12 @@ export default async function LessonPage({ params }: { params: Promise<{ id: str
   if (!lesson) notFound()
 
   // Keyed by lesson only: a language switch keeps the progress.
-  return <LessonPlayer key={lesson.id} lesson={lesson} userId={String(user.id)} />
+  return (
+    <LessonPlayer
+      key={lesson.id}
+      lesson={lesson}
+      userId={String(user.id)}
+      trackHolidayJourney={id === 'company-holiday'}
+    />
+  )
 }
