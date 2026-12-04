@@ -119,7 +119,32 @@
     }
   },
   "appHome": {
-    "title": "Ahoj světe",
+    "title": "Vaše zapracování",
+    "nextMission": "Další mise",
+    "minutes": "Asi {minutes} min",
+    "lessonState": {
+      "not_started": "Nezahájeno",
+      "in_progress": "Rozpracováno",
+      "completed": "Dokončeno"
+    },
+    "openLesson": "Otevřít lekci",
+    "resumeLesson": "Pokračovat v lekci",
+    "resumeHint": "Vaše místo v lekci je uloženo jen v tomto prohlížeči.",
+    "lessonMissing": "Lekce o celozávodní dovolené zatím není k dispozici. Požádejte správce, aby ji přidal nebo nahrál ukázkový obsah.",
+    "loadError": "Váš postup se nepodařilo načíst.",
+    "updateError": "Váš postup nemusí být aktuální nebo uložený.",
+    "actionState": {
+      "suggested": "Doporučený úkol",
+      "accepted": "Váš úkol",
+      "done": "Splněný úkol"
+    },
+    "actionTitle": "Potvrďte lidi na pohotovosti a předání práce.",
+    "actionNote": "Mění se jen váš stav v aplikaci ŠkoLead. Do HR ani do systému pohotovostí se nic neodesílá.",
+    "acceptAction": "Přijmout úkol",
+    "markDone": "Označit jako splněné",
+    "actionDone": "Označeno jako splněné",
+    "browserStorage": "Váš postup je uložen jen v tomto prohlížeči.",
+    "shutdownArticle": "Přečtěte si: jak připravit tým na odstávku",
     "sampleHeading": "Ukázková sekce {number}",
     "sampleText": "Toto je zástupný text pro vyzkoušení posouvání stránky. Nový lídr tráví první týdny seznamováním s týmem, poznáváním toho, jak se přijímají rozhodnutí, a domlouváním priorit se svým nadřízeným. Malé pravidelné návyky — týdenní schůzka jeden na jednoho, krátká retrospektiva, jasný písemný plán — budují důvěru rychleji než velká oznámení. Posuňte stránku dolů a horní lišta se na telefonu skryje, posuňte ji nahoru a lišta se vrátí."
   },

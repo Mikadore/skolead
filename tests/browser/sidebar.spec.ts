@@ -127,6 +127,8 @@ test('the top bar hides on scroll down and returns on scroll up or focus', async
   await page.goto('/home')
   const bar = page.locator('header')
   const scrollTo = (y: number) => page.evaluate((top) => window.scrollTo(0, top), y)
+  // /home is shorter than the distances scrolled here.
+  await page.addStyleTag({ content: 'main { min-height: 300vh }' })
 
   // Retried: the scroll listener is attached only after hydration.
   await expect(async () => {
