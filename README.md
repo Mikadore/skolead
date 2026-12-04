@@ -259,16 +259,19 @@ and cover image per language (Czech falls back to English); external video links
 are not supported. "Preview" opens the saved lesson. Click the name next to a step's type to
 rename its row.
 
-The backend only supplies lesson data. The player
-(`src/features/lesson/`) checks answers and keeps progress in the browser's
-`localStorage`, per user and lesson. Editing a lesson resets that progress.
+The player (`src/features/lesson/`) checks answers and keeps step progress in
+the browser's `localStorage`, per user and lesson. Editing a lesson resets that
+progress. The company holiday lesson also shares its completion summary and one
+follow-up action through `src/features/journey/use-holiday-journey.ts`. That
+state is browser-local, keyed by user and lesson, and survives navigation and
+refresh in the same browser. A lesson version change resets completion for the
+new version; an accepted or completed follow-up remains intact.
 
-**TODO: lesson outcomes.** Nothing is sent to or stored on the server. The
-player calls an empty `reportOutcome` with a `LessonOutcome`
-(`src/schemas/lesson.ts`) when a lesson is passed; the future feedback and
-progression system should start there. It must not trust XP computed in the
-browser. The streak is a placeholder and the result screen's tasks are not
-created in any timeline.
+The holiday follow-up is “Confirm on-call people and handovers.” Its state moves
+from locked to suggested when the lesson completes, then to accepted and done.
+Lesson outcomes are stored in that browser record only; they are not sent to or
+stored on the server. The result screen's streak is a placeholder and its tasks
+are not created in any timeline.
 
 ### Behavior
 
