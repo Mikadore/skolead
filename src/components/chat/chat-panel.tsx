@@ -19,6 +19,7 @@ import {
   type PromptInputMessage,
 } from '@/components/ai-elements/prompt-input'
 import { MessageSquare } from 'lucide-react'
+import { toChatRequestMessages } from '@/schemas/chat'
 
 /**
  * Minimal authenticated streaming chat view using useChat and AI Elements.
@@ -33,7 +34,9 @@ export function ChatPanel() {
       new DefaultChatTransport({
         api: '/api/chat',
         // Locale travels with each request; the server validates it.
-        body: () => ({ locale }),
+        prepareSendMessagesRequest: ({ messages }) => ({
+          body: { messages: toChatRequestMessages(messages), locale },
+        }),
       }),
     [locale],
   )
