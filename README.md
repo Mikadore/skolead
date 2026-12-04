@@ -90,7 +90,7 @@ between Czech and English.
 
 - Lesson step progress is saved in the current browser, not synchronized across
   devices. The company holiday lesson and follow-up also use browser-local state;
-  the displayed streak and timeline tasks are placeholders.
+  a full timeline and streak tracking are not implemented.
 - AI chat requires a configured, working provider. Knowledge retrieval uses
   keyword-based search; answers are not guaranteed and conversations are not saved.
 - Team data, tool links and some content are illustrative; approval thresholds and
