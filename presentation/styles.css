@@ -346,12 +346,99 @@ body {
   font-weight: 750;
 }
 
+.reveal mark {
+  padding: 0 10px;
+  border-radius: 8px;
+  background: var(--mint);
+  color: var(--emerald);
+}
+
+.scattered .card:nth-child(1) {
+  transform: rotate(-2deg);
+}
+
+.scattered .card:nth-child(2) {
+  transform: translateY(18px) rotate(1.5deg);
+}
+
+.scattered .card:nth-child(3) {
+  transform: translateY(-6px) rotate(-1deg);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.brand span {
+  font-size: 26px;
+  font-weight: 700;
+  color: var(--mint);
+}
+
+/* Closing slide: tighter, to leave room for the team. */
+.reveal .closing {
+  font-size: 25px;
+}
+
+.reveal .slides > section.closing {
+  padding-block: 36px 52px;
+}
+
+.reveal .closing .wordmark {
+  margin-bottom: 14px;
+}
+
+.closing .body {
+  padding-block: 10px;
+}
+
+.closing .card {
+  padding-block: 18px;
+}
+
+.closing .measure .kicker {
+  margin-bottom: 10px;
+}
+
+.reveal .closing .finale {
+  margin-block: 22px;
+  font-size: 40px;
+}
+
+.team {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 16px;
+  border-top: 2px solid #2c5a4d;
+}
+
+.reveal .team h3 {
+  margin: 0;
+  font-size: 26px;
+  color: var(--mint);
+}
+
+.reveal .team ul {
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding-right: 70px;
+  font-size: 22px;
+}
+
 /* PDF export: reveal's print styles reset padding and layout, so restore the screen layout. */
 html.reveal-print .reveal .slides .pdf-page > section {
   display: flex !important;
   flex-direction: column;
   height: 720px !important;
   padding: 52px 72px 56px !important;
+}
+
+html.reveal-print .reveal .slides .pdf-page > section.closing {
+  padding-block: 36px 52px !important;
 }
 
 html.reveal-print .reveal .slides section img.wordmark {
@@ -362,7 +449,7 @@ html.reveal-print .reveal .slides section img.wordmark {
 }
 
 html.reveal-print .reveal .slides section.closing img.wordmark {
-  margin-bottom: 24px;
+  margin-bottom: 14px;
 }
 
 /* Keep backgrounds and colours when printing. */
