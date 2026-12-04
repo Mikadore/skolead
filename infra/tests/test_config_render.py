@@ -6,7 +6,7 @@ import pytest
 from pydantic import SecretStr, ValidationError
 
 from config import InfraConfig, load_config
-from render import render_app_env, render_deploy_env, render_seed_env
+from render import render_ai_env, render_app_env, render_deploy_env, render_seed_env
 
 
 def set_setup_environment(monkeypatch: pytest.MonkeyPatch, key_path: Path) -> None:
@@ -139,7 +139,38 @@ def test_app_environment_rendering_is_non_secret() -> None:
     assert render_app_env(config) == (
         "APP_URL=https://skolead.mikadore.dev\n"
         "APP_PORT=18100\n"
-        "AI_ENABLED=false\n"
         "APP_IMAGE_REPOSITORY=ghcr.io/mikadore/skolead\n"
         "POSTGRES_VOLUME_NAME=skolead_postgres_data\n"
     )
+
+
+def test_ai_env_rendering_omits_unconfigured_providers() -> None:
+    config = InfraConfig(
+        mode="setup",
+        deploy_host="203.0.113.8",
+        ssh_key_path=Path(__file__).resolve(),
+    )
+
+    assert render_ai_env(config) == ""
+    assert config.groq_api_key is None
+
+
+def test_ai_env_rendering_writes_configured_keys_literally() -> None:
+    config = InfraConfig(
+        mode="setup",
+        deploy_host="203.0.113.8",
+        ssh_key_path=Path(__file__).resolve(),
+        groq_api_key=SecretStr("gsk-test-groq"),
+        gemini_api_key=SecretStr("gem-key"),
+        openrouter_api_key=SecretStr("sk-or-test"),
+    )
+
+    ai_env = render_ai_env(config)
+
+    assert ai_env == (
+        "GROQ_API_KEY=gsk-test-groq\nGEMINI_API_KEY=gem-key\nOPENROUTER_API_KEY=sk-or-test\n"
+    )
+    # Secrets never leak through the config representation.
+    assert "gsk-test-groq" not in repr(config)
+    assert "gsk-test-groq" not in render_app_env(config)
+    assert ai_env != render_app_env(config)

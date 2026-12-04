@@ -41,6 +41,12 @@ class InfraConfig(BaseModel):
     github_token: SecretStr | None = None
     demo_admin_password: SecretStr | None = None
     demo_user_password: SecretStr | None = None
+    # Optional AI provider credentials, forwarded to the running app container
+    # through the server-side ai.env file. Absent keys simply disable their
+    # provider; application startup and deployment never depend on them.
+    groq_api_key: SecretStr | None = None
+    gemini_api_key: SecretStr | None = None
+    openrouter_api_key: SecretStr | None = None
 
     @field_validator("deploy_host")
     @classmethod
@@ -136,6 +142,15 @@ def load_config(mode: Mode) -> InfraConfig:
         else None,
         demo_user_password=SecretStr(os.environ["DEMO_USER_PASSWORD"])
         if os.environ.get("DEMO_USER_PASSWORD")
+        else None,
+        groq_api_key=SecretStr(os.environ["GROQ_API_KEY"])
+        if os.environ.get("GROQ_API_KEY")
+        else None,
+        gemini_api_key=SecretStr(os.environ["GEMINI_API_KEY"])
+        if os.environ.get("GEMINI_API_KEY")
+        else None,
+        openrouter_api_key=SecretStr(os.environ["OPENROUTER_API_KEY"])
+        if os.environ.get("OPENROUTER_API_KEY")
         else None,
     )
     return config

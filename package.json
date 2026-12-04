@@ -37,11 +37,15 @@
     "db:migrate:status": "payload migrate:status",
     "db:reset": "payload migrate:fresh",
     "db:seed": "tsx scripts/seed.ts",
+    "ai:smoke": "tsx scripts/ai-smoke.ts",
     "prepare": "husky"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.132",
+    "@ai-sdk/groq": "^4.0.91",
     "@ai-sdk/openai": "^4.0.128",
     "@ai-sdk/openai-compatible": "^3.0.98",
+    "@ai-sdk/provider": "^4.0.40",
     "@ai-sdk/react": "^4.0.193",
     "@hookform/resolvers": "^7.0.10",
     "@payloadcms/db-postgres": "3.94.2",

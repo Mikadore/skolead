@@ -247,6 +247,10 @@ admin UI languages enabled. Collections: `users` (identity + role). Add new
 collections under `src/collections/`, register them in `src/payload.config.ts`, then
 run `pnpm generate:all` and create a migration.
 
+The dashboard shows an **AI status** card (`src/components/admin/ai-status-overview.tsx`)
+with provider health and routing controls (administrator only). The persisted
+preferences live in the `ai-routing` global (`src/globals/AiRouting.ts`).
+
 The admin header (`src/components/admin/admin-header-actions.tsx`) has a "Back to
 site" link. Payload's "Locale" dropdown switches both the edited content language
 and the admin UI language (stored by Payload in the `payload-lng` cookie),
@@ -273,6 +277,7 @@ component, run `pnpm generate:importmap`.
 | `pnpm db:seed`                                                              | idempotent demo seed (validates `DEMO_*` config)    |
 | `pnpm test:api` / `test:api:watch`                                          | Vitest API tests on an ephemeral stack (watch mode) |
 | `pnpm profile:api`                                                          | Profile API test setup and slowest tests            |
+| `pnpm ai:smoke`                                                             | AI provider probes + routed generation smoke test   |
 | `pnpm test:browser`                                                         | Playwright browser tests (all projects, local only) |
 | `pnpm test:browser:desktop` / `test:browser:mobile` / `test:browser:webkit` | Playwright, one project each                        |
 | `pnpm test:browser:install`                                                 | install Playwright browsers (chromium + webkit)     |
@@ -431,28 +436,29 @@ PostgreSQL has no published port and uses the externally managed volume
 
 ### Settings
 
-| Setting                                                               | Source                                                 | Purpose                                                                                         |
-| --------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| `SSH_KEY`                                                             | GitHub `production` secret                             | Private SSH key used by the deploy job. Its public key must be in `skoda`'s `authorized_keys`.  |
-| `DEPLOY_HOST`                                                         | GitHub `production` secret and local setup environment | Public VPS IP address or DNS name.                                                              |
-| `DEMO_ADMIN_PASSWORD`                                                 | GitHub `production` secret                             | Demo administrator password; at least 8 characters.                                             |
-| `DEMO_USER_PASSWORD`                                                  | GitHub `production` secret                             | Demo user password; at least 8 characters.                                                      |
-| `GITHUB_TOKEN`                                                        | Automatic GitHub Actions token                         | Package read access during deploy; package write access during publish.                         |
-| `SSH_KEY_PATH`                                                        | Local environment / deploy job temporary file          | Path to the private SSH key. Actions writes `SSH_KEY` to a mode-0600 temporary file.            |
-| `IMAGE_DIGEST`                                                        | Publish job output                                     | Required immutable `sha256:<64 lowercase hex>` digest for deployment.                           |
-| `GHCR_USER`                                                           | `github.actor` in Actions                              | GHCR login name; not a secret.                                                                  |
-| `APP_URL`                                                             | `infra/config.py` default                              | `https://skolead.mikadore.dev`.                                                                 |
-| `APP_PORT`                                                            | `infra/config.py` default / Compose variable           | Loopback host port `18100`.                                                                     |
-| `user`, `app_dir`                                                     | `infra/config.py` defaults                             | SSH user `skoda` and server directory `/srv/apps/skolead`.                                      |
-| `APP_IMAGE_REPOSITORY`                                                | `infra/config.py` default / Compose variable           | `ghcr.io/mikadore/skolead`; temporarily overridden for the loopback-registry check.             |
-| `POSTGRES_VOLUME_NAME`                                                | `infra/config.py` default / Compose variable           | External Docker volume `skolead_postgres_data`.                                                 |
-| `APP_IMAGE_DIGEST`                                                    | `IMAGE_DIGEST` input / `release.env`                   | Compose image digest; required and recorded after a successful health check.                    |
-| `DEMO_ADMIN_EMAIL`, `DEMO_USER_EMAIL`                                 | `infra/config.py` defaults                             | `admin@example.com` and `user@example.com`.                                                     |
-| `AI_ENABLED`                                                          | Setup-rendered `.env`                                  | Always `false` in this production stack.                                                        |
-| `DEMO_ACCOUNTS_ENABLED`                                               | `migrate` Compose command                              | Defaults to `false`; deployment sets it to `true` only for the one seed run.                    |
-| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `PAYLOAD_SECRET` | Generated once in server `secrets.env`                 | Database and Payload runtime secrets. The file is mode `0600` and setup never replaces it.      |
-| `release.env`                                                         | Written by a successful deploy                         | Active `APP_IMAGE_DIGEST`; updated only after the new app passes its health check.              |
-| `seed.env`, `.deploy.token`, `.deploy.env`                            | Uploaded temporarily by deploy                         | One-run seed credentials, GHCR token, and digest/login name. Removed by the deploy script trap. |
+| Setting                                                               | Source                                                 | Purpose                                                                                                                 |
+| --------------------------------------------------------------------- | ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| `SSH_KEY`                                                             | GitHub `production` secret                             | Private SSH key used by the deploy job. Its public key must be in `skoda`'s `authorized_keys`.                          |
+| `DEPLOY_HOST`                                                         | GitHub `production` secret and local setup environment | Public VPS IP address or DNS name.                                                                                      |
+| `DEMO_ADMIN_PASSWORD`                                                 | GitHub `production` secret                             | Demo administrator password; at least 8 characters.                                                                     |
+| `DEMO_USER_PASSWORD`                                                  | GitHub `production` secret                             | Demo user password; at least 8 characters.                                                                              |
+| `GITHUB_TOKEN`                                                        | Automatic GitHub Actions token                         | Package read access during deploy; package write access during publish.                                                 |
+| `SSH_KEY_PATH`                                                        | Local environment / deploy job temporary file          | Path to the private SSH key. Actions writes `SSH_KEY` to a mode-0600 temporary file.                                    |
+| `IMAGE_DIGEST`                                                        | Publish job output                                     | Required immutable `sha256:<64 lowercase hex>` digest for deployment.                                                   |
+| `GHCR_USER`                                                           | `github.actor` in Actions                              | GHCR login name; not a secret.                                                                                          |
+| `APP_URL`                                                             | `infra/config.py` default                              | `https://skolead.mikadore.dev`.                                                                                         |
+| `APP_PORT`                                                            | `infra/config.py` default / Compose variable           | Loopback host port `18100`.                                                                                             |
+| `user`, `app_dir`                                                     | `infra/config.py` defaults                             | SSH user `skoda` and server directory `/srv/apps/skolead`.                                                              |
+| `APP_IMAGE_REPOSITORY`                                                | `infra/config.py` default / Compose variable           | `ghcr.io/mikadore/skolead`; temporarily overridden for the loopback-registry check.                                     |
+| `POSTGRES_VOLUME_NAME`                                                | `infra/config.py` default / Compose variable           | External Docker volume `skolead_postgres_data`.                                                                         |
+| `APP_IMAGE_DIGEST`                                                    | `IMAGE_DIGEST` input / `release.env`                   | Compose image digest; required and recorded after a successful health check.                                            |
+| `DEMO_ADMIN_EMAIL`, `DEMO_USER_EMAIL`                                 | `infra/config.py` defaults                             | `admin@example.com` and `user@example.com`.                                                                             |
+| `GROQ_API_KEY`, `GEMINI_API_KEY`, `OPENROUTER_API_KEY`                | GitHub `production` secret / `infra/config.py`         | Optional AI credentials, rendered into the server-side `ai.env` (mode `0600`). Absent keys only disable their provider. |
+| `ai.env`                                                              | Rendered by setup and deploy                           | Server-only AI credentials; rewritten on every run so rotation propagates.                                              |
+| `DEMO_ACCOUNTS_ENABLED`                                               | `migrate` Compose command                              | Defaults to `false`; deployment sets it to `true` only for the one seed run.                                            |
+| `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`, `PAYLOAD_SECRET` | Generated once in server `secrets.env`                 | Database and Payload runtime secrets. The file is mode `0600` and setup never replaces it.                              |
+| `release.env`                                                         | Written by a successful deploy                         | Active `APP_IMAGE_DIGEST`; updated only after the new app passes its health check.                                      |
+| `seed.env`, `.deploy.token`, `.deploy.env`                            | Uploaded temporarily by deploy                         | One-run seed credentials, GHCR token, and digest/login name. Removed by the deploy script trap.                         |
 
 The config defaults live in [`infra/config.py`](infra/config.py). Compose requires
 `POSTGRES_*` values and constructs the internal `DATABASE_URL` for the app and
@@ -506,20 +512,81 @@ Persistent media storage can be added later without changing this deployment flo
 
 ## AI configuration
 
-Disabled by default (`AI_ENABLED=false`); the app builds and runs without it.
+AI turns on automatically when at least one provider credential is present, and
+`AI_ENABLED=false` is the only hard off switch. Missing credentials disable
+only their own provider, and AI problems never prevent application startup.
+The test stack uses the OpenAI-compatible mock (`compose.test.yaml`) instead
+of real providers.
 
 ```dotenv
-AI_ENABLED=true
-AI_PROVIDER=openai            # or openai-compatible
-AI_API_KEY=...                # required for "openai"
-AI_BASE_URL=                  # required for "openai-compatible"
-AI_MODEL=gpt-4o-mini
+AI_ENABLED=              # unset = automatic (on when a credential exists)
+GEMINI_API_KEY=...       # Google AI Studio key
+GROQ_API_KEY=...
+OPENROUTER_API_KEY=...
+# Optional per-provider model overrides (free-tier defaults are built in):
+GEMINI_MODEL=
+GROQ_MODEL=
+OPENROUTER_MODEL=
+# Existing OpenAI-compatible provider (local inference, the mock server);
+# AI_BASE_URL is required for it, AI_API_KEY is optional:
+AI_PROVIDER=openai-compatible
+AI_API_KEY=
+AI_BASE_URL=
+AI_MODEL=
 ```
 
-For local development with an OpenAI-compatible provider, set
-`AI_PROVIDER=openai-compatible` and point `AI_BASE_URL` at that provider.
-`POST /api/chat` requires authentication, validates input and locale, enforces size
-limits and returns a clear 503 when AI is not configured.
+### Providers and default attempt order
+
+| #   | Candidate ID        | Provider          | Default model           |
+| --- | ------------------- | ----------------- | ----------------------- |
+| 1   | `gemini-flash-lite` | Google Gemini     | `gemini-3.5-flash-lite` |
+| 2   | `gemini-flash`      | Google Gemini     | `gemini-flash-latest`   |
+| 3   | `groq-gpt-oss-120b` | Groq              | `openai/gpt-oss-120b`   |
+| 4   | `openrouter-free`   | OpenRouter        | `openrouter/free`       |
+| 5   | `openai-compatible` | OpenAI-compatible | `AI_MODEL` or `default` |
+
+Setting `GEMINI_MODEL` replaces both Gemini candidates with a single one.
+Administrators can reorder, enable/disable and recheck candidates on the
+**AI status** card on the Payload admin dashboard (`/admin`); preferences
+persist in the `ai-routing` global and apply immediately. Health is probed
+with real inference at server startup and refreshed by actual requests, with
+a short cooldown after failures.
+
+### Using AI in features
+
+All AI features share one server-side entry point (`src/server/ai/`). Get a
+routed model and pass it to any standard AI SDK function - provider
+selection, health checks and fallback are handled automatically:
+
+```ts
+import { generateText, Output, streamText } from 'ai'
+import { z } from 'zod'
+import { getAiModel } from '@/server/ai'
+
+// Text generation (falls back through the configured providers).
+const { text } = await generateText({
+  model: await getAiModel(),
+  prompt: 'Summarize this mission…',
+})
+
+// Streaming.
+const stream = streamText({ model: await getAiModel(), prompt: '…' })
+
+// Structured output with a Zod schema.
+const { output } = await generateText({
+  model: await getAiModel(),
+  output: Output.object({ schema: z.object({ title: z.string() }) }),
+  prompt: '…',
+})
+```
+
+`getAiModel()` throws `AiNotConfiguredError` when AI is disabled or nothing
+is configured and `AiUnavailableError` when every provider fails. Verify your
+setup without starting the app with `pnpm ai:smoke`.
+
+`POST /api/chat` remains the streaming chat endpoint: authentication, input
+validation, size limits and locale handling are unchanged, and it returns a
+clear 503 when AI is unavailable.
 
 ## Known limitations and intentional omissions
 

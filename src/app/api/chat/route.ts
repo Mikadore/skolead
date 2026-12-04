@@ -3,7 +3,7 @@ import { convertToModelMessages, streamText } from 'ai'
 import { cookies } from 'next/headers'
 
 import { defaultLocale, isLocale, localeCookieName } from '@/i18n/config'
-import { AiNotConfiguredError, getModel } from '@/server/ai'
+import { AiNotConfiguredError, AiUnavailableError, getAiModel } from '@/server/ai'
 import { requireUser, ForbiddenError, UnauthorizedError } from '@/server/auth'
 import { ConfigurationError } from '@/server/config'
 import { chatRequestSchema, MAX_CHAT_BODY_BYTES, type ChatMessage } from '@/schemas/chat'
@@ -17,7 +17,8 @@ import { chatRequestSchema, MAX_CHAT_BODY_BYTES, type ChatMessage } from '@/sche
  * - Authenticated through the application auth boundary.
  * - Input validated with Zod and size-limited.
  * - Locale-aware: the model is instructed to answer in the selected locale.
- * - Returns a clear configuration error when AI is disabled or misconfigured.
+ * - Uses the routed AI model (provider order, health checks, fallback).
+ * - Returns a clear error when AI is unavailable.
  * - Provider credentials stay server-side.
  */
 
@@ -81,7 +82,7 @@ export async function POST(request: Request): Promise<Response> {
     }))
 
     const result = streamText({
-      model: getModel(),
+      model: await getAiModel(),
       system: `You are a friendly assistant for an onboarding application. Respond in ${localeNames[locale]}. Keep answers concise.`,
       messages: await convertToModelMessages(uiMessages),
       abortSignal: request.signal,
@@ -97,6 +98,9 @@ export async function POST(request: Request): Promise<Response> {
     }
     if (error instanceof AiNotConfiguredError || error instanceof ConfigurationError) {
       return Response.json({ error: 'ai-not-configured', message: error.message }, { status: 503 })
+    }
+    if (error instanceof AiUnavailableError) {
+      return Response.json({ error: 'ai-unavailable', message: error.message }, { status: 503 })
     }
     console.error('[chat] unexpected error:', error)
     return Response.json({ error: 'internal-error' }, { status: 500 })

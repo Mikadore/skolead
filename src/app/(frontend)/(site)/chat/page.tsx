@@ -4,8 +4,8 @@ import { Sparkles } from 'lucide-react'
 
 import { ChatPanel } from '@/components/chat/chat-panel'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { isAiConfigured } from '@/server/config'
 import { requirePageUser } from '@/server/auth/page'
-import { tryGetAiConfig } from '@/server/config'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('chat')
@@ -20,7 +20,7 @@ export default async function ChatPage() {
   await requirePageUser()
 
   const t = await getTranslations('chat')
-  const aiConfig = tryGetAiConfig()
+  const aiConfigured = isAiConfigured()
 
   return (
     <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6">
@@ -29,7 +29,7 @@ export default async function ChatPage() {
         <h1 className="text-2xl font-semibold tracking-tight">{t('title')}</h1>
       </div>
 
-      {aiConfig ? (
+      {aiConfigured ? (
         <ChatPanel />
       ) : (
         <Card>
