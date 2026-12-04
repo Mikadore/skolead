@@ -247,8 +247,8 @@ volume so seeded uploads are served by the app.
 
 Lessons are the gamified part. Each one is a `lessons` record that
 `/lessons/<slug or id>` plays. The seed loads two from `src/content/lessons/`
-(`approvals-101`, `company-holiday`); see the README there. They are not linked
-from the navigation yet.
+(`approvals-101`, `company-holiday`); see the README there. The Learn navigation
+opens `/learn`, which lists available lessons in the current language.
 
 Editors build a lesson in `/admin` from step blocks: overview, video, reading,
 multiple choice, true or false, matching, sorting and final recap. Correct
