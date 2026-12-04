@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useReducer, useState, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
 import { useTranslations } from 'next-intl'
 import { Check, Info, X } from 'lucide-react'
@@ -8,11 +8,11 @@ import { Check, Info, X } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/locale/language-switcher'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+import { useHolidayJourney } from '@/features/journey/use-holiday-journey'
 
 import type { Lesson, Question } from './types'
 import { currentQuestion, earnedXp, isComplete, isCorrect, lessonReducer } from './logic'
 import { clearProgress, loadProgress, saveProgress } from './progress'
-import type { LessonOutcome } from '@/schemas/lesson'
 import {
   AnswersView,
   LearnView,
@@ -38,6 +38,8 @@ interface LessonPlayerProps {
   lesson: Lesson
   /** Saved progress is kept per user in this browser. */
   userId: string
+  /** Connect this lesson to the company holiday journey. */
+  trackHolidayJourney?: boolean
 }
 
 /**
@@ -68,35 +70,80 @@ export function LessonPlayer(props: LessonPlayerProps) {
   )
 }
 
-/**
- * Called once when a lesson is passed.
- * TODO: send to the backend with the future feedback/progression system.
- */
-function reportOutcome(_outcome: LessonOutcome) {}
-
-function LessonRun({ lesson, userId, onRestart }: LessonPlayerProps & { onRestart: () => void }) {
+function LessonRun({
+  lesson,
+  userId,
+  trackHolidayJourney = false,
+  onRestart,
+}: LessonPlayerProps & { onRestart: () => void }) {
   const t = useTranslations('lesson')
+  const tCommon = useTranslations('common')
   const [state, dispatch] = useReducer(lessonReducer(lesson), null, () =>
     loadProgress(userId, lesson),
   )
   const [showAnswers, setShowAnswers] = useState(false)
   const finished = lesson.steps[state.step]?.kind === 'result'
+  const [restoredInProgress] = useState(() => state.step > 0 && !finished)
+  const [journeySaveFailed, setJourneySaveFailed] = useState(false)
+  const [retryKind, setRetryKind] = useState<'started' | 'completed' | null>(null)
+  const reportedCompletion = useRef<string | null>(null)
+  const journey = useHolidayJourney({
+    userId,
+    lessonId: lesson.id,
+    lessonVersion: lesson.version,
+  })
+  const { markStarted, markCompleted } = journey
 
   useEffect(() => saveProgress(userId, lesson, state), [userId, lesson, state])
 
-  // A language switch passes a new `lesson` object, so depend on its values only.
-  const xp = earnedXp(lesson, state.answers)
-  // A result restored from storage was already reported.
-  const [restoredFinished] = useState(finished)
+  const runJourneyWrite = useCallback(
+    async (update: () => Promise<void>, kind: 'started' | 'completed') => {
+      try {
+        await update()
+        setJourneySaveFailed(false)
+        setRetryKind(null)
+        return true
+      } catch {
+        setJourneySaveFailed(true)
+        setRetryKind(kind)
+        return false
+      }
+    },
+    [],
+  )
+  const recordCompletion = useCallback(
+    () =>
+      markCompleted({
+        lessonId: lesson.id,
+        completedAt: new Date().toISOString(),
+        xp: earnedXp(lesson, state.answers),
+        recapAttempts: state.recapAttempts,
+      }),
+    [lesson, markCompleted, state.answers, state.recapAttempts],
+  )
+
+  // A resumed in-progress lesson should be reflected on the home dashboard too.
   useEffect(() => {
-    if (!finished || restoredFinished) return
-    reportOutcome({
-      lessonId: lesson.id,
-      completedAt: new Date().toISOString(),
-      xp,
-      recapAttempts: state.recapAttempts,
+    if (!trackHolidayJourney || !restoredInProgress) return
+    const timer = window.setTimeout(() => {
+      void runJourneyWrite(markStarted, 'started')
+    }, 0)
+    return () => window.clearTimeout(timer)
+  }, [markStarted, restoredInProgress, runJourneyWrite, trackHolidayJourney])
+
+  const completionKey = `${lesson.id}:${lesson.version}:${state.recapAttempts}:${earnedXp(lesson, state.answers)}`
+  useEffect(() => {
+    if (!trackHolidayJourney || !finished || reportedCompletion.current === completionKey) return
+    reportedCompletion.current = completionKey
+    void runJourneyWrite(recordCompletion, 'completed').then((saved) => {
+      if (!saved) reportedCompletion.current = null
     })
-  }, [finished, restoredFinished, lesson.id, xp, state.recapAttempts])
+  }, [completionKey, finished, recordCompletion, runJourneyWrite, trackHolidayJourney])
+
+  function retryJourneyWrite() {
+    if (retryKind === 'started') void runJourneyWrite(markStarted, 'started')
+    if (retryKind === 'completed') void runJourneyWrite(recordCompletion, 'completed')
+  }
 
   const step = lesson.steps[state.step]
   const question = currentQuestion(lesson, state)
@@ -282,7 +329,13 @@ function LessonRun({ lesson, userId, onRestart }: LessonPlayerProps & { onRestar
         </p>
       )
       right = (
-        <Button className={primaryButton} onClick={() => dispatch({ type: 'continue' })}>
+        <Button
+          className={primaryButton}
+          onClick={() => {
+            if (trackHolidayJourney) void runJourneyWrite(markStarted, 'started')
+            dispatch({ type: 'continue' })
+          }}
+        >
           {t('start')}
         </Button>
       )
@@ -398,6 +451,18 @@ function LessonRun({ lesson, userId, onRestart }: LessonPlayerProps & { onRestar
         </span>
         <LanguageSwitcher />
       </header>
+
+      {trackHolidayJourney && journeySaveFailed ? (
+        <div
+          role="alert"
+          className="mx-5 mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-destructive/40 p-4 text-sm sm:mx-10"
+        >
+          <p>{t('journeySaveError')}</p>
+          <Button variant="outline" size="sm" onClick={retryJourneyWrite}>
+            {tCommon('retry')}
+          </Button>
+        </div>
+      ) : null}
 
       <main className="flex flex-1 items-center justify-center px-5 py-10">
         <div className={cn('w-full', wide ? 'max-w-5xl' : 'max-w-3xl')}>{renderContent()}</div>

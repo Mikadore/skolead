@@ -1,56 +1,50 @@
 import type { Metadata } from 'next'
-import { getTranslations } from 'next-intl/server'
-import { Info } from 'lucide-react'
+import Link from 'next/link'
+import { getLocale, getTranslations } from 'next-intl/server'
+import { BookOpen } from 'lucide-react'
 
-import { PlaceholderBadge } from '@/components/placeholder-badge'
-import { requirePageUser } from '@/server/auth/page'
+import { Button } from '@/components/ui/button'
+import { HolidayMission } from '@/features/home/holiday-mission'
+import { getLesson } from '@/features/lesson/queries'
+import { localeSchema } from '@/i18n/config'
+import { requirePagePayloadUser } from '@/server/auth/page'
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations('appHome')
   return { title: t('title') }
 }
 
-/** Temporary: enough sample content to try scrolling until real content exists. */
-const SAMPLE_SECTIONS = 15
-
-/**
- * Signed-in home page. Everything here is a placeholder until the real
- * dashboard exists, and is labelled as such on the page.
- */
+/** Signed-in home page: the next mission and its supporting article. */
 export default async function AppHomePage() {
-  await requirePageUser()
-
-  const [t, tPlaceholder] = await Promise.all([
+  const [user, locale, t] = await Promise.all([
+    requirePagePayloadUser(),
+    getLocale(),
     getTranslations('appHome'),
-    getTranslations('placeholder'),
   ])
+  const lesson = await getLesson('company-holiday', localeSchema.parse(locale), user)
 
   return (
-    <div className="mx-auto w-full max-w-3xl px-4 py-10 sm:px-6 sm:py-14">
-      <p
-        role="note"
-        className="mb-8 flex items-start gap-3 rounded-xl border border-dashed border-muted-foreground/50 bg-muted px-4 py-3 text-sm text-muted-foreground"
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 px-4 py-8 sm:px-6 sm:py-12">
+      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{t('title')}</h1>
+
+      {lesson ? (
+        <HolidayMission userId={String(user.id)} lesson={lesson} />
+      ) : (
+        <p role="status" className="rounded-xl border border-dashed bg-muted p-4 text-sm">
+          {t('lessonMissing')}
+        </p>
+      )}
+
+      <Button
+        asChild
+        variant="outline"
+        className="h-auto min-h-10 justify-start py-2 text-left whitespace-normal"
       >
-        <Info aria-hidden className="mt-0.5 size-4 shrink-0" />
-        {tPlaceholder('notice')}
-      </p>
-
-      <h1 className="flex flex-wrap items-center gap-3 text-3xl font-semibold tracking-tight sm:text-4xl">
-        {t('title')}
-        <PlaceholderBadge className="text-muted-foreground" />
-      </h1>
-
-      <div className="mt-8 flex flex-col gap-8">
-        {Array.from({ length: SAMPLE_SECTIONS }, (_, index) => (
-          <section key={index} className="flex flex-col gap-2">
-            <h2 className="flex flex-wrap items-center gap-2 text-xl font-semibold tracking-tight">
-              {t('sampleHeading', { number: index + 1 })}
-              <PlaceholderBadge className="text-muted-foreground" />
-            </h2>
-            <p className="leading-relaxed text-muted-foreground">{t('sampleText')}</p>
-          </section>
-        ))}
-      </div>
+        <Link href="/knowledge-base/prepare-for-a-team-shutdown">
+          <BookOpen aria-hidden />
+          {t('shutdownArticle')}
+        </Link>
+      </Button>
     </div>
   )
 }
