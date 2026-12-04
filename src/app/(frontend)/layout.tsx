@@ -20,6 +20,10 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t('tagline'),
     applicationName: APP_NAME,
     manifest: '/manifest.webmanifest',
+    icons: {
+      icon: [{ url: '/icons/icon-192.png', type: 'image/png', sizes: '192x192' }],
+      apple: '/icons/icon-192.png',
+    },
     appleWebApp: {
       capable: true,
       title: APP_NAME,
