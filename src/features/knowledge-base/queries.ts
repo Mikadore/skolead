@@ -1,8 +1,37 @@
 import type { User } from '@/payload-types'
 import { getPayloadClient } from '@/server/payload'
 import type { Locale } from '@/i18n/config'
+import { type ArticleContentType, TOOLS_TOPIC_SLUG } from '@/schemas/knowledge-base'
 
-export async function listTopicsWithArticles(locale: Locale, user: User) {
+/** Article fields needed by listings and search; bodies are left out. */
+export interface KnowledgeListItem {
+  id: number
+  href: string
+  title: string
+  summary: string | null
+  contentType: ArticleContentType
+  source: string | null
+  topicId: number
+  keywords: string[]
+  questions: string[]
+  toolUrl: string | null
+  toolAccess: string | null
+}
+
+export interface KnowledgeTopicSummary {
+  id: number
+  slug: string | null
+  title: string
+  description: string | null
+  href: string | null
+}
+
+/** Address of an article: its slug when set, otherwise its id. */
+export function articleHref(article: { id: number; slug?: string | null }): string {
+  return `/knowledge-base/${article.slug ?? article.id}`
+}
+
+export async function listKnowledgeBase(locale: Locale, user: User) {
   const payload = await getPayloadClient()
   const [topics, articles] = await Promise.all([
     payload.find({
@@ -18,28 +47,64 @@ export async function listTopicsWithArticles(locale: Locale, user: User) {
       locale,
       sort: 'order',
       limit: 1000,
+      depth: 0,
       overrideAccess: false,
       user,
+      select: {
+        slug: true,
+        title: true,
+        summary: true,
+        contentType: true,
+        source: true,
+        topic: true,
+        keywords: true,
+        questions: true,
+        tool: true,
+      },
     }),
   ])
 
-  return topics.docs.map((topic) => ({
-    ...topic,
-    articles: articles.docs.filter((article) => {
-      const topicId = typeof article.topic === 'object' ? article.topic.id : article.topic
-      return topicId === topic.id
-    }),
+  const topicSummaries: KnowledgeTopicSummary[] = topics.docs.map((topic) => ({
+    id: topic.id,
+    slug: topic.slug ?? null,
+    title: topic.title,
+    description: topic.description ?? null,
+    href: topic.slug === TOOLS_TOPIC_SLUG ? '/knowledge-base/tools' : null,
   }))
+  const topicOrder = new Map(topicSummaries.map((topic, index) => [topic.id, index]))
+
+  const items: KnowledgeListItem[] = articles.docs
+    .map((article) => ({
+      id: article.id,
+      href: articleHref(article),
+      title: article.title,
+      summary: article.summary ?? null,
+      contentType: article.contentType,
+      source: article.source ?? null,
+      topicId: typeof article.topic === 'object' ? article.topic.id : article.topic,
+      keywords: article.keywords ?? [],
+      questions: article.questions ?? [],
+      toolUrl: article.tool?.url ?? null,
+      toolAccess: article.tool?.access ?? null,
+    }))
+    // Group by topic order; articles are already sorted within a topic.
+    .sort(
+      (a, b) => (topicOrder.get(a.topicId) ?? Infinity) - (topicOrder.get(b.topicId) ?? Infinity),
+    )
+
+  return { topics: topicSummaries, articles: items }
 }
 
-export async function getKnowledgeArticle(id: string, locale: Locale, user: User) {
+/** Finds an article by slug or numeric id. */
+export async function getKnowledgeArticle(idOrSlug: string, locale: Locale, user: User) {
   const payload = await getPayloadClient()
-  const articleId = Number(id)
-  if (!Number.isSafeInteger(articleId) || articleId < 1) return null
+  const articleId = Number(idOrSlug)
+  const byId = /^\d+$/.test(idOrSlug) && Number.isSafeInteger(articleId) && articleId > 0
+  if (!byId && !/^[a-z0-9-]{1,80}$/.test(idOrSlug)) return null
 
   const result = await payload.find({
     collection: 'articles',
-    where: { id: { equals: articleId } },
+    where: byId ? { id: { equals: articleId } } : { slug: { equals: idOrSlug } },
     depth: 1,
     locale,
     limit: 1,
@@ -83,4 +148,12 @@ export async function getKnowledgeContext(query: string, locale: Locale, user: U
     .map(({ article }) => `## ${article.title}\n${article.body}`)
     .join('\n\n')
     .slice(0, 16_000)
+}
+
+/** The tools topic and its articles, for the tools overview page. */
+export async function getToolsOverview(locale: Locale, user: User) {
+  const { topics, articles } = await listKnowledgeBase(locale, user)
+  const topic = topics.find((candidate) => candidate.slug === TOOLS_TOPIC_SLUG)
+  if (!topic) return null
+  return { topic, tools: articles.filter((article) => article.topicId === topic.id) }
 }

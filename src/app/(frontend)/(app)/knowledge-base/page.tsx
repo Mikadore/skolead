@@ -1,7 +1,8 @@
-import Link from 'next/link'
 import { getLocale, getTranslations } from 'next-intl/server'
 
-import { listTopicsWithArticles } from '@/features/knowledge-base/queries'
+import { KnowledgeHeader } from '@/features/knowledge-base/components'
+import { KnowledgeBaseBrowser } from '@/features/knowledge-base/knowledge-base-browser'
+import { listKnowledgeBase } from '@/features/knowledge-base/queries'
 import { localeSchema } from '@/i18n/config'
 import { requirePagePayloadUser } from '@/server/auth/page'
 
@@ -12,29 +13,22 @@ export default async function KnowledgeBasePage() {
     getTranslations('knowledgeBase'),
   ])
   const locale = localeSchema.parse(localeValue)
-  const topics = await listTopicsWithArticles(locale, user)
+  const { topics, articles } = await listKnowledgeBase(locale, user)
 
   return (
-    <main>
-      <h1>{t('title')}</h1>
+    <div className="min-h-full bg-muted/50">
+      <KnowledgeHeader
+        eyebrow={`${t('title')} · ${t('items', { count: articles.length })}`}
+        title={t('heading')}
+        subtitle={t('subtitle')}
+      />
+      <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-8 lg:px-12">
       {topics.length === 0 ? (
-        <p>{t('empty')}</p>
+          <p className="text-muted-foreground">{t('empty')}</p>
       ) : (
-        <ul>
-          {topics.map((topic) => (
-            <li key={topic.id}>
-              <h2>{topic.title}</h2>
-              <ul>
-                {topic.articles.map((article) => (
-                  <li key={article.id}>
-                    <Link href={`/knowledge-base/${article.id}`}>{article.title}</Link>
-                  </li>
-                ))}
-              </ul>
-            </li>
-          ))}
-        </ul>
+          <KnowledgeBaseBrowser topics={topics} articles={articles} />
       )}
-    </main>
+      </div>
+    </div>
   )
 }
