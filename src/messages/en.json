@@ -1,4 +1,12 @@
 {
+  "learnPage": {
+    "eyebrow": "Your learning",
+    "title": "Choose a lesson",
+    "description": "Build confidence in your new role, one lesson at a time.",
+    "empty": "There are no lessons available yet.",
+    "minutes": "{count} min",
+    "open": "Open lesson"
+  },
   "app": {
     "name": "ŠkoLead",
     "tagline": "Bilingual, gamified leadership onboarding",
