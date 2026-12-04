@@ -1,23 +1,18 @@
 'use client'
 
-import { useReducer, useState } from 'react'
+import { useEffect, useReducer, useState, useSyncExternalStore } from 'react'
 import Link from 'next/link'
-import { useLocale, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import { Check, Info, X } from 'lucide-react'
 
+import { LanguageSwitcher } from '@/components/locale/language-switcher'
 import { Button } from '@/components/ui/button'
-import { defaultLocale, isLocale } from '@/i18n/config'
 import { cn } from '@/lib/utils'
 
-import type { Lesson, Localized, Question } from './types'
-import {
-  currentQuestion,
-  earnedXp,
-  initialLessonState,
-  isComplete,
-  isCorrect,
-  lessonReducer,
-} from './logic'
+import type { Lesson, Question } from './types'
+import { currentQuestion, earnedXp, isComplete, isCorrect, lessonReducer } from './logic'
+import { clearProgress, loadProgress, saveProgress } from './progress'
+import type { LessonOutcome } from '@/schemas/lesson'
 import {
   AnswersView,
   LearnView,
@@ -37,29 +32,84 @@ const primaryButton =
   'h-12 rounded-xl bg-sidebar-primary px-8 text-base font-bold text-sidebar-primary-foreground hover:bg-sidebar-primary/85 disabled:bg-muted disabled:text-muted-foreground disabled:opacity-100'
 const secondaryButton = 'h-12 rounded-xl px-8 text-base font-semibold text-muted-foreground'
 
+const subscribeNever = () => () => {}
+
+interface LessonPlayerProps {
+  lesson: Lesson
+  /** Saved progress is kept per user in this browser. */
+  userId: string
+}
+
 /**
- * Plays a lesson: watch and learn steps, practice questions with feedback,
- * a final recap that must be answered fully correctly (a miss shows a quick
- * review, then the recap restarts) and a result screen. Progress is kept in
- * memory only.
+ * Plays a lesson: overview, video and reading steps, practice questions with
+ * feedback, a final recap that must be answered fully correctly (a miss shows a
+ * quick review, then the recap restarts) and a result screen. Everything runs
+ * in the browser; progress is saved in localStorage.
  */
-export function LessonPlayer({ lesson }: { lesson: Lesson }) {
+export function LessonPlayer(props: LessonPlayerProps) {
+  // Saved progress only exists in the browser, so render after hydration.
+  const inBrowser = useSyncExternalStore(
+    subscribeNever,
+    () => true,
+    () => false,
+  )
+  const [run, setRun] = useState(0)
+  if (!inBrowser) return <div className="min-h-dvh bg-card" />
+
+  return (
+    <LessonRun
+      key={run}
+      {...props}
+      onRestart={() => {
+        clearProgress(props.userId, props.lesson)
+        setRun(run + 1)
+      }}
+    />
+  )
+}
+
+/**
+ * Called once when a lesson is passed.
+ * TODO: send to the backend with the future feedback/progression system.
+ */
+function reportOutcome(_outcome: LessonOutcome) {}
+
+function LessonRun({ lesson, userId, onRestart }: LessonPlayerProps & { onRestart: () => void }) {
   const t = useTranslations('lesson')
-  const localeValue = useLocale()
-  const locale = isLocale(localeValue) ? localeValue : defaultLocale
-  const [state, dispatch] = useReducer(lessonReducer(lesson), initialLessonState)
+  const [state, dispatch] = useReducer(lessonReducer(lesson), null, () =>
+    loadProgress(userId, lesson),
+  )
   const [showAnswers, setShowAnswers] = useState(false)
+  const finished = lesson.steps[state.step]?.kind === 'result'
+
+  useEffect(() => saveProgress(userId, lesson, state), [userId, lesson, state])
+
+  // A language switch passes a new `lesson` object, so depend on its values only.
+  const xp = earnedXp(lesson, state.answers)
+  // A result restored from storage was already reported.
+  const [restoredFinished] = useState(finished)
+  useEffect(() => {
+    if (!finished || restoredFinished) return
+    reportOutcome({
+      lessonId: lesson.id,
+      completedAt: new Date().toISOString(),
+      xp,
+      recapAttempts: state.recapAttempts,
+    })
+  }, [finished, restoredFinished, lesson.id, xp, state.recapAttempts])
 
   const step = lesson.steps[state.step]
   const question = currentQuestion(lesson, state)
-  const total = lesson.resultInProgress ? lesson.steps.length : lesson.steps.length - 1
+  const total = lesson.steps.length - 1
   const position = Math.min(state.step + 1, total)
   const practice = lesson.steps.flatMap((candidate) =>
     candidate.kind === 'question' ? [candidate.question] : [],
   )
   const maxXp = lesson.xpForCompletion + practice.length * lesson.xpPerCorrect
   // Sorting and two-column steps need more room.
-  const wide = (step?.kind === 'learn' && Boolean(step.columns)) || question?.kind === 'sort'
+  const wide =
+    (step?.kind === 'learn' && step.sections.some((section) => section.kind === 'columns')) ||
+    question?.kind === 'sort'
   const nextIsRecap = lesson.steps[state.step + 1]?.kind === 'recap'
   const recapStep = lesson.steps.find((candidate) => candidate.kind === 'recap')
   const recapQuestions = recapStep?.kind === 'recap' ? recapStep.questions : []
@@ -80,7 +130,7 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
           const answer = state.answers[question.id]
           return {
             correct: answer !== undefined && answer !== 'skipped' && isCorrect(question, answer),
-            explanation: question.explanation[locale],
+            explanation: question.explanation,
           }
         })()
       : null
@@ -88,21 +138,20 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
   function renderContent() {
     if (!step) return null
     if (step.kind === 'overview') {
-      return <OverviewView step={step} number={position} locale={locale} />
+      return <OverviewView step={step} number={position} />
     }
-    if (step.kind === 'watch') return <WatchView step={step} number={position} locale={locale} />
+    if (step.kind === 'watch') return <WatchView step={step} number={position} />
     if (step.kind === 'learn') {
       return (
         <LearnView
           step={step}
-          locale={locale}
           badge={<StepBadge>{t('stepLearn', { number: position })}</StepBadge>}
         />
       )
     }
     if (step.kind === 'result') {
       return showAnswers ? (
-        <AnswersView questions={allQuestions} answers={state.answers} locale={locale} />
+        <AnswersView questions={allQuestions} answers={state.answers} />
       ) : (
         <ResultView
           title={lesson.title}
@@ -111,7 +160,6 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
           xp={earnedXp(lesson, state.answers)}
           streakDays={PLACEHOLDER_STREAK_DAYS}
           recapTotal={recapQuestions.length}
-          locale={locale}
         />
       )
     }
@@ -119,7 +167,6 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
       return (
         <LearnView
           step={reviewStep}
-          locale={locale}
           badge={<StepBadge tone="amber">{t('review.badge')}</StepBadge>}
         />
       )
@@ -137,7 +184,6 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
         answer={shownAnswer}
         checked={state.checked}
         onSelect={(answer) => dispatch({ type: 'select', answer })}
-        locale={locale}
       />
     )
 
@@ -222,19 +268,17 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
       </Button>
     )
 
-    const sourceNote = (source: Localized | undefined) =>
+    const sourceNote = (source: string | undefined) =>
       source ? (
-        <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">
-          {source[locale]}
-        </p>
+        <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-300">{source}</p>
       ) : (
-        <p className="text-sm text-muted-foreground">{t('sampleContent')}</p>
+        <p className="text-sm text-muted-foreground">{lesson.disclaimer}</p>
       )
 
     if (step?.kind === 'overview') {
       left = (
         <p className="text-sm text-muted-foreground">
-          {t('overviewMeta', { minutes: lesson.minutes ?? 5, xp: maxXp })}
+          {t('overviewMeta', { minutes: lesson.minutes, xp: maxXp })}
         </p>
       )
       right = (
@@ -309,14 +353,19 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
         </Button>
       )
       right = (
-        <Button asChild className={primaryButton}>
-          <Link href={EXIT_HREF}>{t('backToPath')}</Link>
-        </Button>
+        <div className="flex gap-3">
+          <Button variant="outline" className={secondaryButton} onClick={onRestart}>
+            {t('restart')}
+          </Button>
+          <Button asChild className={primaryButton}>
+            <Link href={EXIT_HREF}>{t('backToPath')}</Link>
+          </Button>
+        </div>
       )
     }
 
     return (
-      <div className="flex items-center justify-between gap-4 border-t px-5 py-5 sm:px-10">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-t px-5 py-5 sm:px-10">
         {left ?? <span />}
         {right}
       </div>
@@ -345,8 +394,9 @@ export function LessonPlayer({ lesson }: { lesson: Lesson }) {
           />
         </div>
         <span className="hidden shrink-0 text-sm font-semibold text-muted-foreground sm:inline">
-          {t('progress', { title: lesson.title[locale], current: position, total })}
+          {t('progress', { title: lesson.title, current: position, total })}
         </span>
+        <LanguageSwitcher />
       </header>
 
       <main className="flex flex-1 items-center justify-center px-5 py-10">

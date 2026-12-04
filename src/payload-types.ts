@@ -71,6 +71,7 @@ export interface Config {
     media: Media;
     'knowledge-topics': KnowledgeTopic;
     articles: Article;
+    lessons: Lesson;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -82,6 +83,7 @@ export interface Config {
     media: MediaSelect<false> | MediaSelect<true>;
     'knowledge-topics': KnowledgeTopicsSelect<false> | KnowledgeTopicsSelect<true>;
     articles: ArticlesSelect<false> | ArticlesSelect<true>;
+    lessons: LessonsSelect<false> | LessonsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -229,6 +231,243 @@ export interface Article {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lessons".
+ */
+export interface Lesson {
+  id: number;
+  title: string;
+  /**
+   * Gives the lesson the address /lessons/<slug>.
+   */
+  slug?: string | null;
+  steps: (
+    | {
+        required?: boolean | null;
+        title: string;
+        intro: string;
+        phases?:
+          | {
+              icon: 'calendar' | 'phone' | 'lock' | 'users' | 'shield' | 'zap';
+              accent: 'blue' | 'amber' | 'violet' | 'green';
+              eyebrow: string;
+              title: string;
+              id?: string | null;
+            }[]
+          | null;
+        source?: {
+          name?: string | null;
+          meta?: string | null;
+          href?: string | null;
+        };
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'overview';
+      }
+    | {
+        title: string;
+        description: string;
+        video?: (number | null) | Media;
+        poster?: (number | null) | Media;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'video';
+      }
+    | {
+        /**
+         * Short key such as "limits". Recap questions use it to send learners back here.
+         */
+        topic: string;
+        title: string;
+        intro?: string | null;
+        sections?:
+          | (
+              | {
+                  layout: 'cards' | 'list';
+                  items?:
+                    | {
+                        icon?: ('calendar' | 'phone' | 'lock' | 'users' | 'shield' | 'zap') | null;
+                        markText?: string | null;
+                        accent: 'blue' | 'amber' | 'violet' | 'green';
+                        title: string;
+                        body: string;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'infoCards';
+                }
+              | {
+                  columns?:
+                    | {
+                        icon: 'calendar' | 'phone' | 'lock' | 'users' | 'shield' | 'zap';
+                        accent: 'blue' | 'amber' | 'violet' | 'green';
+                        title: string;
+                        items?:
+                          | {
+                              title: string;
+                              body: string;
+                              id?: string | null;
+                            }[]
+                          | null;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'infoColumns';
+                }
+              | {
+                  rows?:
+                    | {
+                        range: string;
+                        who: string;
+                        note: string;
+                        highlight?: boolean | null;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'factTable';
+                }
+              | {
+                  items?:
+                    | {
+                        text: string;
+                        id?: string | null;
+                      }[]
+                    | null;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'checklist';
+                }
+              | {
+                  tone: 'tip' | 'timeline';
+                  text: string;
+                  id?: string | null;
+                  blockName?: string | null;
+                  blockType: 'note';
+                }
+            )[]
+          | null;
+        source?: string | null;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'content';
+      }
+    | {
+        prompt: string;
+        options?:
+          | {
+              label: string;
+              correct?: boolean | null;
+              id?: string | null;
+            }[]
+          | null;
+        explanation: string;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'singleChoice';
+      }
+    | {
+        statement: string;
+        correct: 'isTrue' | 'isFalse';
+        explanation: string;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'trueFalse';
+      }
+    | {
+        prompt: string;
+        pairs?:
+          | {
+              left: string;
+              right: string;
+              id?: string | null;
+            }[]
+          | null;
+        explanation: string;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'matchPairs';
+      }
+    | {
+        prompt: string;
+        hint: string;
+        groups?:
+          | {
+              label: string;
+              items?:
+                | {
+                    label: string;
+                    id?: string | null;
+                  }[]
+                | null;
+              id?: string | null;
+            }[]
+          | null;
+        explanation: string;
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'sortGroups';
+      }
+    | {
+        questions: (
+          | {
+              prompt: string;
+              options?:
+                | {
+                    label: string;
+                    correct?: boolean | null;
+                    id?: string | null;
+                  }[]
+                | null;
+              explanation: string;
+              /**
+               * The "Topic key" of a Reading step. Empty shows the first Reading step.
+               */
+              reviewTopic?: string | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'recapChoice';
+            }
+          | {
+              statement: string;
+              correct: 'isTrue' | 'isFalse';
+              explanation: string;
+              /**
+               * The "Topic key" of a Reading step. Empty shows the first Reading step.
+               */
+              reviewTopic?: string | null;
+              id?: string | null;
+              blockName?: string | null;
+              blockType: 'recapTrueFalse';
+            }
+        )[];
+        id?: string | null;
+        blockName?: string | null;
+        blockType: 'recap';
+      }
+  )[];
+  unit: string;
+  minutes: number;
+  xpPerCorrect: number;
+  xpForCompletion: number;
+  skippable?: boolean | null;
+  disclaimer?: string | null;
+  unlocked?:
+    | {
+        title: string;
+        dueInDays: number;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -266,6 +505,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'articles';
         value: number | Article;
+      } | null)
+    | ({
+        relationTo: 'lessons';
+        value: number | Lesson;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -391,6 +634,251 @@ export interface ArticlesSelect<T extends boolean = true> {
     | {
         label?: T;
         url?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lessons_select".
+ */
+export interface LessonsSelect<T extends boolean = true> {
+  title?: T;
+  slug?: T;
+  steps?:
+    | T
+    | {
+        overview?:
+          | T
+          | {
+              required?: T;
+              title?: T;
+              intro?: T;
+              phases?:
+                | T
+                | {
+                    icon?: T;
+                    accent?: T;
+                    eyebrow?: T;
+                    title?: T;
+                    id?: T;
+                  };
+              source?:
+                | T
+                | {
+                    name?: T;
+                    meta?: T;
+                    href?: T;
+                  };
+              id?: T;
+              blockName?: T;
+            };
+        video?:
+          | T
+          | {
+              title?: T;
+              description?: T;
+              video?: T;
+              poster?: T;
+              id?: T;
+              blockName?: T;
+            };
+        content?:
+          | T
+          | {
+              topic?: T;
+              title?: T;
+              intro?: T;
+              sections?:
+                | T
+                | {
+                    infoCards?:
+                      | T
+                      | {
+                          layout?: T;
+                          items?:
+                            | T
+                            | {
+                                icon?: T;
+                                markText?: T;
+                                accent?: T;
+                                title?: T;
+                                body?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    infoColumns?:
+                      | T
+                      | {
+                          columns?:
+                            | T
+                            | {
+                                icon?: T;
+                                accent?: T;
+                                title?: T;
+                                items?:
+                                  | T
+                                  | {
+                                      title?: T;
+                                      body?: T;
+                                      id?: T;
+                                    };
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    factTable?:
+                      | T
+                      | {
+                          rows?:
+                            | T
+                            | {
+                                range?: T;
+                                who?: T;
+                                note?: T;
+                                highlight?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    checklist?:
+                      | T
+                      | {
+                          items?:
+                            | T
+                            | {
+                                text?: T;
+                                id?: T;
+                              };
+                          id?: T;
+                          blockName?: T;
+                        };
+                    note?:
+                      | T
+                      | {
+                          tone?: T;
+                          text?: T;
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              source?: T;
+              id?: T;
+              blockName?: T;
+            };
+        singleChoice?:
+          | T
+          | {
+              prompt?: T;
+              options?:
+                | T
+                | {
+                    label?: T;
+                    correct?: T;
+                    id?: T;
+                  };
+              explanation?: T;
+              id?: T;
+              blockName?: T;
+            };
+        trueFalse?:
+          | T
+          | {
+              statement?: T;
+              correct?: T;
+              explanation?: T;
+              id?: T;
+              blockName?: T;
+            };
+        matchPairs?:
+          | T
+          | {
+              prompt?: T;
+              pairs?:
+                | T
+                | {
+                    left?: T;
+                    right?: T;
+                    id?: T;
+                  };
+              explanation?: T;
+              id?: T;
+              blockName?: T;
+            };
+        sortGroups?:
+          | T
+          | {
+              prompt?: T;
+              hint?: T;
+              groups?:
+                | T
+                | {
+                    label?: T;
+                    items?:
+                      | T
+                      | {
+                          label?: T;
+                          id?: T;
+                        };
+                    id?: T;
+                  };
+              explanation?: T;
+              id?: T;
+              blockName?: T;
+            };
+        recap?:
+          | T
+          | {
+              questions?:
+                | T
+                | {
+                    recapChoice?:
+                      | T
+                      | {
+                          prompt?: T;
+                          options?:
+                            | T
+                            | {
+                                label?: T;
+                                correct?: T;
+                                id?: T;
+                              };
+                          explanation?: T;
+                          reviewTopic?: T;
+                          id?: T;
+                          blockName?: T;
+                        };
+                    recapTrueFalse?:
+                      | T
+                      | {
+                          statement?: T;
+                          correct?: T;
+                          explanation?: T;
+                          reviewTopic?: T;
+                          id?: T;
+                          blockName?: T;
+                        };
+                  };
+              id?: T;
+              blockName?: T;
+            };
+      };
+  unit?: T;
+  minutes?: T;
+  xpPerCorrect?: T;
+  xpForCompletion?: T;
+  skippable?: T;
+  disclaimer?: T;
+  unlocked?:
+    | T
+    | {
+        title?: T;
+        dueInDays?: T;
         id?: T;
       };
   updatedAt?: T;

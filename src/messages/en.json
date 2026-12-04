@@ -214,7 +214,6 @@
     "stepLearn": "Step {number} · Learn",
     "question": "Question {number} of {total}",
     "questionMatch": "Question {number} of {total} · Match",
-    "sampleContent": "Sample content — not real Škoda limits",
     "correct": "Correct!",
     "incorrect": "Not quite",
     "true": "True",
@@ -252,6 +251,7 @@
       "skipped": "Skipped",
       "back": "Back to results"
     },
+    "restart": "Start again",
     "start": "Start",
     "stepOverview": "Step {number} · Overview",
     "requiredByHr": "Assigned by HR · Required",

@@ -1,27 +1,24 @@
 /**
- * Lesson content model. Lessons are not stored in Payload yet, so content is
- * written in code with both locales; move it to a localized collection when
- * the lesson studio exists.
+ * What the lesson player runs: one lesson in one language. Built from the
+ * Payload document by `toLesson` (model.ts). Ids are Payload row ids, so they
+ * are the same in every language and progress survives a language switch.
  */
-import type { Locale } from '@/i18n/config'
+import type { LessonAccent, LessonIcon } from '@/schemas/lesson'
 
-export type Localized = Record<Locale, string>
-
-export type IconName = 'calendar' | 'phone' | 'lock' | 'users' | 'shield' | 'zap'
-export type Accent = 'blue' | 'amber' | 'violet' | 'green'
-
+export type IconName = LessonIcon
+export type Accent = LessonAccent
 export interface Choice {
   id: string
-  label: Localized
+  label: string
 }
 
 export interface ChoiceQuestion {
   kind: 'choice'
   id: string
-  prompt: Localized
+  prompt: string
   options: Choice[]
   correct: string
-  explanation: Localized
+  explanation: string
   /** Learn step topic to review after a recap miss. */
   review?: string
 }
@@ -29,42 +26,42 @@ export interface ChoiceQuestion {
 export interface TrueFalseQuestion {
   kind: 'trueFalse'
   id: string
-  statement: Localized
+  statement: string
   correct: boolean
-  explanation: Localized
+  explanation: string
   review?: string
 }
 
 export interface MatchQuestion {
   kind: 'match'
   id: string
-  prompt: Localized
+  prompt: string
   left: Choice[]
   right: Choice[]
   /** Left id -> right id. */
   pairs: Record<string, string>
-  explanation: Localized
+  explanation: string
 }
 
 /** Put every item into one of the buckets. */
 export interface SortQuestion {
   kind: 'sort'
   id: string
-  prompt: Localized
-  hint: Localized
+  prompt: string
+  hint: string
   items: Choice[]
   buckets: Choice[]
   /** Item id -> bucket id. */
   placement: Record<string, string>
-  explanation: Localized
+  explanation: string
 }
 
 export type Question = ChoiceQuestion | TrueFalseQuestion | MatchQuestion | SortQuestion
 
 export interface LimitRow {
-  range: Localized
-  who: Localized
-  note: Localized
+  range: string
+  who: string
+  note: string
   highlight?: boolean
 }
 
@@ -72,66 +69,69 @@ export interface LimitRow {
 export interface InfoItem {
   mark: { icon: IconName } | { text: string }
   accent: Accent
-  title: Localized
-  body: Localized
+  title: string
+  body: string
 }
 
 export interface InfoColumn {
   icon: IconName
   accent: Accent
-  title: Localized
-  items: { title: Localized; body: Localized }[]
+  title: string
+  items: { title: string; body: string }[]
 }
 
+/** A block on a reading step. */
+export type Section =
+  | { kind: 'cards'; layout: 'cards' | 'list'; items: InfoItem[] }
+  | { kind: 'columns'; columns: InfoColumn[] }
+  | { kind: 'table'; rows: LimitRow[] }
+  | { kind: 'checklist'; items: string[] }
+  | { kind: 'note'; tone: 'tip' | 'timeline'; text: string }
+
 /** Text fields of learn and overview steps may use **bold**. */
-export type LessonStep =
+export type LessonStep = { id: string } & (
   | {
       kind: 'overview'
-      title: Localized
-      intro: Localized
-      required?: boolean
-      phases: { icon: IconName; accent: Accent; eyebrow: Localized; title: Localized }[]
-      source: { name: Localized; meta: Localized; href: string }
+      title: string
+      intro: string
+      required: boolean
+      phases: { icon: IconName; accent: Accent; eyebrow: string; title: string }[]
+      source?: { name: string; meta?: string; href: string }
     }
   | {
       kind: 'watch'
-      title: Localized
-      description: Localized
-      /** Paths under public/. */
-      video: { src: string; poster: string }
+      title: string
+      description: string
+      video: { src: string; type: string; poster?: string }
     }
   | {
       kind: 'learn'
       /** Recap questions point back here with `review`. */
       topic: string
-      title: Localized
-      intro?: Localized
-      limits?: LimitRow[]
-      checklist?: Localized[]
-      cards?: InfoItem[]
-      list?: InfoItem[]
-      columns?: InfoColumn[]
-      tip?: Localized
-      callout?: Localized
-      /** Shown in the footer; sample content is labelled when missing. */
-      source?: Localized
+      title: string
+      intro?: string
+      sections: Section[]
+      /** Shown in the footer instead of the lesson disclaimer. */
+      source?: string
     }
-  | { kind: 'question'; question: ChoiceQuestion | MatchQuestion | SortQuestion }
+  | { kind: 'question'; question: Question }
   | { kind: 'recap'; questions: (ChoiceQuestion | TrueFalseQuestion)[] }
   | { kind: 'result' }
+)
 
 export interface Lesson {
-  title: Localized
-  unit: Localized
-  /** Rough length, shown on the overview step. */
-  minutes?: number
+  id: number
+  /** Changes when the lesson is edited; saved progress is then discarded. */
+  version: string
+  title: string
+  unit: string
+  minutes: number
   xpPerCorrect: number
   xpForCompletion: number
   /** Practice questions offer a Skip button. */
   skippable: boolean
-  /** The result screen counts as a step in the progress label. */
-  resultInProgress: boolean
+  disclaimer?: string
   steps: LessonStep[]
-  /** Added to the timeline when the lesson is passed. */
-  unlocked: { title: Localized; dueInDays: number }[]
+  /** Shown on the result screen. Nothing is created yet. */
+  unlocked: { title: string; dueInDays: number }[]
 }

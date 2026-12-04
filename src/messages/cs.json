@@ -214,7 +214,6 @@
     "stepLearn": "Krok {number} · Naučte se",
     "question": "Otázka {number} z {total}",
     "questionMatch": "Otázka {number} z {total} · Přiřazení",
-    "sampleContent": "Ukázkový obsah – nejde o skutečné limity Škody",
     "correct": "Správně!",
     "incorrect": "Tak úplně ne",
     "true": "Pravda",
@@ -252,6 +251,7 @@
       "skipped": "Přeskočeno",
       "back": "Zpět na výsledky"
     },
+    "restart": "Začít znovu",
     "start": "Začít",
     "stepOverview": "Krok {number} · Přehled",
     "requiredByHr": "Zadalo HR · Povinné",

@@ -1,0 +1,390 @@
+{
+  "slug": "approvals-101",
+  "title": {
+    "en": "Approvals 101",
+    "cs": "Schvalování 101"
+  },
+  "unit": {
+    "en": "Unit 2: Processes & tools",
+    "cs": "Lekce 2: Procesy a nástroje"
+  },
+  "minutes": 5,
+  "xpPerCorrect": 5,
+  "xpForCompletion": 5,
+  "skippable": true,
+  "disclaimer": {
+    "en": "Sample content — not real Škoda limits",
+    "cs": "Ukázkový obsah – nejde o skutečné limity Škody"
+  },
+  "unlocked": [
+    {
+      "title": {
+        "en": "Approve your first purchase request",
+        "cs": "Schvalte svůj první nákupní požadavek"
+      },
+      "dueInDays": 7
+    }
+  ],
+  "steps": [
+    {
+      "blockType": "content",
+      "topic": "limits",
+      "title": {
+        "en": "Who signs what",
+        "cs": "Kdo co podepisuje"
+      },
+      "intro": {
+        "en": "Who approves a purchase request depends on its amount in CZK, excluding VAT.",
+        "cs": "Kdo schvaluje nákupní požadavek, záleží na částce v Kč bez DPH."
+      },
+      "sections": [
+        {
+          "blockType": "factTable",
+          "rows": [
+            {
+              "range": {
+                "en": "Up to 50 000 CZK",
+                "cs": "Do 50 000 Kč"
+              },
+              "who": {
+                "en": "You (team lead)",
+                "cs": "Vy (vedoucí týmu)"
+              },
+              "note": {
+                "en": "Yours to approve",
+                "cs": "Schvalujete vy"
+              },
+              "highlight": true
+            },
+            {
+              "range": {
+                "en": "50 000 – 500 000 CZK",
+                "cs": "50 000 – 500 000 Kč"
+              },
+              "who": {
+                "en": "Head of department",
+                "cs": "Vedoucí oddělení"
+              },
+              "note": {
+                "en": "Above your limit",
+                "cs": "Nad vaším limitem"
+              },
+              "highlight": false
+            },
+            {
+              "range": {
+                "en": "Above 500 000 CZK",
+                "cs": "Nad 500 000 Kč"
+              },
+              "who": {
+                "en": "Director + purchasing committee",
+                "cs": "Ředitel + nákupní komise"
+              },
+              "note": {
+                "en": "Both are involved",
+                "cs": "Rozhodují oba"
+              },
+              "highlight": false
+            }
+          ]
+        },
+        {
+          "blockType": "note",
+          "tone": "tip",
+          "text": {
+            "en": "Tip: check the catalogue first. Items under framework contracts are the fastest and cheapest.",
+            "cs": "Tip: nejdřív zkontrolujte katalog. Položky z rámcových smluv jsou nejrychlejší a nejlevnější."
+          }
+        }
+      ]
+    },
+    {
+      "blockType": "singleChoice",
+      "prompt": {
+        "en": "A team member needs a new tool kit for 32 000 CZK excl. VAT. Who approves it?",
+        "cs": "Člen týmu potřebuje novou sadu nářadí za 32 000 Kč bez DPH. Kdo ji schvaluje?"
+      },
+      "options": [
+        {
+          "label": {
+            "en": "You (team lead)",
+            "cs": "Vy (vedoucí týmu)"
+          },
+          "correct": true
+        },
+        {
+          "label": {
+            "en": "Head of department",
+            "cs": "Vedoucí oddělení"
+          },
+          "correct": false
+        },
+        {
+          "label": {
+            "en": "Director + purchasing committee",
+            "cs": "Ředitel + nákupní komise"
+          },
+          "correct": false
+        },
+        {
+          "label": {
+            "en": "Purchasing team",
+            "cs": "Tým nákupu"
+          },
+          "correct": false
+        }
+      ],
+      "explanation": {
+        "en": "As team lead you approve purchases up to 50 000 CZK.",
+        "cs": "Jako vedoucí týmu schvalujete nákupy do 50 000 Kč."
+      }
+    },
+    {
+      "blockType": "matchPairs",
+      "prompt": {
+        "en": "Match each request to the person who approves it",
+        "cs": "Přiřaďte ke každému požadavku toho, kdo ho schvaluje"
+      },
+      "pairs": [
+        {
+          "left": {
+            "en": "8 000 CZK · spare parts",
+            "cs": "8 000 Kč · náhradní díly"
+          },
+          "right": {
+            "en": "You (team lead)",
+            "cs": "Vy (vedoucí týmu)"
+          }
+        },
+        {
+          "left": {
+            "en": "120 000 CZK · conveyor repair",
+            "cs": "120 000 Kč · oprava dopravníku"
+          },
+          "right": {
+            "en": "Head of department",
+            "cs": "Vedoucí oddělení"
+          }
+        },
+        {
+          "left": {
+            "en": "800 000 CZK · new robot cell",
+            "cs": "800 000 Kč · nová robotická buňka"
+          },
+          "right": {
+            "en": "Director + purchasing committee",
+            "cs": "Ředitel + nákupní komise"
+          }
+        }
+      ],
+      "explanation": {
+        "en": "Up to 50 000 CZK is the team lead, 50 000 – 500 000 CZK the head of department, above 500 000 CZK the director and purchasing committee.",
+        "cs": "Do 50 000 Kč schvaluje vedoucí týmu, 50 000 – 500 000 Kč vedoucí oddělení, nad 500 000 Kč ředitel a nákupní komise."
+      }
+    },
+    {
+      "blockType": "singleChoice",
+      "prompt": {
+        "en": "Your team needs a purchase of 180 000 CZK excl. VAT. Who approves it?",
+        "cs": "Váš tým potřebuje nákup za 180 000 Kč bez DPH. Kdo ho schvaluje?"
+      },
+      "options": [
+        {
+          "label": {
+            "en": "You (team lead)",
+            "cs": "Vy (vedoucí týmu)"
+          },
+          "correct": false
+        },
+        {
+          "label": {
+            "en": "Head of department",
+            "cs": "Vedoucí oddělení"
+          },
+          "correct": true
+        },
+        {
+          "label": {
+            "en": "Director + purchasing committee",
+            "cs": "Ředitel + nákupní komise"
+          },
+          "correct": false
+        },
+        {
+          "label": {
+            "en": "No one, if you split it into four smaller requests",
+            "cs": "Nikdo, když ho rozdělíte na čtyři menší"
+          },
+          "correct": false
+        }
+      ],
+      "explanation": {
+        "en": "Between 50 000 and 500 000 CZK the head of department approves.",
+        "cs": "Mezi 50 000 a 500 000 Kč schvaluje vedoucí oddělení."
+      }
+    },
+    {
+      "blockType": "content",
+      "topic": "requests",
+      "title": {
+        "en": "A request that gets approved",
+        "cs": "Požadavek, který projde"
+      },
+      "intro": {
+        "en": "Create the request in SAP. Check these before you submit.",
+        "cs": "Požadavek vytvořte v SAP. Před odesláním zkontrolujte tyto body."
+      },
+      "sections": [
+        {
+          "blockType": "checklist",
+          "items": [
+            {
+              "text": {
+                "en": "Include the cost centre and the quantity.",
+                "cs": "Uveďte nákladové středisko a množství."
+              }
+            },
+            {
+              "text": {
+                "en": "If possible, attach a supplier offer.",
+                "cs": "Pokud to jde, přiložte nabídku dodavatele."
+              }
+            },
+            {
+              "text": {
+                "en": "Add a short reason why it is needed.",
+                "cs": "Krátce zdůvodněte, proč je to potřeba."
+              }
+            },
+            {
+              "text": {
+                "en": "Never split an order to stay below an approval limit.",
+                "cs": "Nikdy nedělte objednávku, abyste se vešli pod schvalovací limit."
+              }
+            },
+            {
+              "text": {
+                "en": "Do not order directly from suppliers. Purchasing creates the purchase order.",
+                "cs": "Neobjednávejte přímo u dodavatelů. Objednávku vytváří nákup."
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "blockType": "recap",
+      "questions": [
+        {
+          "blockType": "recapChoice",
+          "prompt": {
+            "en": "Who approves a 9 000 CZK order of safety gloves?",
+            "cs": "Kdo schvaluje objednávku ochranných rukavic za 9 000 Kč?"
+          },
+          "options": [
+            {
+              "label": {
+                "en": "You (team lead)",
+                "cs": "Vy (vedoucí týmu)"
+              },
+              "correct": true
+            },
+            {
+              "label": {
+                "en": "Head of department",
+                "cs": "Vedoucí oddělení"
+              },
+              "correct": false
+            },
+            {
+              "label": {
+                "en": "Director + purchasing committee",
+                "cs": "Ředitel + nákupní komise"
+              },
+              "correct": false
+            }
+          ],
+          "explanation": {
+            "en": "It is under 50 000 CZK, so the team lead approves it.",
+            "cs": "Je to pod 50 000 Kč, takže ji schvaluje vedoucí týmu."
+          },
+          "reviewTopic": "limits"
+        },
+        {
+          "blockType": "recapTrueFalse",
+          "statement": {
+            "en": "requests between 50 000 and 500 000 CZK go to the director and purchasing committee.",
+            "cs": "požadavky mezi 50 000 a 500 000 Kč jdou řediteli a nákupní komisi."
+          },
+          "correct": "isFalse",
+          "explanation": {
+            "en": "They go to the head of department.",
+            "cs": "Jdou vedoucímu oddělení."
+          },
+          "reviewTopic": "limits"
+        },
+        {
+          "blockType": "recapTrueFalse",
+          "statement": {
+            "en": "you may order directly from a supplier if it saves time.",
+            "cs": "pokud to ušetří čas, můžete objednat přímo u dodavatele."
+          },
+          "correct": "isFalse",
+          "explanation": {
+            "en": "Purchasing creates the purchase order and sends it to the supplier.",
+            "cs": "Objednávku vytváří a dodavateli posílá nákup."
+          },
+          "reviewTopic": "requests"
+        },
+        {
+          "blockType": "recapChoice",
+          "prompt": {
+            "en": "What should every purchase request include?",
+            "cs": "Co by měl obsahovat každý nákupní požadavek?"
+          },
+          "options": [
+            {
+              "label": {
+                "en": "A photo of the old part",
+                "cs": "Fotku starého dílu"
+              },
+              "correct": false
+            },
+            {
+              "label": {
+                "en": "The cost centre",
+                "cs": "Nákladové středisko"
+              },
+              "correct": true
+            },
+            {
+              "label": {
+                "en": "Your manager's phone number",
+                "cs": "Telefon na nadřízeného"
+              },
+              "correct": false
+            }
+          ],
+          "explanation": {
+            "en": "A request needs the cost centre, quantity and a short reason.",
+            "cs": "Požadavek potřebuje nákladové středisko, množství a krátké zdůvodnění."
+          },
+          "reviewTopic": "requests"
+        },
+        {
+          "blockType": "recapTrueFalse",
+          "statement": {
+            "en": "splitting a 90 000 CZK order into two 45 000 CZK requests is a good way to save time.",
+            "cs": "rozdělit objednávku za 90 000 Kč na dva požadavky po 45 000 Kč je dobrý způsob, jak ušetřit čas."
+          },
+          "correct": "isFalse",
+          "explanation": {
+            "en": "Splitting an order to stay below an approval limit is not allowed.",
+            "cs": "Dělit objednávku, abyste se vešli pod schvalovací limit, není dovoleno."
+          },
+          "reviewTopic": "requests"
+        }
+      ]
+    }
+  ]
+}

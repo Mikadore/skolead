@@ -12,6 +12,8 @@ const dirname = path.dirname(filename)
 const nextConfig: NextConfig = {
   // Required for the standalone runner stage of the Dockerfile.
   output: 'standalone',
+  // Extra hosts that may load `next dev` resources; ignored in production.
+  allowedDevOrigins: ['skolead.rudd-alkaid.ts.net', 'skolead.mikadore.dev'],
   async rewrites() {
     return [{ source: '/content/:filename', destination: '/api/media/file/:filename' }]
   },

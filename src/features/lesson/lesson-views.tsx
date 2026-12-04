@@ -21,7 +21,6 @@ import {
   type LucideIcon,
 } from 'lucide-react'
 
-import type { Locale } from '@/i18n/config'
 import { cn } from '@/lib/utils'
 
 import type {
@@ -31,9 +30,9 @@ import type {
   InfoItem,
   Lesson,
   LessonStep,
-  Localized,
   MatchQuestion,
   Question,
+  Section,
   SortQuestion,
   TrueFalseQuestion,
 } from './types'
@@ -133,11 +132,9 @@ export function StepBadge({
 export function OverviewView({
   step,
   number,
-  locale,
 }: {
   step: Extract<LessonStep, { kind: 'overview' }>
   number: number
-  locale: Locale
 }) {
   const t = useTranslations('lesson')
 
@@ -147,47 +144,47 @@ export function OverviewView({
         <StepBadge>{t('stepOverview', { number })}</StepBadge>
         {step.required ? <StepBadge tone="red">{t('requiredByHr')}</StepBadge> : null}
       </div>
-      <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">
-        {step.title[locale]}
-      </h1>
+      <h1 className="text-3xl font-bold tracking-tight text-balance sm:text-4xl">{step.title}</h1>
       <p className="text-lg text-pretty text-muted-foreground">
-        <Rich text={step.intro[locale]} />
+        <Rich text={step.intro} />
       </p>
       <ul className="grid gap-3 sm:grid-cols-3">
         {step.phases.map((phase) => (
-          <li key={phase.title.en} className="flex flex-col gap-2 rounded-2xl border bg-card p-4">
+          <li key={phase.title} className="flex flex-col gap-2 rounded-2xl border bg-card p-4">
             <Mark mark={{ icon: phase.icon }} accent={phase.accent} size="sm" />
             <span className="mt-2 text-xs font-bold tracking-wide text-muted-foreground uppercase">
-              {phase.eyebrow[locale]}
+              {phase.eyebrow}
             </span>
-            <span className="text-lg font-semibold">{phase.title[locale]}</span>
+            <span className="text-lg font-semibold">{phase.title}</span>
           </li>
         ))}
       </ul>
-      <div className="flex items-center gap-4 rounded-2xl bg-muted/60 p-4">
-        <span
-          aria-hidden
-          className={cn(
-            'flex size-10 shrink-0 items-center justify-center rounded-xl',
-            accentClasses.amber,
-          )}
-        >
-          <FileText className="size-5" />
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <span className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
-            {t('basedOn')}
+      {step.source ? (
+        <div className="flex items-center gap-4 rounded-2xl bg-muted/60 p-4">
+          <span
+            aria-hidden
+            className={cn(
+              'flex size-10 shrink-0 items-center justify-center rounded-xl',
+              accentClasses.amber,
+            )}
+          >
+            <FileText className="size-5" />
           </span>
-          <span className="font-semibold">{step.source.name[locale]}</span>
-          <span className="text-sm text-muted-foreground">{step.source.meta[locale]}</span>
-        </span>
-        <Link
-          href={step.source.href}
-          className="shrink-0 font-semibold text-emerald-700 hover:underline dark:text-emerald-300"
-        >
-          {t('openSource')}
-        </Link>
-      </div>
+          <span className="flex min-w-0 flex-1 flex-col">
+            <span className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
+              {t('basedOn')}
+            </span>
+            <span className="font-semibold">{step.source.name}</span>
+            <span className="text-sm text-muted-foreground">{step.source.meta}</span>
+          </span>
+          <Link
+            href={step.source.href}
+            className="shrink-0 font-semibold text-emerald-700 hover:underline dark:text-emerald-300"
+          >
+            {t('openSource')}
+          </Link>
+        </div>
+      ) : null}
     </div>
   )
 }
@@ -195,29 +192,27 @@ export function OverviewView({
 export function WatchView({
   step,
   number,
-  locale,
 }: {
   step: Extract<LessonStep, { kind: 'watch' }>
   number: number
-  locale: Locale
 }) {
   const t = useTranslations('lesson')
 
   return (
     <div className="flex flex-col gap-5">
       <StepBadge>{t('stepWatch', { number })}</StepBadge>
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{step.title[locale]}</h1>
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{step.title}</h1>
       <video
         controls
         playsInline
         preload="metadata"
         poster={step.video.poster}
-        aria-label={step.title[locale]}
+        aria-label={step.title}
         className="aspect-video w-full rounded-2xl bg-sidebar"
       >
-        <source src={step.video.src} type="video/mp4" />
+        <source src={step.video.src} type={step.video.type} />
       </video>
-      <p className="text-pretty text-muted-foreground">{step.description[locale]}</p>
+      <p className="text-pretty text-muted-foreground">{step.description}</p>
     </div>
   )
 }
@@ -225,64 +220,77 @@ export function WatchView({
 export function LearnView({
   step,
   badge,
-  locale,
 }: {
   step: Extract<LessonStep, { kind: 'learn' }>
   badge: React.ReactNode
-  locale: Locale
 }) {
   return (
     <div className="flex flex-col gap-5">
       {badge}
-      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{step.title[locale]}</h1>
+      <h1 className="text-3xl font-bold tracking-tight sm:text-4xl">{step.title}</h1>
       {step.intro ? (
         <p className="text-lg text-pretty text-muted-foreground">
-          <Rich text={step.intro[locale]} />
+          <Rich text={step.intro} />
         </p>
       ) : null}
-      {step.cards?.map((item) => (
-        <div key={item.title.en} className="flex gap-4 rounded-2xl border bg-card p-5">
-          <Mark mark={item.mark} accent={item.accent} />
-          <InfoText item={item} locale={locale} />
-        </div>
+      {step.sections.map((section, index) => (
+        <SectionView key={index} section={section} />
       ))}
-      {step.list ? (
+    </div>
+  )
+}
+
+function SectionView({ section }: { section: Section }) {
+  switch (section.kind) {
+    case 'cards':
+      return section.layout === 'cards' ? (
+        <>
+          {section.items.map((item) => (
+            <div key={item.title} className="flex gap-4 rounded-2xl border bg-card p-5">
+              <Mark mark={item.mark} accent={item.accent} />
+              <InfoText item={item} />
+            </div>
+          ))}
+        </>
+      ) : (
         <ul className="divide-y rounded-2xl border bg-card">
-          {step.list.map((item) => (
-            <li key={item.title.en} className="flex gap-4 p-5">
+          {section.items.map((item) => (
+            <li key={item.title} className="flex gap-4 p-5">
               <Mark mark={item.mark} accent={item.accent} size="sm" />
-              <InfoText item={item} locale={locale} />
+              <InfoText item={item} />
             </li>
           ))}
         </ul>
-      ) : null}
-      {step.columns ? (
+      )
+    case 'columns':
+      return (
         <div className="grid gap-4 md:grid-cols-2">
-          {step.columns.map((column) => (
+          {section.columns.map((column) => (
             <section
-              key={column.title.en}
+              key={column.title}
               className="flex flex-col gap-4 rounded-2xl border bg-card p-5"
             >
               <h2 className="flex items-center gap-3 text-xl font-semibold">
                 <Mark mark={{ icon: column.icon }} accent={column.accent} size="sm" />
-                {column.title[locale]}
+                {column.title}
               </h2>
               {column.items.map((item) => (
-                <div key={item.title.en}>
-                  <h3 className="font-semibold">{item.title[locale]}</h3>
+                <div key={item.title}>
+                  <h3 className="font-semibold">{item.title}</h3>
                   <p className="text-muted-foreground">
-                    <Rich text={item.body[locale]} />
+                    <Rich text={item.body} />
                   </p>
                 </div>
               ))}
             </section>
           ))}
         </div>
-      ) : null}
-      {step.limits ? (
+      )
+    case 'table':
+      return (
         <ul className="divide-y rounded-2xl border bg-card">
-          {step.limits.map((row) => (
-            <li key={row.range.en} className="flex items-center gap-4 px-4 py-4 sm:px-5">
+          {section.rows.map((row) => (
+            <li key={row.range} className="flex items-center gap-4 px-4 py-4 sm:px-5">
               <span
                 className={cn(
                   'w-36 shrink-0 rounded-lg px-3 py-1.5 text-sm font-bold sm:w-40',
@@ -291,49 +299,54 @@ export function LearnView({
                     : 'bg-muted',
                 )}
               >
-                {row.range[locale]}
+                {row.range}
               </span>
               <ArrowRight aria-hidden className="size-4 shrink-0 text-muted-foreground" />
               <span className="flex min-w-0 flex-col">
-                <span className="font-semibold">{row.who[locale]}</span>
-                <span className="text-sm text-muted-foreground">{row.note[locale]}</span>
+                <span className="font-semibold">{row.who}</span>
+                <span className="text-sm text-muted-foreground">{row.note}</span>
               </span>
             </li>
           ))}
         </ul>
-      ) : null}
-      {step.checklist ? (
+      )
+    case 'checklist':
+      return (
         <ul className="flex flex-col divide-y rounded-2xl border bg-card">
-          {step.checklist.map((item) => (
-            <li key={item.en} className="flex items-start gap-3 px-4 py-3.5 sm:px-5">
+          {section.items.map((item) => (
+            <li key={item} className="flex items-start gap-3 px-4 py-3.5 sm:px-5">
               <Check aria-hidden className="mt-0.5 size-5 shrink-0 text-emerald-600" />
-              <span>{item[locale]}</span>
+              <span>{item}</span>
             </li>
           ))}
         </ul>
-      ) : null}
-      {step.tip ? (
-        <p className="flex items-start gap-3 rounded-xl bg-amber-50 px-4 py-3.5 font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-300">
-          <Lightbulb aria-hidden className="mt-0.5 size-5 shrink-0" />
-          {step.tip[locale]}
+      )
+    case 'note': {
+      const tip = section.tone === 'tip'
+      const Icon = tip ? Lightbulb : CalendarDays
+      return (
+        <p
+          className={cn(
+            'flex items-start gap-3 rounded-xl px-4 py-3.5 font-medium',
+            tip
+              ? 'bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300'
+              : 'bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300',
+          )}
+        >
+          <Icon aria-hidden className="mt-0.5 size-5 shrink-0" />
+          {section.text}
         </p>
-      ) : null}
-      {step.callout ? (
-        <p className="flex items-start gap-3 rounded-xl bg-emerald-50 px-4 py-3.5 font-medium text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">
-          <CalendarDays aria-hidden className="mt-0.5 size-5 shrink-0" />
-          {step.callout[locale]}
-        </p>
-      ) : null}
-    </div>
-  )
+      )
+    }
+  }
 }
 
-function InfoText({ item, locale }: { item: InfoItem; locale: Locale }) {
+function InfoText({ item }: { item: InfoItem }) {
   return (
     <span className="flex min-w-0 flex-col gap-1">
-      <span className="text-lg font-semibold">{item.title[locale]}</span>
+      <span className="text-lg font-semibold">{item.title}</span>
       <span className="text-muted-foreground">
-        <Rich text={item.body[locale]} />
+        <Rich text={item.body} />
       </span>
     </span>
   )
@@ -341,12 +354,15 @@ function InfoText({ item, locale }: { item: InfoItem; locale: Locale }) {
 
 function OptionButton({
   tone,
+  pressed,
   disabled,
   onClick,
   children,
   className,
 }: {
   tone: Tone
+  /** Overrides the state derived from the tone. */
+  pressed?: boolean
   disabled: boolean
   onClick: () => void
   children: React.ReactNode
@@ -356,7 +372,7 @@ function OptionButton({
     <button
       type="button"
       disabled={disabled}
-      aria-pressed={tone === 'selected' || tone === 'correct' || tone === 'wrong'}
+      aria-pressed={pressed ?? (tone === 'selected' || tone === 'correct' || tone === 'wrong')}
       onClick={onClick}
       className={cn(
         'flex w-full items-center gap-4 rounded-xl border px-5 py-4 text-left text-lg transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none disabled:cursor-default',
@@ -369,10 +385,10 @@ function OptionButton({
   )
 }
 
-/** Tone of an option: picked/unpicked before checking, right/wrong after. */
+/** Before checking: picked or not. After: the right option is green, a wrong pick red. */
 function choiceTone(isPicked: boolean, isAnswer: boolean, checked: boolean): Tone {
   if (!checked) return isPicked ? 'selected' : 'idle'
-  if (isAnswer && isPicked) return 'correct'
+  if (isAnswer) return 'correct'
   if (isPicked) return 'wrong'
   return 'muted'
 }
@@ -382,19 +398,17 @@ export function ChoiceView({
   answer,
   checked,
   onSelect,
-  locale,
 }: {
   question: ChoiceQuestion
   answer: Answer | null
   checked: boolean
   onSelect: (answer: Answer) => void
-  locale: Locale
 }) {
   const picked = answer?.kind === 'choice' ? answer.optionId : null
   return (
     <div className="flex flex-col gap-3">
       <h1 className="mb-3 text-2xl font-bold tracking-tight text-balance sm:text-3xl">
-        {question.prompt[locale]}
+        {question.prompt}
       </h1>
       {question.options.map((option, index) => {
         const isPicked = picked === option.id
@@ -403,6 +417,7 @@ export function ChoiceView({
           <OptionButton
             key={option.id}
             tone={tone}
+            pressed={isPicked}
             disabled={checked}
             onClick={() => onSelect({ kind: 'choice', optionId: option.id })}
           >
@@ -417,7 +432,7 @@ export function ChoiceView({
             >
               {String.fromCharCode(65 + index)}
             </span>
-            <span className="flex-1">{option.label[locale]}</span>
+            <span className="flex-1">{option.label}</span>
             {tone === 'correct' ? <Check aria-hidden className="size-5" /> : null}
           </OptionButton>
         )
@@ -431,25 +446,24 @@ export function TrueFalseView({
   answer,
   checked,
   onSelect,
-  locale,
 }: {
   question: TrueFalseQuestion
   answer: Answer | null
   checked: boolean
   onSelect: (answer: Answer) => void
-  locale: Locale
 }) {
   const t = useTranslations('lesson')
   const picked = answer?.kind === 'trueFalse' ? answer.value : null
   return (
     <div className="flex flex-col gap-5">
       <h1 className="text-2xl font-bold tracking-tight text-balance sm:text-3xl">
-        {t('trueFalsePrompt', { statement: question.statement[locale] })}
+        {t('trueFalsePrompt', { statement: question.statement })}
       </h1>
       <div className="grid grid-cols-2 gap-4">
         {[true, false].map((value) => (
           <OptionButton
             key={String(value)}
+            pressed={picked === value}
             tone={choiceTone(picked === value, value === question.correct, checked)}
             disabled={checked}
             onClick={() => onSelect({ kind: 'trueFalse', value })}
@@ -468,13 +482,11 @@ export function MatchView({
   answer,
   checked,
   onSelect,
-  locale,
 }: {
   question: MatchQuestion
   answer: Answer | null
   checked: boolean
   onSelect: (answer: Answer) => void
-  locale: Locale
 }) {
   const t = useTranslations('lesson')
   const [active, setActive] = useState<string | null>(null)
@@ -521,7 +533,7 @@ export function MatchView({
   return (
     <div className="flex flex-col gap-5">
       <h1 className="text-2xl font-bold tracking-tight text-balance sm:text-3xl">
-        {question.prompt[locale]}
+        {question.prompt}
       </h1>
       <div className="grid grid-cols-2 gap-x-5 gap-y-3">
         <div className="flex flex-col gap-3">
@@ -538,7 +550,7 @@ export function MatchView({
                 className={cn(cell, itemTone === 'muted' && pairedCell)}
               >
                 {right ? <PairNumber value={pairNumber(item.id)} /> : null}
-                {item.label[locale]}
+                {item.label}
               </OptionButton>
             )
           })}
@@ -557,7 +569,7 @@ export function MatchView({
                 className={cn(cell, itemTone === 'muted' && pairedCell)}
               >
                 {left ? <PairNumber value={pairNumber(left)} /> : null}
-                {item.label[locale]}
+                {item.label}
               </OptionButton>
             )
           })}
@@ -573,13 +585,11 @@ export function SortView({
   answer,
   checked,
   onSelect,
-  locale,
 }: {
   question: SortQuestion
   answer: Answer | null
   checked: boolean
   onSelect: (answer: Answer) => void
-  locale: Locale
 }) {
   const t = useTranslations('lesson')
   const [active, setActive] = useState<string | null>(null)
@@ -603,9 +613,9 @@ export function SortView({
     <div className="flex flex-col gap-5">
       <div className="flex flex-col gap-3">
         <h1 className="text-2xl font-bold tracking-tight text-balance sm:text-3xl">
-          {question.prompt[locale]}
+          {question.prompt}
         </h1>
-        <p className="text-muted-foreground">{question.hint[locale]}</p>
+        <p className="text-muted-foreground">{question.hint}</p>
       </div>
       {unsorted.length > 0 ? (
         <div className="flex flex-wrap gap-2.5">
@@ -617,7 +627,7 @@ export function SortView({
               onClick={() => setActive(active === item.id ? null : item.id)}
               className={chip}
             >
-              {item.label[locale]}
+              {item.label}
             </OptionButton>
           ))}
         </div>
@@ -628,7 +638,7 @@ export function SortView({
           return (
             <section
               key={bucket.id}
-              aria-label={bucket.label[locale]}
+              aria-label={bucket.label}
               className={cn(
                 'flex min-h-36 flex-col gap-2.5 rounded-2xl border border-dashed bg-muted/50 p-3 md:min-h-64',
                 active ? 'border-blue-500' : 'border-border',
@@ -640,7 +650,7 @@ export function SortView({
                 onClick={() => place(bucket.id)}
                 className="rounded-xl bg-sidebar px-4 py-3 font-semibold text-sidebar-foreground transition-colors focus-visible:ring-[3px] focus-visible:ring-ring/50 focus-visible:outline-none enabled:hover:bg-sidebar/90 disabled:cursor-default"
               >
-                {bucket.label[locale]}
+                {bucket.label}
               </button>
               {placed.map((item) => (
                 <OptionButton
@@ -656,7 +666,7 @@ export function SortView({
                   onClick={() => unplace(item.id)}
                   className="px-4 py-2.5 text-sm font-medium sm:text-base"
                 >
-                  {item.label[locale]}
+                  {item.label}
                 </OptionButton>
               ))}
               {/* The empty area also takes the selected task. */}
@@ -723,7 +733,6 @@ export function QuestionView(props: {
   answer: Answer | null
   checked: boolean
   onSelect: (answer: Answer) => void
-  locale: Locale
 }) {
   const { question, ...rest } = props
   if (question.kind === 'choice') return <ChoiceView question={question} {...rest} />
@@ -739,15 +748,13 @@ export function ResultView({
   xp,
   streakDays,
   recapTotal,
-  locale,
 }: {
-  title: Localized
-  unit: Localized
+  title: string
+  unit: string
   unlocked: Lesson['unlocked']
   xp: number
   streakDays: number
   recapTotal: number
-  locale: Locale
 }) {
   const t = useTranslations('lesson.result')
   const format = useFormatter()
@@ -788,7 +795,7 @@ export function ResultView({
       <div>
         <h1 className="text-4xl font-bold tracking-tight">{t('title')}</h1>
         <p className="mt-3 text-muted-foreground">
-          {title[locale]} · {unit[locale]}
+          {title} · {unit}
         </p>
       </div>
       <ul className="grid w-full grid-cols-3 gap-3 sm:gap-4">
@@ -810,12 +817,12 @@ export function ResultView({
           </span>
           <ul className="flex flex-col gap-3">
             {unlocked.map((item) => (
-              <li key={item.title.en} className="flex items-center gap-4">
+              <li key={item.title} className="flex items-center gap-4">
                 <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
                   <CalendarDays aria-hidden className="size-5" />
                 </span>
                 <span className="flex min-w-0 flex-col">
-                  <span className="font-semibold">{item.title[locale]}</span>
+                  <span className="font-semibold">{item.title}</span>
                   <span className="text-sm text-muted-foreground">
                     {t('due', { date: dueDate(item.dueInDays) })}
                   </span>
@@ -829,21 +836,16 @@ export function ResultView({
   )
 }
 
-function answerLabel(
-  question: Question,
-  answer: Answer,
-  locale: Locale,
-  tf: (value: boolean) => string,
-): string {
+function answerLabel(question: Question, answer: Answer, tf: (value: boolean) => string): string {
   if (question.kind === 'choice' && answer.kind === 'choice') {
-    return question.options.find((option) => option.id === answer.optionId)?.label[locale] ?? ''
+    return question.options.find((option) => option.id === answer.optionId)?.label ?? ''
   }
   if (question.kind === 'trueFalse' && answer.kind === 'trueFalse') return tf(answer.value)
   if (question.kind === 'match' && answer.kind === 'match') {
     return question.left
       .map((item) => {
         const right = question.right.find((option) => option.id === answer.pairs[item.id])
-        return `${item.label[locale]} → ${right?.label[locale] ?? '—'}`
+        return `${item.label} → ${right?.label ?? '—'}`
       })
       .join('; ')
   }
@@ -851,7 +853,7 @@ function answerLabel(
     return question.items
       .map((item) => {
         const bucket = question.buckets.find((option) => option.id === answer.placement[item.id])
-        return `${item.label[locale]} → ${bucket?.label[locale] ?? '—'}`
+        return `${item.label} → ${bucket?.label ?? '—'}`
       })
       .join('; ')
   }
@@ -868,11 +870,9 @@ function correctAnswer(question: Question): Answer {
 export function AnswersView({
   questions,
   answers,
-  locale,
 }: {
   questions: Question[]
   answers: Record<string, Recorded>
-  locale: Locale
 }) {
   const t = useTranslations('lesson')
   const tf = (value: boolean) => (value ? t('true') : t('false'))
@@ -886,8 +886,8 @@ export function AnswersView({
           const right = answer !== undefined && answer !== 'skipped' && isCorrect(question, answer)
           const prompt =
             question.kind === 'trueFalse'
-              ? t('trueFalsePrompt', { statement: question.statement[locale] })
-              : question.prompt[locale]
+              ? t('trueFalsePrompt', { statement: question.statement })
+              : question.prompt
           return (
             <li key={question.id} className="flex gap-3 rounded-2xl border bg-card p-4">
               {right ? (
@@ -901,12 +901,11 @@ export function AnswersView({
                   {t('answers.yours')}:{' '}
                   {answer === undefined || answer === 'skipped'
                     ? t('answers.skipped')
-                    : answerLabel(question, answer, locale, tf)}
+                    : answerLabel(question, answer, tf)}
                 </p>
                 {!right ? (
                   <p className="text-emerald-700 dark:text-emerald-300">
-                    {t('answers.correct')}:{' '}
-                    {answerLabel(question, correctAnswer(question), locale, tf)}
+                    {t('answers.correct')}: {answerLabel(question, correctAnswer(question), tf)}
                   </p>
                 ) : null}
               </div>

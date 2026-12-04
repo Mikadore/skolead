@@ -243,6 +243,33 @@ to overwrite seeded records. All content is synthetic: Škoda-internal tools, li
 and limits are placeholders. In production the `migrate` service mounts the `media`
 volume so seeded uploads are served by the app.
 
+### Lessons
+
+Lessons are the gamified part. Each one is a `lessons` record that
+`/lessons/<slug or id>` plays. The seed loads two from `src/content/lessons/`
+(`approvals-101`, `company-holiday`); see the README there. They are not linked
+from the navigation yet.
+
+Editors build a lesson in `/admin` from step blocks: overview, video, reading,
+multiple choice, true or false, matching, sorting and final recap. Correct
+answers are entered directly (tick the option, write the pairs, put items in
+their group). Texts are localized; the structure is shared by both languages, so
+add or reorder steps once and then translate. Video steps take an uploaded video
+and cover image per language (Czech falls back to English); external video links
+are not supported. "Preview" opens the saved lesson. Click the name next to a step's type to
+rename its row.
+
+The backend only supplies lesson data. The player
+(`src/features/lesson/`) checks answers and keeps progress in the browser's
+`localStorage`, per user and lesson. Editing a lesson resets that progress.
+
+**TODO: lesson outcomes.** Nothing is sent to or stored on the server. The
+player calls an empty `reportOutcome` with a `LessonOutcome`
+(`src/schemas/lesson.ts`) when a lesson is passed; the future feedback and
+progression system should start there. It must not trust XP computed in the
+browser. The streak is a placeholder and the result screen's tasks are not
+created in any timeline.
+
 ### Behavior
 
 - Idempotent: missing accounts are created; existing accounts keep their password.
@@ -263,7 +290,7 @@ The admin interface lives at `/admin`, provided by Payload with the Czech and En
 admin UI languages enabled. Its text size scales from 15px to 18px with viewport width,
 and rem-based spacing scales with it. The override targets Payload's themed HTML root,
 so the learner app's text scale is unchanged. Collections include `users` (identity + role), `media`,
-`knowledge-topics`, and `articles`. Add new
+`knowledge-topics`, `articles` and `lessons`. Add new
 collections under `src/collections/`, register them in `src/payload.config.ts`, then
 run `pnpm generate:all` and create a migration. Knowledge base topics and articles
 are edited in `/admin`; select the content locale before editing localized fields.
@@ -661,7 +688,7 @@ clear 503 when AI is unavailable.
 
 ## Known limitations and intentional omissions
 
-- No onboarding domain collections yet (missions, journeys, achievements…) — by design.
+- Lessons exist, but there are no journeys, achievements or stored progress yet.
 - No public registration, password recovery, email verification, OAuth/MFA.
 - No conversation persistence, RAG, embeddings or agent orchestration.
 - Knowledge base image illustrations are bundled from the processed onboarding assets;
