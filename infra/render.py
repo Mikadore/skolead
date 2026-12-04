@@ -9,12 +9,28 @@ def render_app_env(config: InfraConfig) -> str:
         (
             f"APP_URL={str(config.app_url).rstrip('/')}",
             f"APP_PORT={config.app_port}",
-            "AI_ENABLED=false",
             f"APP_IMAGE_REPOSITORY={config.image_repository}",
             f"POSTGRES_VOLUME_NAME={config.volume_name}",
             "",
         ),
     )
+
+
+def render_ai_env(config: InfraConfig) -> str:
+    """Render AI provider credentials for a server-only mode-0600 file.
+
+    Only configured keys are written; the app enables AI automatically when
+    at least one credential is present (AI_ENABLED stays unset = auto).
+    Values are written literally, without any quoting or interpolation.
+    """
+    values: list[tuple[str, str]] = []
+    if config.groq_api_key is not None:
+        values.append(("GROQ_API_KEY", config.groq_api_key.get_secret_value()))
+    if config.gemini_api_key is not None:
+        values.append(("GEMINI_API_KEY", config.gemini_api_key.get_secret_value()))
+    if config.openrouter_api_key is not None:
+        values.append(("OPENROUTER_API_KEY", config.openrouter_api_key.get_secret_value()))
+    return "".join(f"{key}={value}\n" for key, value in values)
 
 
 def render_seed_env(config: InfraConfig) -> str:

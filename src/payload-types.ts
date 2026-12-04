@@ -85,8 +85,12 @@ export interface Config {
     defaultIDType: number;
   };
   fallbackLocale: ('false' | 'none' | 'null') | false | null | ('en' | 'cs') | ('en' | 'cs')[];
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    'ai-routing': AiRouting;
+  };
+  globalsSelect: {
+    'ai-routing': AiRoutingSelect<false> | AiRoutingSelect<true>;
+  };
   locale: 'en' | 'cs';
   widgets: {
     collections: CollectionsWidget;
@@ -276,6 +280,34 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-routing".
+ */
+export interface AiRouting {
+  id: number;
+  candidates?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "ai-routing_select".
+ */
+export interface AiRoutingSelect<T extends boolean = true> {
+  candidates?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

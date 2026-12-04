@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url'
 import { locales, defaultLocale, localeLabels } from '@/i18n/config'
 import { adminTranslations } from '@/i18n/admin-translations'
 import { Users } from './collections/Users'
+import { AiRouting } from './globals/AiRouting'
 import { loadConfig } from './server/config'
 
 const filename = fileURLToPath(import.meta.url)
@@ -31,6 +32,7 @@ export default buildConfig({
     },
     components: {
       actions: ['/components/admin/admin-header-actions#AdminHeaderActions'],
+      beforeDashboard: ['/components/admin/ai-status-overview#AiStatusOverview'],
     },
   },
 
@@ -52,6 +54,8 @@ export default buildConfig({
   },
 
   collections: [Users],
+
+  globals: [AiRouting],
 
   editor: lexicalEditor(),
 

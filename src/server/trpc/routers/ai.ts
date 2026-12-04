@@ -1,17 +1,11 @@
-import { tryGetAiConfig } from '@/server/config'
+import { getPublicAiStatus } from '@/server/ai'
 import { publicProcedure, createTRPCRouter } from '../init'
 
 /**
- * Non-sensitive AI status for UI gating. Never exposes credentials or
- * full configuration.
+ * Non-sensitive AI status for UI gating. Never exposes credentials, health
+ * details or configuration. Administrator details and controls live in the
+ * `aiAdmin` router.
  */
 export const aiRouter = createTRPCRouter({
-  status: publicProcedure.query(() => {
-    const config = tryGetAiConfig()
-    return {
-      enabled: config !== null,
-      model: config?.model ?? null,
-      provider: config?.provider ?? null,
-    }
-  }),
+  status: publicProcedure.query(() => getPublicAiStatus()),
 })

@@ -85,11 +85,11 @@
   },
   "chat": {
     "title": "AI chat",
-    "subtitle": "Minimální autentizovaný test streamování.",
-    "disabled": "AI není nakonfigurováno. Pro zapnutí nastavte AI_ENABLED=true a nastavení poskytovatele v .env.",
+    "subtitle": "Autentizovaný streamovací pohled na sdílený AI subsystém.",
+    "disabled": "AI není nakonfigurováno. Pro zapnutí přidejte do .env GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY nebo AI_BASE_URL.",
     "placeholder": "Napište něco…",
     "send": "Odeslat",
-    "error": "Požadavek na chat selhal. Zkontrolujte, zda je AI správně nakonfigurováno."
+    "error": "Požadavek na chat selhal. AI může být dočasně nedostupné - zkuste to prosím znovu."
   },
   "sidebar": {
     "tagline": "Onboarding nových lídrů",

@@ -15,6 +15,11 @@ services:
         required: true
       - path: secrets.env
         required: false
+      # AI provider credentials, rendered by infra setup/deploy (mode 0600).
+      # Optional: when absent, AI simply stays disabled (never breaks startup).
+      - path: ai.env
+        required: false
+        format: raw
     environment:
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:?POSTGRES_USER must be set}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set}@db:5432/${POSTGRES_DB:?POSTGRES_DB must be set}

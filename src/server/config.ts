@@ -97,32 +97,92 @@ export const payloadConfigSchema = z.object({
   secret: envString.pipe(z.string().min(32).describe('PAYLOAD_SECRET')),
 })
 
-export type AiProvider = 'openai' | 'openai-compatible'
+/* ------------------------------------------------------------------ */
+/* AI configuration                                                    */
+/* ------------------------------------------------------------------ */
 
-export const aiConfigSchema = z.discriminatedUnion('enabled', [
-  z.object({
-    enabled: z.literal(false),
-  }),
-  z.object({
-    enabled: z.literal(true),
-    provider: z.enum(['openai', 'openai-compatible']),
-    /** Required for the hosted "openai" provider; optional for self-hosted
-     * OpenAI-compatible servers that do not use API keys. */
-    apiKey: envString.pipe(
-      z
-        .string()
-        .min(1)
-        .refine((value) => value !== undefined, { message: 'required' })
-        .optional(),
-    ),
-    /** Required for "openai-compatible" servers; optional for "openai". */
-    baseUrl: envUrl,
-    /** Model identifier as used by the provider, e.g. "gpt-4o-mini". */
+/**
+ * AI is enabled automatically when at least one provider credential is
+ * configured, unless `AI_ENABLED` explicitly says otherwise:
+ *
+ * - `AI_ENABLED=false` turns AI off completely (the only hard off switch).
+ * - `AI_ENABLED=true` forces AI on even without credentials (useful for the
+ *   OpenAI-compatible mock or a local server without an API key).
+ * - unset: automatic - on when any provider credential is present.
+ *
+ * Missing credentials only disable their own provider; they never prevent
+ * application startup. Every model ID can be overridden per provider.
+ */
+
+export interface AiOpenAiCompatibleConfig {
+  /** Optional API key; local servers often run without one. */
+  apiKey?: string
+  /** Base URL such as http://localhost:1234/v1. */
+  baseUrl?: string
+  /** Model identifier as used by the server. */
+  model?: string
+  /** Legacy `AI_PROVIDER` value ("openai" or "openai-compatible"). */
+  legacyProvider?: 'openai' | 'openai-compatible'
+}
+
+export interface AiProviderConfig {
+  apiKey?: string
+  /** Model identifier override for this provider. */
+  model?: string
+}
+
+export const aiConfigSchema = z.object({
+  /** "auto" (unset), or the explicit AI_ENABLED value. */
+  enabledSetting: z.enum(['auto', 'on', 'off']),
+  gemini: z.object({
+    apiKey: envString.pipe(z.string().min(1).optional()),
     model: envString.pipe(z.string().min(1).optional()),
   }),
-])
+  groq: z.object({
+    apiKey: envString.pipe(z.string().min(1).optional()),
+    model: envString.pipe(z.string().min(1).optional()),
+  }),
+  openrouter: z.object({
+    apiKey: envString.pipe(z.string().min(1).optional()),
+    model: envString.pipe(z.string().min(1).optional()),
+  }),
+  /** Existing OpenAI-compatible provider (local inference, mock server). */
+  openaiCompatible: z.object({
+    apiKey: envString.pipe(z.string().min(1).optional()),
+    baseUrl: envUrl,
+    model: envString.pipe(z.string().min(1).optional()),
+    legacyProvider: z.enum(['openai', 'openai-compatible']).optional(),
+  }),
+})
 
 export type AiConfig = z.infer<typeof aiConfigSchema>
+
+/** True when at least one provider has usable connection settings. */
+export function hasAnyAiCredentials(config: AiConfig): boolean {
+  return Boolean(
+    config.gemini.apiKey ||
+    config.groq.apiKey ||
+    config.openrouter.apiKey ||
+    config.openaiCompatible.baseUrl,
+  )
+}
+
+/** Resolves the AI_ENABLED setting: explicit on/off, or "auto" when unset. */
+export function getAiEnabledSetting(): 'auto' | 'on' | 'off' {
+  const raw = process.env.AI_ENABLED?.trim().toLowerCase()
+  if (raw === undefined || raw === '') return 'auto'
+  if (truthyValues.has(raw)) return 'on'
+  if (falsyValues.has(raw)) return 'off'
+  return 'auto'
+}
+
+/** AI is on unless AI_ENABLED=false, or (when unset) no credentials exist. */
+export function isAiEnabled(config: AiConfig): boolean {
+  const setting = config.enabledSetting
+  if (setting === 'off') return false
+  if (setting === 'on') return true
+  return hasAnyAiCredentials(config)
+}
 
 export const demoAuthConfigSchema = z.discriminatedUnion('enabled', [
   z.object({
@@ -147,7 +207,7 @@ export interface AppConfig {
   app: z.infer<typeof appConfigSchema>
   database: z.infer<typeof databaseConfigSchema>
   payload: z.infer<typeof payloadConfigSchema>
-  /** Whether AI is enabled. Full AI validation happens in `getAiConfig()`. */
+  /** Whether AI is enabled (AI_ENABLED or automatic from credentials). */
   aiEnabled: boolean
 }
 
@@ -174,11 +234,17 @@ const runtimeEnvVarByPath: Record<string, string> = {
 }
 
 const aiEnvVarByPath: Record<string, string> = {
-  enabled: 'AI_ENABLED',
-  provider: 'AI_PROVIDER',
-  apiKey: 'AI_API_KEY',
-  baseUrl: 'AI_BASE_URL',
-  model: 'AI_MODEL',
+  enabledSetting: 'AI_ENABLED',
+  'gemini.apiKey': 'GEMINI_API_KEY',
+  'gemini.model': 'GEMINI_MODEL',
+  'groq.apiKey': 'GROQ_API_KEY',
+  'groq.model': 'GROQ_MODEL',
+  'openrouter.apiKey': 'OPENROUTER_API_KEY',
+  'openrouter.model': 'OPENROUTER_MODEL',
+  'openaiCompatible.legacyProvider': 'AI_PROVIDER',
+  'openaiCompatible.apiKey': 'AI_API_KEY',
+  'openaiCompatible.baseUrl': 'AI_BASE_URL',
+  'openaiCompatible.model': 'AI_MODEL',
 }
 
 const demoEnvVarByPath: Record<string, string> = {
@@ -224,18 +290,31 @@ function resolveRuntimeEnv(): Record<string, string | undefined> {
 }
 
 function parseRuntimeConfig(env: Record<string, string | undefined>): AppConfig {
+  let ai: AiConfig
+  try {
+    ai = parseAiConfig(env)
+  } catch {
+    // Invalid AI configuration never blocks application startup; the AI
+    // subsystem reports it as unconfigured/unavailable instead.
+    ai = aiConfigSchema.parse({
+      enabledSetting: 'off',
+      gemini: {},
+      groq: {},
+      openrouter: {},
+      openaiCompatible: {},
+    })
+  }
+
   const parsed = z
     .object({
       app: appConfigSchema,
       database: databaseConfigSchema,
       payload: payloadConfigSchema,
-      aiEnabled: envBoolean(false),
     })
     .safeParse({
       app: { environment: env.NODE_ENV, baseUrl: env.APP_URL },
       database: { url: env.DATABASE_URL },
       payload: { secret: env.PAYLOAD_SECRET },
-      aiEnabled: env.AI_ENABLED,
     })
 
   if (!parsed.success) {
@@ -244,7 +323,7 @@ function parseRuntimeConfig(env: Record<string, string | undefined>): AppConfig 
     )
   }
 
-  return parsed.data
+  return { ...parsed.data, aiEnabled: isAiEnabled(ai) }
 }
 
 let cachedRuntimeConfig: AppConfig | null = null
@@ -257,11 +336,16 @@ export function loadConfig(): AppConfig {
 
 function parseAiConfig(env: Record<string, string | undefined>): AiConfig {
   const parsed = aiConfigSchema.safeParse({
-    enabled: envBoolean(false).parse(env.AI_ENABLED),
-    provider: env.AI_PROVIDER,
-    apiKey: env.AI_API_KEY,
-    baseUrl: env.AI_BASE_URL,
-    model: env.AI_MODEL,
+    enabledSetting: getAiEnabledSetting(),
+    gemini: { apiKey: env.GEMINI_API_KEY, model: env.GEMINI_MODEL },
+    groq: { apiKey: env.GROQ_API_KEY, model: env.GROQ_MODEL },
+    openrouter: { apiKey: env.OPENROUTER_API_KEY, model: env.OPENROUTER_MODEL },
+    openaiCompatible: {
+      legacyProvider: env.AI_PROVIDER,
+      apiKey: env.AI_API_KEY,
+      baseUrl: env.AI_BASE_URL,
+      model: env.AI_MODEL,
+    },
   })
 
   if (!parsed.success) {
@@ -278,20 +362,21 @@ function parseAiConfig(env: Record<string, string | undefined>): AiConfig {
  * invoked, so optional AI credentials never prevent normal startup.
  */
 export function getAiConfig(): AiConfig {
-  return parseAiConfig(process.env)
+  cachedAiConfig ??= parseAiConfig(process.env)
+  return cachedAiConfig
 }
 
+let cachedAiConfig: AiConfig | null = null
+
 /**
- * Non-throwing variant for status checks and UI gating.
- * Returns `null` when AI is disabled or misconfigured; otherwise the
- * enabled variant of the AI configuration.
+ * Non-throwing AI availability check for UI gating: true when AI is enabled
+ * and at least one provider (such as the test mock) is configured.
  */
-export function tryGetAiConfig(): Extract<AiConfig, { enabled: true }> | null {
+export function isAiConfigured(): boolean {
   try {
-    const config = getAiConfig()
-    return config.enabled ? config : null
+    return isAiEnabled(getAiConfig())
   } catch {
-    return null
+    return false
   }
 }
 

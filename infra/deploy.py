@@ -9,7 +9,7 @@ from pyinfra.api.deploy import deploy
 from pyinfra.operations import files, server
 
 from config import load_config
-from render import render_app_env, render_deploy_env, render_seed_env
+from render import render_ai_env, render_app_env, render_deploy_env, render_seed_env
 
 ROOT = Path(__file__).resolve().parent.parent
 FILES = Path(__file__).resolve().parent / "files"
@@ -47,6 +47,13 @@ fi
     files.put(
         src=StringIO(render_app_env(config)),
         dest=f"{app_dir}/.env",
+        mode="0600",
+    )
+    # Always rewritten (even when empty), so adding, rotating or removing AI
+    # credentials propagates on the next deployment.
+    files.put(
+        src=StringIO(render_ai_env(config)),
+        dest=f"{app_dir}/ai.env",
         mode="0600",
     )
     for name in ("deploy.sh", "backup.sh", "restore.sh"):
