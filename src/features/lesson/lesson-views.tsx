@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { useFormatter, useTranslations } from 'next-intl'
+import { useTranslations } from 'next-intl'
 import Link from 'next/link'
 import {
   ArrowRight,
@@ -28,7 +28,6 @@ import type {
   ChoiceQuestion,
   IconName,
   InfoItem,
-  Lesson,
   LessonStep,
   MatchQuestion,
   Question,
@@ -744,25 +743,15 @@ export function QuestionView(props: {
 export function ResultView({
   title,
   unit,
-  unlocked,
   xp,
-  streakDays,
   recapTotal,
 }: {
   title: string
   unit: string
-  unlocked: Lesson['unlocked']
   xp: number
-  streakDays: number
   recapTotal: number
 }) {
   const t = useTranslations('lesson.result')
-  const format = useFormatter()
-  const dueDate = (days: number) => {
-    const date = new Date()
-    date.setDate(date.getDate() + days)
-    return format.dateTime(date, { weekday: 'short', day: 'numeric', month: 'short' })
-  }
 
   const tiles = [
     {
@@ -770,12 +759,6 @@ export function ResultView({
       value: t('xp', { xp }),
       label: t('xpLabel'),
       className: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300',
-    },
-    {
-      icon: Zap,
-      value: t('streak', { days: streakDays }),
-      label: t('streakLabel'),
-      className: 'bg-amber-50 text-amber-800 dark:bg-amber-950 dark:text-amber-300',
     },
     {
       icon: Target,
@@ -798,7 +781,7 @@ export function ResultView({
           {title} · {unit}
         </p>
       </div>
-      <ul className="grid w-full grid-cols-3 gap-3 sm:gap-4">
+      <ul className="grid w-full grid-cols-2 gap-3 sm:gap-4">
         {tiles.map(({ icon: Icon, value, label, className }) => (
           <li
             key={label}
@@ -810,28 +793,6 @@ export function ResultView({
           </li>
         ))}
       </ul>
-      {unlocked.length > 0 ? (
-        <div className="flex w-full flex-col gap-3 rounded-2xl border bg-card p-4 text-left">
-          <span className="text-xs font-bold tracking-wide text-muted-foreground uppercase">
-            {t('unlocked')}
-          </span>
-          <ul className="flex flex-col gap-3">
-            {unlocked.map((item) => (
-              <li key={item.title} className="flex items-center gap-4">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 dark:bg-blue-950 dark:text-blue-300">
-                  <CalendarDays aria-hidden className="size-5" />
-                </span>
-                <span className="flex min-w-0 flex-col">
-                  <span className="font-semibold">{item.title}</span>
-                  <span className="text-sm text-muted-foreground">
-                    {t('due', { date: dueDate(item.dueInDays) })}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
     </div>
   )
 }
