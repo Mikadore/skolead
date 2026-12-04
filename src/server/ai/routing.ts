@@ -18,7 +18,7 @@ const DEFAULT_ORDER = [
   'gemini-flash-lite',
   'gemini-flash',
   'groq-gpt-oss-120b',
-  'openrouter-free',
+  'openrouter-nemotron-3-ultra-free',
   'openai-compatible',
 ]
 

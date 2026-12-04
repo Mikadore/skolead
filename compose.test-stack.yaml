@@ -29,9 +29,15 @@ services:
       target: test-runner
     ports: !override
       - '127.0.0.1:3100:3000'
+    # No env_file: the ephemeral stack must never see real provider
+    # credentials (the mock AI from compose.test.yaml is the only candidate).
+    # Payload's secret is interpolated from .env; DATABASE_URL and NODE_ENV
+    # stay in the base compose file's computed environment.
+    env_file: !reset []
     environment:
       # Payload's serverURL (CSRF/Origin checks) must match the test URL.
       APP_URL: http://localhost:3100
+      PAYLOAD_SECRET: ${PAYLOAD_SECRET:?PAYLOAD_SECRET must be set in .env}
     restart: 'no'
 
   migrate:

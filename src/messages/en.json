@@ -85,11 +85,17 @@
   },
   "chat": {
     "title": "AI chat",
-    "subtitle": "Authenticated streaming view for the shared AI subsystem.",
+    "subtitle": "Ask anything about onboarding. Answers may cite knowledge base articles.",
     "disabled": "AI is not configured. Add GEMINI_API_KEY, GROQ_API_KEY, OPENROUTER_API_KEY or AI_BASE_URL to .env to enable it.",
     "placeholder": "Say something…",
     "send": "Send",
-    "error": "The chat request failed. AI may be temporarily unavailable - please try again."
+    "error": "The chat request failed. AI may be temporarily unavailable - please try again.",
+    "searchingKnowledge": "Searching the knowledge base…",
+    "readingDocument": "Reading document…",
+    "readingDocumentTitle": "Reading {title}…",
+    "sourcesConsulted": "Sources consulted",
+    "generalKnowledge": "Answered from general knowledge, not the knowledge base.",
+    "modelLabel": "Model"
   },
   "sidebar": {
     "tagline": "New leader onboarding",

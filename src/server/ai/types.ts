@@ -26,8 +26,25 @@ export type AiHealthState =
   | 'unavailable'
   | 'disabled'
 
+/**
+ * Declared model capabilities and limits, hand-maintained per candidate.
+ *
+ * - `contextWindow` is the model's maximum context in tokens.
+ * - `maxRequestTokens` is the practical per-request cap: a prompt (system,
+ *   history, tool results) plus output must stay under it. This is smaller
+ *   than the window on free tiers that throttle tokens per minute, and every
+ *   tool step resends the accumulated context, so the cap applies per step.
+ * - `tools` declares whether the model can call tools; unverified candidates
+ *   must pass the tool-call check in `pnpm ai:smoke`.
+ */
+export interface AiModelLimits {
+  contextWindow: number
+  maxRequestTokens: number
+  tools: boolean
+}
+
 /** A static description of one provider/model pair. */
-export interface AiCandidate {
+export interface AiCandidate extends AiModelLimits {
   /** Stable identifier used in the persisted routing preferences. */
   id: string
   provider: AiProviderKind
@@ -36,6 +53,24 @@ export interface AiCandidate {
   displayName: string
   /** Whether connection settings (API key or base URL) exist. */
   credentialsConfigured: boolean
+}
+
+/**
+ * What a feature needs from the model. `getAiModel` skips candidates that do
+ * not meet the requirements; `getModelLimits` sizes budgets so that fallback
+ * never overflows the smallest candidate that can be tried.
+ */
+export interface AiModelRequirements {
+  /** Only candidates that support tool calls. */
+  tools?: boolean
+  /** Only candidates whose per-request cap covers this many tokens. */
+  minRequestTokens?: number
+}
+
+/** The candidate the router picked for one generation step (no secrets). */
+export interface AiCandidateSelection {
+  provider: AiProviderKind
+  modelId: string
 }
 
 /** Runtime health state for one candidate, kept in process memory. */

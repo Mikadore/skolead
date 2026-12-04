@@ -16,6 +16,42 @@ const FAILURE_COOLDOWN_MS = 60_000
 /** Cooldown after a rate-limit (429) response. */
 const RATE_LIMIT_COOLDOWN_MS = 120_000
 
+/**
+ * Free OpenRouter models offered to the router, one candidate per model so
+ * the health state and admin ordering are per model. Only models that pass
+ * the real tool-call check in `pnpm ai:smoke` stay listed: as of 2026-12-04
+ * `google/gemma-4-31b-it:free` failed it twice (upstream 429s) and was
+ * removed; re-add it only after it passes. `OPENROUTER_MODEL` replaces the
+ * allowlist with a single custom candidate.
+ */
+const OPENROUTER_FREE_ALLOWLIST = [
+  {
+    id: 'openrouter-nemotron-3-ultra-free',
+    modelId: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+    displayName: 'Nemotron 3 Ultra 550B (free)',
+  },
+] as const
+
+/**
+ * Hand-maintained limits; they differ by account tier and must be kept
+ * current (see AiModelLimits). Values are conservative:
+ * - Gemini free tier: 1M-token window, ~250k tokens per minute.
+ * - Groq free tier: ~12k tokens per minute.
+ * - OpenRouter free models: reduced context and per-request caps; the daily
+ *   and per-minute request quotas (1000/day, 20/min) are shared by all
+ *   OpenRouter candidates.
+ * - OpenAI-compatible endpoints: unknown server, so assume tools work and
+ *   use a conservative window.
+ */
+const DEFAULT_LIMITS = {
+  geminiFlashLite: { contextWindow: 1_048_576, maxRequestTokens: 250_000, tools: true },
+  geminiFlash: { contextWindow: 1_048_576, maxRequestTokens: 250_000, tools: true },
+  groqGptOss120b: { contextWindow: 131_072, maxRequestTokens: 12_000, tools: true },
+  /** Limits of the allowlisted free OpenRouter model(s). */
+  openrouterFree: { contextWindow: 262_144, maxRequestTokens: 40_000, tools: true },
+  openaiCompatible: { contextWindow: 32_768, maxRequestTokens: 16_000, tools: true },
+} as const
+
 /** Default candidates, in the default attempt order. */
 function buildCandidates(config: AiConfig): AiCandidate[] {
   const candidates: AiCandidate[] = []
@@ -29,16 +65,19 @@ function buildCandidates(config: AiConfig): AiCandidate[] {
       modelId: primaryModel,
       displayName: 'Gemini Flash-Lite',
       credentialsConfigured: true,
+      ...DEFAULT_LIMITS.geminiFlashLite,
     })
     if (!config.gemini.model) {
       // Secondary Gemini candidate only exists with the default selection,
       // so an explicit GEMINI_MODEL override does not create a duplicate.
+      // `gemini-flash-latest` is a moving alias; its limits may drift.
       candidates.push({
         id: 'gemini-flash',
         provider: 'gemini',
         modelId: 'gemini-flash-latest',
         displayName: 'Gemini Flash (latest)',
         credentialsConfigured: true,
+        ...DEFAULT_LIMITS.geminiFlash,
       })
     }
   }
@@ -50,17 +89,33 @@ function buildCandidates(config: AiConfig): AiCandidate[] {
       modelId: config.groq.model ?? 'openai/gpt-oss-120b',
       displayName: 'Groq GPT-OSS 120B',
       credentialsConfigured: true,
+      ...DEFAULT_LIMITS.groqGptOss120b,
     })
   }
 
   if (config.openrouter.apiKey) {
-    candidates.push({
-      id: 'openrouter-free',
-      provider: 'openrouter',
-      modelId: config.openrouter.model ?? 'openrouter/free',
-      displayName: 'OpenRouter Free',
-      credentialsConfigured: true,
-    })
+    if (config.openrouter.model) {
+      candidates.push({
+        id: 'openrouter-custom',
+        provider: 'openrouter',
+        modelId: config.openrouter.model,
+        displayName: 'OpenRouter (custom model)',
+        credentialsConfigured: true,
+        // Unknown model: assume tools and a conservative window.
+        ...DEFAULT_LIMITS.openaiCompatible,
+      })
+    } else {
+      for (const entry of OPENROUTER_FREE_ALLOWLIST) {
+        candidates.push({
+          id: entry.id,
+          provider: 'openrouter',
+          modelId: entry.modelId,
+          displayName: entry.displayName,
+          credentialsConfigured: true,
+          ...DEFAULT_LIMITS.openrouterFree,
+        })
+      }
+    }
   }
 
   const compatible = config.openaiCompatible
@@ -71,6 +126,7 @@ function buildCandidates(config: AiConfig): AiCandidate[] {
       modelId: compatible.model ?? 'default',
       displayName: compatible.legacyProvider === 'openai' ? 'OpenAI' : 'OpenAI-compatible',
       credentialsConfigured: true,
+      ...DEFAULT_LIMITS.openaiCompatible,
     })
   }
 

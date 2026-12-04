@@ -1,12 +1,21 @@
 import { isAiEnabled, getAiConfig } from '@/server/config'
 
 import { AiNotConfiguredError, AiUnavailableError } from './errors'
+import { getModelLimits, candidateMeetsRequirements } from './capabilities'
 import { probeAll, probeCandidate } from './health'
 import { resetModelCache } from './models'
 import { getCandidateStates, getState, isEligible, resetAiState, setEnabled } from './registry'
-import { getAiModel } from './routed-model'
+import { getAiModel, type AiModelOptions } from './routed-model'
 import { getAttemptOrder, savePrefs, type AiRoutingPrefs } from './routing'
-import type { AiCandidateState, AiHealthState, AiProviderKind } from './types'
+import type {
+  AiCandidate,
+  AiCandidateSelection,
+  AiCandidateState,
+  AiHealthState,
+  AiModelLimits,
+  AiModelRequirements,
+  AiProviderKind,
+} from './types'
 
 /**
  * Public AI subsystem entry point.
@@ -21,8 +30,15 @@ import type { AiCandidateState, AiHealthState, AiProviderKind } from './types'
  */
 
 export { AiNotConfiguredError, AiUnavailableError }
-export { getAiModel }
-export type { AiRoutingPrefs }
+export { getAiModel, type AiModelOptions }
+export { getModelLimits, candidateMeetsRequirements }
+export type {
+  AiRoutingPrefs,
+  AiCandidate,
+  AiCandidateSelection,
+  AiModelLimits,
+  AiModelRequirements,
+}
 
 /** A candidate as exposed to administrators (no secrets). */
 export interface AiCandidateOverview {
