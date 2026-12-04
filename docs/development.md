@@ -267,8 +267,8 @@ The player (`src/features/lesson/`) checks answers and saves in-progress steps
 in browser localStorage, per user and lesson. Editing a lesson resets that
 progress. The company holiday lesson also records completion and follow-up action
 state through the browser-local journey hook.
-The result screen's streak is a placeholder and its tasks are not created in a
-timeline.
+The result screen shows XP and recap results; full timeline and streak tracking
+are not implemented.
 
 ### Behavior
 
