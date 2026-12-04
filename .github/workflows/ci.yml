@@ -13,6 +13,9 @@ jobs:
   quality:
     name: Lint, types and production build
     runs-on: [self-hosted, linux, x64, fast-ci]
+    concurrency:
+      group: ci-quality-${{ github.ref }}
+      cancel-in-progress: true
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
