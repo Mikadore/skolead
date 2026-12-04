@@ -1,10 +1,11 @@
 name: CI
 
-# Run on every push to every branch: quality and API tests always run,
-# publish and deploy additionally gate on the push targeting main (see the
-# `if` conditions on those jobs). PRs created with bot/app tokens suppress
-# the pull_request event, so a plain push trigger is the reliable way to
-# test every commit.
+# Run on every push to every branch: quality and API tests always run, and the
+# API tests run concurrently with the rest of the pipeline. Publish and deploy
+# additionally gate on the push targeting main (see the `if` conditions on
+# those jobs) and start as soon as the quality job succeeds - they never wait
+# for the API tests. PRs created with bot/app tokens suppress the pull_request
+# event, so a plain push trigger is the reliable way to test every commit.
 on:
   push:
 
@@ -70,19 +71,9 @@ jobs:
   api-tests:
     name: API tests
     runs-on: ubuntu-latest
-    permissions:
-      actions: write
-      contents: read
     steps:
       - name: Check out repository
         uses: actions/checkout@v5
-
-      - name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v3
-
-      # Compose builds use the BuildKit GHA cache backend in global setup.
-      - name: Expose GitHub Actions cache runtime
-        uses: crazy-max/ghaction-github-runtime@v4
 
       - name: Install pnpm
         uses: pnpm/action-setup@v6
@@ -100,11 +91,16 @@ jobs:
       - name: Create .env from the example
         run: cp .env.example .env
 
-      # The global setup builds and starts the ephemeral test stack (production
-      # image, mock AI, in-memory database). It is kept after the run so the
-      # logs step below can read it; the runner is discarded anyway.
+      # Host-native test stack (TEST_HOST_STACK=1, see README "Testing"):
+      # Next.js and the mock AI run on the runner, Docker only provides a
+      # disposable in-memory database - no Docker app image build. The global
+      # setup builds the application, applies migrations and seeds the demo
+      # accounts itself. TEST_KEEP_STACK keeps everything alive so the failure
+      # step below can read app, mock and database logs; the runner is
+      # discarded afterwards anyway.
       - name: Run API tests
         env:
+          TEST_HOST_STACK: '1'
           TEST_KEEP_STACK: '1'
         run: |
           pnpm test:api \
@@ -122,12 +118,14 @@ jobs:
 
       - name: Print stack logs on failure
         if: failure()
-        run: docker compose -f compose.prod.yaml -f compose.test.yaml -f compose.test-stack.yaml logs app
+        run: |
+          tail -n 200 test-results/stack-app.log test-results/stack-mock.log 2>/dev/null || true
+          docker compose -f compose.prod.yaml -f compose.test.yaml -f compose.test-stack.yaml -f compose.test-host.yaml logs db
 
   publish:
     name: Publish GHCR image
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: [quality, api-tests]
+    needs: [quality]
     runs-on: ubuntu-latest
     permissions:
       contents: read
