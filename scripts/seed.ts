@@ -18,6 +18,7 @@ import 'dotenv/config'
 import { getPayloadClient } from '@/server/payload'
 import { loadDemoAuthConfig, ConfigurationError } from '@/server/config'
 import type { Role } from '@/server/auth'
+import { seedKnowledgeBase } from './seed-knowledge-base'
 
 async function seedUser(email: string, password: string, role: Role, name: string): Promise<void> {
   const payload = await getPayloadClient()
@@ -73,6 +74,7 @@ async function main(): Promise<void> {
 
   await seedUser(demo.admin.email, demo.admin.password, 'admin', 'Demo Admin')
   await seedUser(demo.user.email, demo.user.password, 'user', 'Demo User')
+  await seedKnowledgeBase(await getPayloadClient())
 
   console.log('[seed] done')
   process.exit(0)

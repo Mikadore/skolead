@@ -196,6 +196,10 @@ export interface Article {
   topic: number | KnowledgeTopic;
   order?: number | null;
   summary?: string | null;
+  /**
+   * Terms the learner or AI may use when searching this article.
+   */
+  keywords?: string[] | null;
   video?: (number | null) | Media;
   body: string;
   links?:
@@ -353,6 +357,7 @@ export interface ArticlesSelect<T extends boolean = true> {
   topic?: T;
   order?: T;
   summary?: T;
+  keywords?: T;
   video?: T;
   body?: T;
   links?:

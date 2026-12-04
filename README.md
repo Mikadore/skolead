@@ -647,8 +647,12 @@ clear 503 when AI is unavailable.
 - No onboarding domain collections yet (missions, journeys, achievements…) — by design.
 - No public registration, password recovery, email verification, OAuth/MFA.
 - No conversation persistence, RAG, embeddings or agent orchestration.
-- Knowledge base media is uploaded directly; raw videos and source data are not seeded.
-- Markdown raw HTML, search, drafts, and sample knowledge base content are out of scope.
+- Knowledge base image illustrations are bundled from the processed onboarding assets;
+  raw videos and source files are not copied into the database.
+- The knowledge base has localized article keyword metadata and a simple lexical
+  lookup that provides relevant excerpts to the AI chat. It does not use embeddings.
+- The Microsoft 365 inspired Tools articles are placeholders, not confirmed internal
+  Škoda access instructions.
 - The service worker caches `/_next/static/` (hashed assets), `/icons/` and
   `/manifest.webmanifest` only; nothing authenticated.
 - Unauthorized users hitting `/admin` receive a server-side 307 redirect to

@@ -52,6 +52,19 @@ export const Articles: CollectionConfig = {
     { name: 'order', type: 'number', defaultValue: 0, label: { en: 'Order', cs: 'Pořadí' } },
     { name: 'summary', type: 'textarea', localized: true, label: { en: 'Summary', cs: 'Shrnutí' } },
     {
+      name: 'keywords',
+      type: 'text',
+      hasMany: true,
+      localized: true,
+      label: { en: 'Search keywords', cs: 'Klíčová slova pro vyhledávání' },
+      admin: {
+        description: {
+          en: 'Terms the learner or AI may use when searching this article.',
+          cs: 'Výrazy, které může čtenář nebo AI použít při hledání článku.',
+        },
+      },
+    },
+    {
       name: 'video',
       type: 'upload',
       relationTo: 'media',

@@ -1,0 +1,481 @@
+{
+  "topics": [
+    {
+      "slug": "people-and-team",
+      "order": 1,
+      "title": {
+        "en": "People and team leadership",
+        "cs": "Vedení lidí a týmu"
+      },
+      "description": {
+        "en": "Practical habits for welcoming people, agreeing how to work together, and addressing team issues.",
+        "cs": "Praktické návyky pro přivítání nových kolegů, domluvu na spolupráci a řešení týmových situací."
+      },
+      "articles": [
+        {
+          "slug": "welcome-a-new-colleague",
+          "order": 1,
+          "title": {
+            "en": "Welcome a new colleague",
+            "cs": "Přivítejte nového kolegu"
+          },
+          "summary": {
+            "en": "Plan a useful first week, make responsibilities clear, and give a new joiner a reliable contact.",
+            "cs": "Naplánujte užitečný první týden, vyjasněte odpovědnosti a určete novému kolegovi spolehlivý kontakt."
+          },
+          "links": [
+            {
+              "label": {
+                "en": "Acas induction checklist",
+                "cs": "Kontrolní seznam Acas pro adaptaci"
+              },
+              "url": "https://www.acas.org.uk/template-checklist-for-induction-of-new-staff"
+            }
+          ],
+          "keywords": {
+            "en": ["welcome", "new", "colleague", "people", "team", "leadership", "plan", "useful"],
+            "cs": [
+              "přivítejte",
+              "nového",
+              "kolegu",
+              "vedení",
+              "lidí",
+              "týmu",
+              "naplánujte",
+              "užitečný"
+            ]
+          }
+        },
+        {
+          "slug": "agree-team-working-preferences",
+          "order": 2,
+          "title": {
+            "en": "Agree team working preferences",
+            "cs": "Domluvte se na způsobu spolupráce"
+          },
+          "summary": {
+            "en": "Use a short team manual to make communication and feedback preferences visible.",
+            "cs": "Pomocí krátkého týmového manuálu zviditelněte preference v komunikaci a zpětné vazbě."
+          },
+          "links": [],
+          "keywords": {
+            "en": [
+              "agree",
+              "team",
+              "working",
+              "preferences",
+              "people",
+              "leadership",
+              "short",
+              "manual"
+            ],
+            "cs": [
+              "domluvte",
+              "způsobu",
+              "spolupráce",
+              "vedení",
+              "lidí",
+              "týmu",
+              "pomocí",
+              "krátkého"
+            ]
+          }
+        },
+        {
+          "slug": "address-problems-and-conflict",
+          "order": 3,
+          "title": {
+            "en": "Address problems and conflict early",
+            "cs": "Řešte problémy a konflikty včas"
+          },
+          "summary": {
+            "en": "Separate observable work problems from interpersonal conflict and agree a fair next step.",
+            "cs": "Rozlišujte pozorovatelné pracovní problémy od mezilidských konfliktů a domluvte spravedlivý další krok."
+          },
+          "links": [
+            {
+              "label": {
+                "en": "Acas: dealing with a problem raised by a worker",
+                "cs": "Acas: řešení problému, který vznesl zaměstnanec"
+              },
+              "url": "https://www.acas.org.uk/dealing-with-a-problem-raised-by-an-employee"
+            }
+          ],
+          "keywords": {
+            "en": [
+              "address",
+              "problems",
+              "conflict",
+              "early",
+              "people",
+              "team",
+              "leadership",
+              "separate"
+            ],
+            "cs": ["řešte", "problémy", "konflikty", "včas", "vedení", "lidí", "týmu", "rozlišujte"]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "planning-and-operations",
+      "order": 2,
+      "title": {
+        "en": "Planning and team operations",
+        "cs": "Plánování a chod týmu"
+      },
+      "description": {
+        "en": "Simple ways to plan leave, prepare for a shutdown, and turn a team workshop into follow-through.",
+        "cs": "Jednoduché postupy pro plánování dovolené, přípravu odstávky a převedení týmového workshopu do praxe."
+      },
+      "articles": [
+        {
+          "slug": "plan-leave-fairly",
+          "order": 1,
+          "title": {
+            "en": "Plan leave fairly",
+            "cs": "Plánujte dovolenou spravedlivě"
+          },
+          "summary": {
+            "en": "Balance team coverage with employee preferences and confirm the applicable local rules.",
+            "cs": "Vyvažte zajištění provozu a přání zaměstnanců a ověřte platná místní pravidla."
+          },
+          "links": [
+            {
+              "label": {
+                "en": "Czech State Labour Inspection Office: annual leave",
+                "cs": "Státní úřad inspekce práce: dovolená"
+              },
+              "url": "https://suip.gov.cz/web/en/a3b-en-minimalni-delka-dovolene-za-kalendarni-rok-nebo-jeji-pomerna-cast"
+            }
+          ],
+          "keywords": {
+            "en": [
+              "plan",
+              "leave",
+              "fairly",
+              "planning",
+              "team",
+              "operations",
+              "balance",
+              "coverage"
+            ],
+            "cs": [
+              "plánujte",
+              "dovolenou",
+              "spravedlivě",
+              "plánování",
+              "chod",
+              "týmu",
+              "vyvažte",
+              "zajištění"
+            ]
+          }
+        },
+        {
+          "slug": "prepare-for-a-team-shutdown",
+          "order": 2,
+          "title": {
+            "en": "Prepare for a team shutdown",
+            "cs": "Připravte tým na hromadnou dovolenou"
+          },
+          "summary": {
+            "en": "Use a short readiness check for handovers, safety, coverage, and the first day back.",
+            "cs": "Použijte krátkou kontrolu předání práce, bezpečnosti, pohotovosti a prvního dne po návratu."
+          },
+          "links": [],
+          "keywords": {
+            "en": [
+              "prepare",
+              "team",
+              "shutdown",
+              "planning",
+              "operations",
+              "short",
+              "readiness",
+              "check"
+            ],
+            "cs": [
+              "připravte",
+              "tým",
+              "hromadnou",
+              "dovolenou",
+              "plánování",
+              "chod",
+              "týmu",
+              "použijte"
+            ]
+          }
+        },
+        {
+          "slug": "run-a-workshop-with-follow-through",
+          "order": 3,
+          "title": {
+            "en": "Run a workshop with follow-through",
+            "cs": "Veďte workshop s návaznými kroky"
+          },
+          "summary": {
+            "en": "Start with a clear outcome, protect discussion time, and assign owners to the decisions.",
+            "cs": "Začněte jasným výsledkem, nechte prostor pro diskusi a určete vlastníky dohodnutých kroků."
+          },
+          "links": [],
+          "keywords": {
+            "en": [
+              "run",
+              "workshop",
+              "follow",
+              "through",
+              "planning",
+              "team",
+              "operations",
+              "start"
+            ],
+            "cs": [
+              "veďte",
+              "workshop",
+              "návaznými",
+              "kroky",
+              "plánování",
+              "chod",
+              "týmu",
+              "začněte"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "growth-and-culture",
+      "order": 3,
+      "title": {
+        "en": "Growth and culture",
+        "cs": "Rozvoj a kultura"
+      },
+      "description": {
+        "en": "Connect everyday leadership behaviours with team goals, development, and regular feedback.",
+        "cs": "Propojte každodenní chování vedoucího s cíli týmu, rozvojem a pravidelnou zpětnou vazbou."
+      },
+      "articles": [
+        {
+          "slug": "put-values-into-practice",
+          "order": 1,
+          "title": {
+            "en": "Put values into practice",
+            "cs": "Proměňte hodnoty v každodenní jednání"
+          },
+          "summary": {
+            "en": "Translate broad values into small, visible choices in everyday work.",
+            "cs": "Převeďte obecné hodnoty do drobných a viditelných rozhodnutí v každodenní práci."
+          },
+          "links": [],
+          "keywords": {
+            "en": ["put", "values", "into", "practice", "growth", "culture", "translate", "broad"],
+            "cs": [
+              "proměňte",
+              "hodnoty",
+              "každodenní",
+              "jednání",
+              "rozvoj",
+              "kultura",
+              "převeďte",
+              "obecné"
+            ]
+          }
+        },
+        {
+          "slug": "make-a-development-plan",
+          "order": 2,
+          "title": {
+            "en": "Make a practical development plan",
+            "cs": "Vytvořte praktický plán rozvoje"
+          },
+          "summary": {
+            "en": "Choose one useful capability, a real work opportunity, and a date to review progress.",
+            "cs": "Vyberte jednu užitečnou kompetenci, konkrétní příležitost v práci a termín vyhodnocení."
+          },
+          "links": [],
+          "keywords": {
+            "en": [
+              "make",
+              "practical",
+              "development",
+              "plan",
+              "growth",
+              "culture",
+              "choose",
+              "one"
+            ],
+            "cs": [
+              "vytvořte",
+              "praktický",
+              "plán",
+              "rozvoje",
+              "rozvoj",
+              "kultura",
+              "vyberte",
+              "jednu"
+            ]
+          }
+        },
+        {
+          "slug": "hold-useful-progress-check-ins",
+          "order": 3,
+          "title": {
+            "en": "Hold useful progress check-ins",
+            "cs": "Veďte užitečné průběžné rozhovory"
+          },
+          "summary": {
+            "en": "Keep performance conversations regular, two-way, and focused on expectations and support.",
+            "cs": "Veďte rozhovory o výkonu pravidelně, obousměrně a se zaměřením na očekávání a podporu."
+          },
+          "links": [
+            {
+              "label": {
+                "en": "CIPD: performance management",
+                "cs": "CIPD: řízení pracovního výkonu"
+              },
+              "url": "https://www.cipd.org/en/knowledge/factsheets/performance-factsheet"
+            }
+          ],
+          "keywords": {
+            "en": ["hold", "useful", "progress", "check", "ins", "growth", "culture", "keep"],
+            "cs": [
+              "veďte",
+              "užitečné",
+              "průběžné",
+              "rozhovory",
+              "rozvoj",
+              "kultura",
+              "výkonu",
+              "pravidelně"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "slug": "tools",
+      "order": 4,
+      "title": {
+        "en": "Tools",
+        "cs": "Nástroje"
+      },
+      "description": {
+        "en": "Placeholder overview of common Microsoft 365 tools. Internal Škoda systems, links, access and policies must be confirmed with IT.",
+        "cs": "Ukázkový přehled běžných nástrojů Microsoft 365. Interní systémy Škoda, odkazy, přístup a pravidla musí potvrdit IT."
+      },
+      "articles": [
+        {
+          "slug": "overview",
+          "order": 1,
+          "title": {
+            "en": "Tools overview",
+            "cs": "Přehled nástrojů"
+          },
+          "summary": {
+            "en": "A placeholder directory for common communication, file-sharing and planning tools.",
+            "cs": "Ukázkový přehled běžných nástrojů pro komunikaci, sdílení souborů a plánování."
+          },
+          "keywords": {
+            "en": ["tools", "Microsoft 365", "access", "IT", "directory", "software"],
+            "cs": ["nástroje", "Microsoft 365", "přístup", "IT", "software"]
+          },
+          "links": [
+            {
+              "label": {
+                "en": "Microsoft 365 help",
+                "cs": "Nápověda Microsoft 365"
+              },
+              "url": "https://support.microsoft.com/microsoft-365"
+            }
+          ]
+        },
+        {
+          "slug": "outlook",
+          "order": 2,
+          "title": {
+            "en": "Outlook: email and calendar",
+            "cs": "Outlook: e-mail a kalendář"
+          },
+          "summary": {
+            "en": "Use clear meeting invitations and thoughtful email practices. Placeholder guidance only.",
+            "cs": "Používejte srozumitelné pozvánky a promyšleně pracujte s e-mailem. Pouze ukázkový obsah."
+          },
+          "keywords": {
+            "en": ["Outlook", "email", "calendar", "meetings"],
+            "cs": ["Outlook", "e-mail", "kalendář", "schůzky"]
+          },
+          "links": []
+        },
+        {
+          "slug": "teams",
+          "order": 3,
+          "title": {
+            "en": "Teams: conversations and calls",
+            "cs": "Teams: konverzace a hovory"
+          },
+          "summary": {
+            "en": "Keep team conversations discoverable and calls focused. Placeholder guidance only.",
+            "cs": "Udržujte týmové konverzace dohledatelné a hovory věcné. Pouze ukázkový obsah."
+          },
+          "keywords": {
+            "en": ["Teams", "chat", "channels", "calls", "handover"],
+            "cs": ["Teams", "chat", "kanály", "hovory", "předání"]
+          },
+          "links": []
+        },
+        {
+          "slug": "sharepoint",
+          "order": 4,
+          "title": {
+            "en": "SharePoint: shared team documents",
+            "cs": "SharePoint: sdílené týmové dokumenty"
+          },
+          "summary": {
+            "en": "Maintain a shared source of truth for team documents. Placeholder guidance only.",
+            "cs": "Udržujte společný aktuální zdroj týmových dokumentů. Pouze ukázkový obsah."
+          },
+          "keywords": {
+            "en": ["SharePoint", "documents", "files", "shared", "permissions"],
+            "cs": ["SharePoint", "dokumenty", "soubory", "sdílení", "oprávnění"]
+          },
+          "links": []
+        },
+        {
+          "slug": "onedrive",
+          "order": 5,
+          "title": {
+            "en": "OneDrive: personal working files",
+            "cs": "OneDrive: osobní pracovní soubory"
+          },
+          "summary": {
+            "en": "Know when to move a draft into an approved shared team location. Placeholder guidance only.",
+            "cs": "Zjistěte, kdy přesunout návrh do schváleného týmového úložiště. Pouze ukázkový obsah."
+          },
+          "keywords": {
+            "en": ["OneDrive", "files", "storage", "sharing", "permissions"],
+            "cs": ["OneDrive", "soubory", "úložiště", "sdílení", "oprávnění"]
+          },
+          "links": []
+        },
+        {
+          "slug": "planner",
+          "order": 6,
+          "title": {
+            "en": "Planner: lightweight task ownership",
+            "cs": "Planner: jednoduché přiřazení úkolů"
+          },
+          "summary": {
+            "en": "Make task owners, due dates and blockers visible. Placeholder guidance only.",
+            "cs": "Zviditelněte odpovědnosti, termíny a překážky úkolů. Pouze ukázkový obsah."
+          },
+          "keywords": {
+            "en": ["Planner", "tasks", "ownership", "due dates", "planning"],
+            "cs": ["Planner", "úkoly", "odpovědnost", "termíny", "plánování"]
+          },
+          "links": []
+        }
+      ]
+    }
+  ]
+}
