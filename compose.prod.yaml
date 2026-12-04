@@ -10,6 +10,8 @@ services:
     image: ${APP_IMAGE_REPOSITORY:-ghcr.io/mikadore/skolead}@${APP_IMAGE_DIGEST:-unset}
     ports:
       - '127.0.0.1:${APP_PORT:-18100}:3000'
+    volumes:
+      - media:/app/media
     env_file:
       - path: .env
         required: true
@@ -94,6 +96,7 @@ services:
         max-file: '5'
 
 volumes:
+  media:
   skolead_postgres_data:
     external: true
     name: ${POSTGRES_VOLUME_NAME:-skolead_postgres_data}

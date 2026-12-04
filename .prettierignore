@@ -16,6 +16,7 @@ package-lock.json
 # Data and archives
 data/raw
 data/processed
+media
 *.zip
 *.tar.gz
 

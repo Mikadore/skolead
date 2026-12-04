@@ -41,7 +41,7 @@ const mainNav: NavItem[] = [
   { key: 'learn', href: '/learn', icon: BookOpen, soon: true },
   { key: 'timeline', href: '/timeline', icon: Calendar, soon: true },
   { key: 'myTeam', href: '/team', icon: Users, soon: true },
-  { key: 'knowledgeBase', href: '/knowledge-base', icon: Search, soon: true },
+  { key: 'knowledgeBase', href: '/knowledge-base', icon: Search },
 ]
 
 const lessonStudioHref = '/studio'

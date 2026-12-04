@@ -6,6 +6,7 @@
 .vscode
 .idea
 infra
+media
 
 # Dependencies and build outputs (installed/built inside the image).
 node_modules

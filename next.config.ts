@@ -12,6 +12,9 @@ const dirname = path.dirname(filename)
 const nextConfig: NextConfig = {
   // Required for the standalone runner stage of the Dockerfile.
   output: 'standalone',
+  async rewrites() {
+    return [{ source: '/content/:filename', destination: '/api/media/file/:filename' }]
+  },
   turbopack: {
     root: path.resolve(dirname),
   },

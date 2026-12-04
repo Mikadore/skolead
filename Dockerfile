@@ -103,6 +103,7 @@ COPY --from=build --chown=node:node /app/src /ops/src
 # The build stage holds only app inputs (test edits must not invalidate the
 # production build layer), so the seed script comes from the init stage.
 COPY --from=init --chown=node:node /app/scripts /ops/scripts
+RUN mkdir -p /app/media && chown node:node /app/media
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]

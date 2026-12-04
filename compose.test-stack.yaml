@@ -23,6 +23,7 @@ services:
   app:
     # One local test-runner tag shared with migrate, so it is built only once.
     image: !override skolead:test
+    volumes: !reset []
     build:
       context: .
       target: test-runner
