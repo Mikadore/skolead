@@ -233,6 +233,16 @@ changing a GitHub secret later has no effect on an existing account. Change an
 existing password in `/admin`. See [Production](#production) for setup and secret
 details.
 
+### Knowledge base content
+
+The seed also loads the demo knowledge base (5 topics, 21 articles, images and
+one video) from `src/content/knowledge-base/`; see the README there for the file
+layout. It creates only missing topics, articles and media. After editing the
+files, run `pnpm db:seed --refresh-knowledge-base` to overwrite the seeded
+records. All of it is synthetic: Škoda-internal tools, links and limits are
+placeholders. In production the `migrate` service mounts the `media` volume so
+seeded uploads are served by the app.
+
 ### Behavior
 
 - Idempotent: missing accounts are created; existing accounts keep their password.
@@ -257,7 +267,12 @@ run `pnpm generate:all` and create a migration. Knowledge base topics and articl
 are edited in `/admin`; select the content locale before editing localized fields.
 Upload images and videos under Media, then embed an image in an article body with
 Markdown such as `![team workshop](/content/workshop.webp)`. Select an uploaded video
-in the article's Overview video field. Uploads are limited to 100 MB. In production,
+in the article's Overview video field. Link to another article with
+`/knowledge-base/<slug>`. Each article also has a content type (lesson, document,
+presentation, link, tool), a source, and localized **keywords** and **questions
+this answers**: knowledge base search uses them, and they are meant as the index
+for the AI assistant. Tool articles carry a launch URL and access instructions
+and are listed on `/knowledge-base/tools`. Uploads are limited to 100 MB. In production,
 uploads live in the Docker `media` volume and are not included in the PostgreSQL-only
 database backup. Keep videos below 100 MB: Cloudflare Tunnel plans below Business
 commonly cap request bodies there, and the largest local video is 96 MB.

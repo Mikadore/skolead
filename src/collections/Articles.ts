@@ -1,25 +1,18 @@
 import type { CollectionConfig } from 'payload'
 
+import { articleContentTypes } from '@/schemas/knowledge-base'
+
 import { isAdmin, isSignedIn } from './access'
+import { validateSlug, validLinkUrl } from './validation'
 
-const validLinkUrl = (value: string | null | undefined): true | string => {
-  if (!value) return true
-  if (value.startsWith('/') && !value.startsWith('//')) return true
-  if (!/^https?:\/\//i.test(value)) {
-    return 'Use an http(s) URL or a site path beginning with one slash.'
+const contentTypeLabels: Record<(typeof articleContentTypes)[number], { en: string; cs: string }> =
+  {
+    lesson: { en: 'Lesson', cs: 'Lekce' },
+    document: { en: 'Document', cs: 'Dokument' },
+    presentation: { en: 'Presentation', cs: 'Prezentace' },
+    link: { en: 'Link', cs: 'Odkaz' },
+    tool: { en: 'Tool', cs: 'Nástroj' },
   }
-
-  try {
-    const url = new URL(value)
-    return (
-      url.protocol === 'http:' ||
-      url.protocol === 'https:' ||
-      'Use an http(s) URL or a site path beginning with one slash.'
-    )
-  } catch {
-    return 'Use an http(s) URL or a site path beginning with one slash.'
-  }
-}
 
 export const Articles: CollectionConfig = {
   slug: 'articles',
@@ -27,7 +20,10 @@ export const Articles: CollectionConfig = {
     singular: { en: 'Knowledge article', cs: 'Článek znalostní báze' },
     plural: { en: 'Knowledge articles', cs: 'Články znalostní báze' },
   },
-  admin: { useAsTitle: 'title', defaultColumns: ['title', 'topic', 'order', 'updatedAt'] },
+  admin: {
+    useAsTitle: 'title',
+    defaultColumns: ['title', 'topic', 'contentType', 'order', 'updatedAt'],
+  },
   access: {
     read: isSignedIn,
     create: isAdmin,
@@ -50,6 +46,42 @@ export const Articles: CollectionConfig = {
       label: { en: 'Topic', cs: 'Téma' },
     },
     { name: 'order', type: 'number', defaultValue: 0, label: { en: 'Order', cs: 'Pořadí' } },
+    {
+      name: 'slug',
+      type: 'text',
+      unique: true,
+      index: true,
+      validate: validateSlug,
+      label: { en: 'Slug', cs: 'Identifikátor' },
+      admin: {
+        position: 'sidebar',
+        description: {
+          en: 'Optional. Gives the article the address /knowledge-base/<slug>.',
+          cs: 'Nepovinné. Článek bude dostupný na adrese /knowledge-base/<identifikátor>.',
+        },
+      },
+    },
+    {
+      name: 'contentType',
+      type: 'select',
+      required: true,
+      defaultValue: 'document',
+      options: articleContentTypes.map((value) => ({ value, label: contentTypeLabels[value] })),
+      label: { en: 'Content type', cs: 'Typ obsahu' },
+      admin: { position: 'sidebar' },
+    },
+    {
+      name: 'source',
+      type: 'text',
+      label: { en: 'Source', cs: 'Zdroj' },
+      admin: {
+        position: 'sidebar',
+        description: {
+          en: 'Where the original lives, e.g. SharePoint or Intranet.',
+          cs: 'Kde je originál, např. SharePoint nebo intranet.',
+        },
+      },
+    },
     { name: 'summary', type: 'textarea', localized: true, label: { en: 'Summary', cs: 'Shrnutí' } },
     {
       name: 'keywords',
@@ -78,6 +110,52 @@ export const Articles: CollectionConfig = {
       localized: true,
       required: true,
       label: { en: 'Markdown body', cs: 'Text v Markdownu' },
+    },
+    {
+      name: 'tool',
+      type: 'group',
+      label: { en: 'Tool access', cs: 'Přístup k nástroji' },
+      admin: { condition: (data) => data?.contentType === 'tool' },
+      fields: [
+        {
+          name: 'url',
+          type: 'text',
+          validate: validLinkUrl,
+          label: { en: 'Launch URL', cs: 'Adresa nástroje' },
+        },
+        {
+          name: 'access',
+          type: 'textarea',
+          localized: true,
+          label: { en: 'How to get access', cs: 'Jak získat přístup' },
+        },
+      ],
+    },
+    {
+      type: 'collapsible',
+      label: { en: 'Search and AI metadata', cs: 'Metadata pro vyhledávání a AI' },
+      admin: {
+        description: {
+          en: 'Used by knowledge base search and as an index for the AI assistant.',
+          cs: 'Používá vyhledávání ve znalostní bázi a AI asistent jako index.',
+        },
+      },
+      fields: [
+        {
+          name: 'keywords',
+          type: 'text',
+          hasMany: true,
+          localized: true,
+          label: { en: 'Keywords', cs: 'Klíčová slova' },
+        },
+        {
+          name: 'questions',
+          type: 'text',
+          hasMany: true,
+          localized: true,
+          label: { en: 'Questions this answers', cs: 'Otázky, na které odpovídá' },
+        },
+      ],
     },
     {
       name: 'links',

@@ -2,7 +2,10 @@
  * Idempotent demo seed script.
  *
  * Creates the two demo accounts (ordinary user + administrator) using the
- * credentials from the demo configuration. Run with: `pnpm db:seed`.
+ * credentials from the demo configuration, then the demo knowledge base from
+ * src/content/knowledge-base. Run with: `pnpm db:seed`.
+ * `pnpm db:seed --refresh-knowledge-base` also overwrites existing seeded
+ * topics and articles from the files.
  *
  * Behavior:
  * - Refuses to run when DEMO_ACCOUNTS_ENABLED is false.
@@ -15,10 +18,10 @@
  */
 import 'dotenv/config'
 
+import { seedKnowledgeBase } from '@/features/knowledge-base/seed'
 import { getPayloadClient } from '@/server/payload'
 import { loadDemoAuthConfig, ConfigurationError } from '@/server/config'
 import type { Role } from '@/server/auth'
-import { seedKnowledgeBase } from './seed-knowledge-base'
 
 async function seedUser(email: string, password: string, role: Role, name: string): Promise<void> {
   const payload = await getPayloadClient()
@@ -74,7 +77,9 @@ async function main(): Promise<void> {
 
   await seedUser(demo.admin.email, demo.admin.password, 'admin', 'Demo Admin')
   await seedUser(demo.user.email, demo.user.password, 'user', 'Demo User')
-  await seedKnowledgeBase(await getPayloadClient())
+  await seedKnowledgeBase(await getPayloadClient(), {
+    refresh: process.argv.includes('--refresh-knowledge-base'),
+  })
 
   console.log('[seed] done')
   process.exit(0)
