@@ -7,7 +7,7 @@
  * `src/server/config.ts`.
  */
 
-export const APP_NAME = 'Leadership Journey'
+export const APP_NAME = 'ŠkoLead'
 
 /** Brand shown by the logo images in public/brand. */
 export const BRAND_NAME = 'ŠkoLead'

@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Leadership Journey",
+    "name": "ŠkoLead",
     "tagline": "Bilingual, gamified leadership onboarding",
     "footerNote": "The rubber duck has approved this message."
   },
@@ -24,7 +24,7 @@
     "notSignedIn": "Not signed in"
   },
   "home": {
-    "title": "Welcome to Leadership Journey",
+    "title": "Welcome to ŠkoLead",
     "subtitle": "This page is an integration smoke test: localization, authentication, tRPC and styling. It is meant to be replaced by the real product.",
     "publicApi": {
       "title": "Public tRPC",

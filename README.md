@@ -8,7 +8,7 @@ and must be resolved as part of that work:
 - **No link to `/admin` from `(app)` pages.** Administrators open `/admin` by URL
   or from the header on `(site)` pages.
 
-# Leadership Journey — hackathon project
+# ŠkoLead — hackathon project
 
 A bilingual (English/Czech), gamified leadership onboarding platform. This repository
 contains a single Next.js modular monolith with Payload CMS, tRPC, PostgreSQL,

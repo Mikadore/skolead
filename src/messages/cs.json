@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "Leadership Journey",
+    "name": "ŠkoLead",
     "tagline": "Dvojjazyčná gamifikovaná leadershipová onboardovací platforma",
     "footerNote": "The rubber duck has approved this message."
   },
@@ -24,7 +24,7 @@
     "notSignedIn": "Nepřihlášen"
   },
   "home": {
-    "title": "Vítejte v Leadership Journey",
+    "title": "Vítejte v ŠkoLead",
     "subtitle": "Tato stránka je integrační smoke test: lokalizace, autentizace, tRPC a stylování. Bude nahrazena skutečným produktem.",
     "publicApi": {
       "title": "Veřejné tRPC",
