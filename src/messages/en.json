@@ -106,10 +106,6 @@
       "lessonStudio": "Lesson studio",
       "hrBadge": "HR"
     },
-    "streak": {
-      "title": "{days}-day streak",
-      "progress": "Day {day} of your first {total}"
-    },
     "roles": {
       "admin": "Administrator",
       "user": "User"
