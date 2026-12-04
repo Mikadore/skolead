@@ -1,9 +1,12 @@
 name: CI
 
+# Run on every push to every branch: quality and API tests always run,
+# publish and deploy additionally gate on the push targeting main (see the
+# `if` conditions on those jobs). PRs created with bot/app tokens suppress
+# the pull_request event, so a plain push trigger is the reliable way to
+# test every commit.
 on:
   push:
-    branches: [main]
-  pull_request:
 
 jobs:
   quality:
