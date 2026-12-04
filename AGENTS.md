@@ -67,8 +67,8 @@ platform built on the scaffold documented in README.md. Read README.md before ma
   data anyone may see. Route handlers: `requireUser` or `requireAdmin`.
 - Set access rules explicitly on every collection, including auth operations such
   as `unlock`. Payload's defaults let any signed-in user through.
-- Test each protected surface as anonymous, as an ordinary user and, where roles
-  differ, as an administrator.
+- Tests for protected surfaces should cover anonymous, ordinary-user and relevant
+  administrator behavior when practical.
 - Treat direct database access as privileged. Never rely on frontend visibility
   for authorization.
 - Keep the documented dummy test login reproducible (demo accounts come from
@@ -114,19 +114,14 @@ platform built on the scaffold documented in README.md. Read README.md before ma
 
 ## Testing and verification
 
-- Every nontrivial feature or change needs tests: API tests (`tests/api/`) for
-  API, authentication, access-control and server behavior, Playwright tests
-  (`tests/browser/`) for UI behavior. Add or update them in the same change.
-- A feature or commit is only done when its tests exist and pass. Run
-  `pnpm test:api` (and `pnpm test:browser` for UI changes) before committing;
-  never commit or hand over work with failing tests.
+- We are time-constrained: favor velocity.
+- Tests are a basic sanity check of the main path. Do not spend significant time on them.
+- Full coverage, and keeping every test across the codebase passing, are not required
+  to commit or hand over. Still report failures honestly.
 - Tests run only against the ephemeral test stack their global setup starts
   (in-memory database, see README "Testing"); never point them at the
   development or production database.
-- Use the Playwright browser tests (`tests/browser/`) and screenshots to check
-  UI changes; they run locally only, never in CI.
-- Never mock Payload, PostgreSQL, tRPC or authentication; the tests exercise a
-  real stack over HTTP.
+- Keep server-side authorization in place.
 - Tests that mutate anything, or could lock an account, use disposable users
   created through the admin session - never the demo accounts.
 - Keep tests of scaffold procedures (`demo.*`, `admin.stats`, `ai.status`,

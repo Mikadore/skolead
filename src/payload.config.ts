@@ -9,6 +9,9 @@ import { fileURLToPath } from 'node:url'
 import { locales, defaultLocale, localeLabels } from '@/i18n/config'
 import { adminTranslations } from '@/i18n/admin-translations'
 import { Users } from './collections/Users'
+import { Media } from './collections/Media'
+import { KnowledgeTopics } from './collections/KnowledgeTopics'
+import { Articles } from './collections/Articles'
 import { AiRouting } from './globals/AiRouting'
 import { loadConfig } from './server/config'
 
@@ -53,7 +56,12 @@ export default buildConfig({
     fallback: true,
   },
 
-  collections: [Users],
+  collections: [Users, Media, KnowledgeTopics, Articles],
+
+  upload: {
+    useTempFiles: true,
+    limits: { fileSize: 100 * 1024 * 1024 },
+  },
 
   globals: [AiRouting],
 
