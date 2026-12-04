@@ -46,6 +46,7 @@ CMD ["pnpm", "dev", "--hostname", "0.0.0.0"]
 FROM deps AS ci
 ENV NODE_ENV=production
 COPY --chown=node:node . .
+RUN mkdir -p .next/cache
 
 # ------------------------------------------------------------------------------
 # init: migrations and demo seeding; no Next.js build output is needed
