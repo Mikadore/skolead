@@ -144,6 +144,14 @@ docker compose build app                      # rebuild after Dockerfile changes
 Source files are bind-mounted; hot reloading works. Dependencies live in the
 `app_node_modules` volume — after changing dependencies run
 `docker compose run --rm app pnpm install` so the volume matches the lockfile.
+If startup fails with `EAI_AGAIN` while fetching from `registry.npmjs.org`, Docker
+cannot resolve the package registry. Restore Docker network/DNS access, then sync
+the dependency volume and restart the app:
+
+```sh
+docker compose run --rm --no-deps app pnpm install --frozen-lockfile
+docker compose up -d app
+```
 
 ## Development without Docker (native)
 

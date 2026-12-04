@@ -32,7 +32,15 @@ services:
     stdin_open: true
     tty: true
     # Sync dependency volume with the lockfile, then start the dev server.
-    command: sh -c "pnpm install --frozen-lockfile && pnpm dev --hostname 0.0.0.0"
+    command:
+      - sh
+      - -c
+      - >-
+        pnpm install --frozen-lockfile || {
+          echo "Dependency install failed. Check Docker DNS/network access to registry.npmjs.org, then restart the app.";
+          exit 1;
+        };
+        exec pnpm dev --hostname 0.0.0.0
 
   db:
     image: postgres:18-alpine@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
