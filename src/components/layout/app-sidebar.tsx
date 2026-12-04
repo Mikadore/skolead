@@ -39,7 +39,7 @@ interface NavItem {
 
 const mainNav: NavItem[] = [
   { key: 'home', href: '/home', icon: House },
-  { key: 'learn', href: '/learn', icon: BookOpen, soon: true },
+  { key: 'learn', href: '/learn', icon: BookOpen },
   { key: 'topicMap', href: '/topic-map', icon: Network, soon: true },
   { key: 'timeline', href: '/timeline', icon: Calendar, soon: true },
   { key: 'myTeam', href: '/team', icon: Users },
