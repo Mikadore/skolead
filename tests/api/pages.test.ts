@@ -34,6 +34,15 @@ afterAll(async () => {
 })
 
 describe('redirects', () => {
+  it('redirects / to /home for anonymous and signed-in visitors', async () => {
+    for (const visitor of [session(), redirectsUser.session]) {
+      const response = await visitor.request('/')
+
+      expect(response.status).toBe(307)
+      expect(response.headers.get('location')).toBe('/home')
+    }
+  })
+
   it('redirects anonymous /chat to /login', async () => {
     const response = await session().request('/chat')
 
@@ -84,7 +93,7 @@ describe('redirects', () => {
 
 describe('locale cookie', () => {
   it('renders <html lang="cs"> for NEXT_LOCALE=cs', async () => {
-    const response = await session().request('/', {
+    const response = await session().request('/login', {
       headers: { cookie: 'NEXT_LOCALE=cs' },
     })
 
@@ -94,7 +103,7 @@ describe('locale cookie', () => {
   })
 
   it('falls back to English for an invalid locale cookie', async () => {
-    const response = await session().request('/', {
+    const response = await session().request('/login', {
       headers: { cookie: 'NEXT_LOCALE=xx' },
     })
 
