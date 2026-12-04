@@ -1,0 +1,14 @@
+{
+  "name": "skolead-presentation",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "ŠkoLead jury pitch (reveal.js)",
+  "packageManager": "pnpm@10.17.1",
+  "scripts": {
+    "start": "node serve.mjs"
+  },
+  "dependencies": {
+    "reveal.js": "6.0.2"
+  }
+}
