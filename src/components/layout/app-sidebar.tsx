@@ -12,6 +12,7 @@ import {
   Network,
   PenLine,
   Search,
+  Sparkles,
   Users,
   Zap,
   type LucideIcon,
@@ -169,6 +170,14 @@ export function AppSidebar({ user, className, onNavigate }: AppSidebarProps) {
             {item.soon ? <PlaceholderBadge kind="soon" /> : null}
           </SidebarLink>
         ))}
+
+        <SidebarLink
+          href="/chat"
+          icon={Sparkles}
+          label={tNav('chat')}
+          active={isActive(pathname, '/chat')}
+          onNavigate={onNavigate}
+        />
 
         {user.role === 'admin' ? (
           <>
