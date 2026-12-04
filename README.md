@@ -235,13 +235,13 @@ details.
 
 ### Knowledge base content
 
-The seed also loads the demo knowledge base (5 topics, 21 articles, images and
-one video) from `src/content/knowledge-base/`; see the README there for the file
-layout. It creates only missing topics, articles and media. After editing the
-files, run `pnpm db:seed --refresh-knowledge-base` to overwrite the seeded
-records. All of it is synthetic: Škoda-internal tools, links and limits are
-placeholders. In production the `migrate` service mounts the `media` volume so
-seeded uploads are served by the app.
+The seed also loads the demo knowledge base (5 topics, 36 articles, images and one
+video) from `src/content/knowledge-base/`; see the README there for the file layout.
+It creates missing topics, articles and media, and backfills metadata on existing
+seeded records. After editing the files, run `pnpm db:seed --refresh-knowledge-base`
+to overwrite seeded records. All content is synthetic: Škoda-internal tools, links
+and limits are placeholders. In production the `migrate` service mounts the `media`
+volume so seeded uploads are served by the app.
 
 ### Behavior
 

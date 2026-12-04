@@ -1,12 +1,106 @@
 {
-  "slug": "people-hr",
+  "slug": "people-and-team",
   "order": 1,
-  "title": { "en": "People & HR", "cs": "Lidé a HR" },
+  "title": {
+    "en": "People, HR and team leadership",
+    "cs": "Lidé, HR a vedení týmu"
+  },
   "description": {
-    "en": "Onboarding, labour law basics and absences: the HR side of leading a team.",
-    "cs": "Adaptace, základy pracovního práva a nepřítomnosti: personální stránka vedení týmu."
+    "en": "Onboarding, team communication, fair people processes and everyday leadership.",
+    "cs": "Adaptace, týmová komunikace, férové personální procesy a každodenní vedení."
   },
   "articles": [
+    {
+      "slug": "welcome-a-new-colleague",
+      "title": {
+        "en": "Welcome a new colleague",
+        "cs": "Přivítejte nového kolegu"
+      },
+      "summary": {
+        "en": "Plan a useful first week, make responsibilities clear, and give a new joiner a reliable contact.",
+        "cs": "Naplánujte užitečný první týden, vyjasněte odpovědnosti a určete novému kolegovi spolehlivý kontakt."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Acas induction checklist",
+            "cs": "Kontrolní seznam Acas pro adaptaci"
+          },
+          "url": "https://www.acas.org.uk/template-checklist-for-induction-of-new-staff"
+        }
+      ],
+      "keywords": {
+        "en": ["welcome", "new", "colleague", "people", "team", "leadership", "plan", "useful"],
+        "cs": ["přivítejte", "nového", "kolegu", "vedení", "lidí", "týmu", "naplánujte", "užitečný"]
+      },
+      "contentType": "lesson",
+      "source": "Knowledge base",
+      "order": 1
+    },
+    {
+      "slug": "agree-team-working-preferences",
+      "title": {
+        "en": "Agree team working preferences",
+        "cs": "Domluvte se na způsobu spolupráce"
+      },
+      "summary": {
+        "en": "Use a short team manual to make communication and feedback preferences visible.",
+        "cs": "Pomocí krátkého týmového manuálu zviditelněte preference v komunikaci a zpětné vazbě."
+      },
+      "links": [],
+      "keywords": {
+        "en": [
+          "agree",
+          "team",
+          "working",
+          "preferences",
+          "people",
+          "leadership",
+          "short",
+          "manual"
+        ],
+        "cs": ["domluvte", "způsobu", "spolupráce", "vedení", "lidí", "týmu", "pomocí", "krátkého"]
+      },
+      "contentType": "lesson",
+      "source": "Knowledge base",
+      "order": 2
+    },
+    {
+      "slug": "address-problems-and-conflict",
+      "title": {
+        "en": "Address problems and conflict early",
+        "cs": "Řešte problémy a konflikty včas"
+      },
+      "summary": {
+        "en": "Separate observable work problems from interpersonal conflict and agree a fair next step.",
+        "cs": "Rozlišujte pozorovatelné pracovní problémy od mezilidských konfliktů a domluvte spravedlivý další krok."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Acas: dealing with a problem raised by a worker",
+            "cs": "Acas: řešení problému, který vznesl zaměstnanec"
+          },
+          "url": "https://www.acas.org.uk/dealing-with-a-problem-raised-by-an-employee"
+        }
+      ],
+      "keywords": {
+        "en": [
+          "address",
+          "problems",
+          "conflict",
+          "early",
+          "people",
+          "team",
+          "leadership",
+          "separate"
+        ],
+        "cs": ["řešte", "problémy", "konflikty", "včas", "vedení", "lidí", "týmu", "rozlišujte"]
+      },
+      "contentType": "lesson",
+      "source": "Knowledge base",
+      "order": 3
+    },
     {
       "slug": "onboarding-new-team-member",
       "title": {
@@ -50,7 +144,8 @@
           },
           "url": "/knowledge-base/it-service-desk"
         }
-      ]
+      ],
+      "order": 4
     },
     {
       "slug": "czech-labour-law-essentials",
@@ -114,7 +209,8 @@
           },
           "url": "https://www.expats.cz/czech-news/article/czechia-s-new-labor-code-new-notice-periods-probation-lengths-and-more-what-you-need-to-know1"
         }
-      ]
+      ],
+      "order": 5
     },
     {
       "slug": "handling-absences",
@@ -156,10 +252,15 @@
       },
       "links": [
         {
-          "label": { "en": "People Portal", "cs": "People Portal" },
+          "label": {
+            "en": "People Portal",
+            "cs": "People Portal"
+          },
           "url": "/knowledge-base/people-portal"
         }
-      ]
+      ],
+      "order": 6
     }
-  ]
+  ],
+  "legacyTitle": "People and team leadership"
 }

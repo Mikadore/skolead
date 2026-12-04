@@ -1,15 +1,234 @@
 {
   "slug": "tools",
   "order": 5,
-  "title": { "en": "Tools", "cs": "Nástroje" },
+  "title": {
+    "en": "Tools",
+    "cs": "Nástroje"
+  },
   "description": {
-    "en": "The everyday tools of a team lead: what each one is for, how to get access and where to open it. Internal systems and links are placeholders.",
-    "cs": "Každodenní nástroje vedoucího týmu: k čemu slouží, jak získat přístup a kde je otevřít. Interní systémy a odkazy jsou zástupné."
+    "en": "Placeholder overview of common Microsoft 365 tools. Internal Škoda systems, links, access and policies must be confirmed with IT.",
+    "cs": "Ukázkový přehled běžných nástrojů Microsoft 365. Interní systémy Škoda, odkazy, přístup a pravidla musí potvrdit IT."
   },
   "articles": [
     {
+      "slug": "overview",
+      "title": {
+        "en": "Tools overview",
+        "cs": "Přehled nástrojů"
+      },
+      "summary": {
+        "en": "A placeholder directory for common communication, file-sharing and planning tools.",
+        "cs": "Ukázkový přehled běžných nástrojů pro komunikaci, sdílení souborů a plánování."
+      },
+      "keywords": {
+        "en": ["tools", "Microsoft 365", "access", "IT", "directory", "software"],
+        "cs": ["nástroje", "Microsoft 365", "přístup", "IT", "software"]
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Microsoft 365 help",
+            "cs": "Nápověda Microsoft 365"
+          },
+          "url": "https://support.microsoft.com/microsoft-365"
+        },
+        {
+          "label": {
+            "en": "Outlook: email and calendar",
+            "cs": "Outlook: e-mail a kalendář"
+          },
+          "url": "/knowledge-base/outlook"
+        },
+        {
+          "label": {
+            "en": "Teams: conversations and calls",
+            "cs": "Teams: konverzace a hovory"
+          },
+          "url": "/knowledge-base/teams"
+        },
+        {
+          "label": {
+            "en": "SharePoint: shared team documents",
+            "cs": "SharePoint: sdílené týmové dokumenty"
+          },
+          "url": "/knowledge-base/sharepoint"
+        },
+        {
+          "label": {
+            "en": "OneDrive: personal working files",
+            "cs": "OneDrive: osobní pracovní soubory"
+          },
+          "url": "/knowledge-base/onedrive"
+        },
+        {
+          "label": {
+            "en": "Planner: lightweight task ownership",
+            "cs": "Planner: jednoduché přiřazení úkolů"
+          },
+          "url": "/knowledge-base/planner"
+        },
+        {
+          "label": {
+            "en": "Microsoft Outlook",
+            "cs": "Microsoft Outlook"
+          },
+          "url": "/knowledge-base/microsoft-outlook"
+        },
+        {
+          "label": {
+            "en": "Microsoft Teams",
+            "cs": "Microsoft Teams"
+          },
+          "url": "/knowledge-base/microsoft-teams"
+        },
+        {
+          "label": {
+            "en": "SharePoint & OneDrive",
+            "cs": "SharePoint a OneDrive"
+          },
+          "url": "/knowledge-base/sharepoint-and-onedrive"
+        },
+        {
+          "label": {
+            "en": "Microsoft Planner",
+            "cs": "Microsoft Planner"
+          },
+          "url": "/knowledge-base/microsoft-planner"
+        },
+        {
+          "label": {
+            "en": "Power BI dashboards",
+            "cs": "Dashboardy Power BI"
+          },
+          "url": "/knowledge-base/power-bi"
+        },
+        {
+          "label": {
+            "en": "SAP (purchasing and cost reports)",
+            "cs": "SAP (nákup a nákladové reporty)"
+          },
+          "url": "/knowledge-base/sap"
+        },
+        {
+          "label": {
+            "en": "People Portal (HR self-service)",
+            "cs": "People Portal (HR samoobsluha)"
+          },
+          "url": "/knowledge-base/people-portal"
+        },
+        {
+          "label": {
+            "en": "IT Service Desk",
+            "cs": "IT Service Desk"
+          },
+          "url": "/knowledge-base/it-service-desk"
+        }
+      ],
+      "contentType": "lesson",
+      "source": "Knowledge base",
+      "order": 1
+    },
+    {
+      "slug": "outlook",
+      "title": {
+        "en": "Outlook: email and calendar",
+        "cs": "Outlook: e-mail a kalendář"
+      },
+      "summary": {
+        "en": "Use clear meeting invitations and thoughtful email practices. Placeholder guidance only.",
+        "cs": "Používejte srozumitelné pozvánky a promyšleně pracujte s e-mailem. Pouze ukázkový obsah."
+      },
+      "keywords": {
+        "en": ["Outlook", "email", "calendar", "meetings"],
+        "cs": ["Outlook", "e-mail", "kalendář", "schůzky"]
+      },
+      "links": [],
+      "contentType": "tool",
+      "source": "Knowledge base",
+      "order": 2
+    },
+    {
+      "slug": "teams",
+      "title": {
+        "en": "Teams: conversations and calls",
+        "cs": "Teams: konverzace a hovory"
+      },
+      "summary": {
+        "en": "Keep team conversations discoverable and calls focused. Placeholder guidance only.",
+        "cs": "Udržujte týmové konverzace dohledatelné a hovory věcné. Pouze ukázkový obsah."
+      },
+      "keywords": {
+        "en": ["Teams", "chat", "channels", "calls", "handover"],
+        "cs": ["Teams", "chat", "kanály", "hovory", "předání"]
+      },
+      "links": [],
+      "contentType": "tool",
+      "source": "Knowledge base",
+      "order": 3
+    },
+    {
+      "slug": "sharepoint",
+      "title": {
+        "en": "SharePoint: shared team documents",
+        "cs": "SharePoint: sdílené týmové dokumenty"
+      },
+      "summary": {
+        "en": "Maintain a shared source of truth for team documents. Placeholder guidance only.",
+        "cs": "Udržujte společný aktuální zdroj týmových dokumentů. Pouze ukázkový obsah."
+      },
+      "keywords": {
+        "en": ["SharePoint", "documents", "files", "shared", "permissions"],
+        "cs": ["SharePoint", "dokumenty", "soubory", "sdílení", "oprávnění"]
+      },
+      "links": [],
+      "contentType": "tool",
+      "source": "Knowledge base",
+      "order": 4
+    },
+    {
+      "slug": "onedrive",
+      "title": {
+        "en": "OneDrive: personal working files",
+        "cs": "OneDrive: osobní pracovní soubory"
+      },
+      "summary": {
+        "en": "Know when to move a draft into an approved shared team location. Placeholder guidance only.",
+        "cs": "Zjistěte, kdy přesunout návrh do schváleného týmového úložiště. Pouze ukázkový obsah."
+      },
+      "keywords": {
+        "en": ["OneDrive", "files", "storage", "sharing", "permissions"],
+        "cs": ["OneDrive", "soubory", "úložiště", "sdílení", "oprávnění"]
+      },
+      "links": [],
+      "contentType": "tool",
+      "source": "Knowledge base",
+      "order": 5
+    },
+    {
+      "slug": "planner",
+      "title": {
+        "en": "Planner: lightweight task ownership",
+        "cs": "Planner: jednoduché přiřazení úkolů"
+      },
+      "summary": {
+        "en": "Make task owners, due dates and blockers visible. Placeholder guidance only.",
+        "cs": "Zviditelněte odpovědnosti, termíny a překážky úkolů. Pouze ukázkový obsah."
+      },
+      "keywords": {
+        "en": ["Planner", "tasks", "ownership", "due dates", "planning"],
+        "cs": ["Planner", "úkoly", "odpovědnost", "termíny", "plánování"]
+      },
+      "links": [],
+      "contentType": "tool",
+      "source": "Knowledge base",
+      "order": 6
+    },
+    {
       "slug": "microsoft-outlook",
-      "title": { "en": "Microsoft Outlook", "cs": "Microsoft Outlook" },
+      "title": {
+        "en": "Microsoft Outlook",
+        "cs": "Microsoft Outlook"
+      },
       "summary": {
         "en": "Email, calendar, shared mailboxes and meeting room booking.",
         "cs": "E-mail, kalendář, sdílené schránky a rezervace zasedaček."
@@ -42,11 +261,15 @@
           "How do I get a shared team mailbox?"
         ],
         "cs": ["Jak zarezervovat zasedačku?", "Jak nastavit automatickou odpověď?"]
-      }
+      },
+      "order": 7
     },
     {
       "slug": "microsoft-teams",
-      "title": { "en": "Microsoft Teams", "cs": "Microsoft Teams" },
+      "title": {
+        "en": "Microsoft Teams",
+        "cs": "Microsoft Teams"
+      },
       "summary": {
         "en": "Chat, online meetings and team channels – the main place for team communication.",
         "cs": "Chat, online schůzky a týmové kanály – hlavní místo pro týmovou komunikaci."
@@ -79,11 +302,15 @@
           "How do I share a file in Teams?"
         ],
         "cs": ["Jak vytvořit kanál pro tým?", "Použít chat, nebo kanál?"]
-      }
+      },
+      "order": 8
     },
     {
       "slug": "sharepoint-and-onedrive",
-      "title": { "en": "SharePoint & OneDrive", "cs": "SharePoint a OneDrive" },
+      "title": {
+        "en": "SharePoint & OneDrive",
+        "cs": "SharePoint a OneDrive"
+      },
       "summary": {
         "en": "Where documents live: personal files in OneDrive, shared team and department documents in SharePoint.",
         "cs": "Kde jsou dokumenty: osobní soubory v OneDrive, sdílené týmové dokumenty v SharePointu."
@@ -116,11 +343,15 @@
           "Who can give me access to a SharePoint site?"
         ],
         "cs": ["Kam ukládat týmové dokumenty?", "Jak obnovit starší verzi souboru?"]
-      }
+      },
+      "order": 9
     },
     {
       "slug": "microsoft-planner",
-      "title": { "en": "Microsoft Planner", "cs": "Microsoft Planner" },
+      "title": {
+        "en": "Microsoft Planner",
+        "cs": "Microsoft Planner"
+      },
       "summary": {
         "en": "Simple task boards for team actions, improvement ideas and onboarding checklists.",
         "cs": "Jednoduché nástěnky úkolů pro týmové akce, nápady na zlepšení a adaptační checklisty."
@@ -141,11 +372,15 @@
       "questions": {
         "en": ["How do I track team actions?", "How do I assign a task to a colleague?"],
         "cs": ["Jak sledovat týmové úkoly?", "Jak přiřadit úkol kolegovi?"]
-      }
+      },
+      "order": 10
     },
     {
       "slug": "power-bi",
-      "title": { "en": "Power BI dashboards", "cs": "Dashboardy Power BI" },
+      "title": {
+        "en": "Power BI dashboards",
+        "cs": "Dashboardy Power BI"
+      },
       "summary": {
         "en": "KPI dashboards for output, quality, absence and cost centre numbers.",
         "cs": "Dashboardy s KPI pro výkon, kvalitu, nepřítomnost a náklady střediska."
@@ -170,7 +405,8 @@
           "How do I see the sickness rate of my team?"
         ],
         "cs": ["Kde najdu KPI svého týmu?", "Jak získat přístup k reportu Power BI?"]
-      }
+      },
+      "order": 11
     },
     {
       "slug": "sap",
@@ -209,11 +445,15 @@
           "Where is my cost centre report?"
         ],
         "cs": ["Jak vytvořit nákupní požadavek v SAP?", "Jak potvrdit příjem zboží?"]
-      }
+      },
+      "order": 12
     },
     {
       "slug": "people-portal",
-      "title": { "en": "People Portal (HR self-service)", "cs": "People Portal (HR samoobsluha)" },
+      "title": {
+        "en": "People Portal (HR self-service)",
+        "cs": "People Portal (HR samoobsluha)"
+      },
       "summary": {
         "en": "Placeholder: approve leave, record absences, check overtime and see your team's org chart.",
         "cs": "Zástupný text: schvalování dovolené, evidence nepřítomností, přehled přesčasů a organizační schéma týmu."
@@ -253,11 +493,15 @@
           "How do I check overtime of my team?"
         ],
         "cs": ["Jak schválit žádost o dovolenou?", "Kde zapsat nemoc?"]
-      }
+      },
+      "order": 13
     },
     {
       "slug": "it-service-desk",
-      "title": { "en": "IT Service Desk", "cs": "IT Service Desk" },
+      "title": {
+        "en": "IT Service Desk",
+        "cs": "IT Service Desk"
+      },
       "summary": {
         "en": "Placeholder: order accounts, hardware and access rights, and report IT problems.",
         "cs": "Zástupný text: objednávka účtů, hardwaru a přístupových práv a hlášení IT problémů."
@@ -297,7 +541,9 @@
           "How do I reset my password?"
         ],
         "cs": ["Jak objednat notebook a účty pro nového zaměstnance?", "Jak nahlásit IT problém?"]
-      }
+      },
+      "order": 14
     }
-  ]
+  ],
+  "legacyTitle": "Tools"
 }

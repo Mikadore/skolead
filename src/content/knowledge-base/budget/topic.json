@@ -1,7 +1,10 @@
 {
   "slug": "budget",
   "order": 4,
-  "title": { "en": "Budget & cost control", "cs": "Rozpočet a řízení nákladů" },
+  "title": {
+    "en": "Budget & cost control",
+    "cs": "Rozpočet a řízení nákladů"
+  },
   "description": {
     "en": "Cost centres, the budget cycle and purchase approvals: the money side of running a team.",
     "cs": "Nákladová střediska, rozpočtový cyklus a schvalování nákupů: finanční stránka vedení týmu."
@@ -49,10 +52,14 @@
       },
       "links": [
         {
-          "label": { "en": "Power BI dashboards", "cs": "Dashboardy Power BI" },
+          "label": {
+            "en": "Power BI dashboards",
+            "cs": "Dashboardy Power BI"
+          },
           "url": "/knowledge-base/power-bi"
         }
-      ]
+      ],
+      "order": 1
     },
     {
       "slug": "annual-budget-cycle",
@@ -91,7 +98,8 @@
           "How do I request money for a new investment?"
         ],
         "cs": ["Kdy se plánuje rozpočet na další rok?", "Jaký je rozdíl mezi rozpočtem a výhledem?"]
-      }
+      },
+      "order": 2
     },
     {
       "slug": "purchase-requests-and-approvals",
@@ -133,7 +141,16 @@
         ],
         "cs": ["Jak objednat vybavení pro tým?", "Kdo schvaluje nákupní požadavek?"]
       },
-      "links": [{ "label": { "en": "SAP", "cs": "SAP" }, "url": "/knowledge-base/sap" }]
+      "links": [
+        {
+          "label": {
+            "en": "SAP",
+            "cs": "SAP"
+          },
+          "url": "/knowledge-base/sap"
+        }
+      ],
+      "order": 3
     }
   ]
 }
