@@ -201,5 +201,67 @@
         "nameTooLong": "Use at most 80 characters."
       }
     }
+  },
+  "lesson": {
+    "close": "Close lesson",
+    "progressLabel": "Lesson progress",
+    "progress": "{title} · {current} / {total}",
+    "continue": "Continue",
+    "check": "Check",
+    "skip": "Skip",
+    "skipVideo": "Skip video",
+    "stepWatch": "Step {number} · Watch",
+    "stepLearn": "Step {number} · Learn",
+    "question": "Question {number} of {total}",
+    "questionMatch": "Question {number} of {total} · Match",
+    "sampleContent": "Sample content — not real Škoda limits",
+    "correct": "Correct!",
+    "incorrect": "Not quite",
+    "true": "True",
+    "false": "False",
+    "trueFalsePrompt": "True or false: {statement}",
+    "matchHint": "Tap a request, then tap who approves it.",
+    "reviewAnswers": "Review answers",
+    "backToPath": "Back to my path",
+    "recap": {
+      "badge": "Final recap",
+      "question": "Question {number} of {total}",
+      "goal": "Answer all {total} correctly to pass the lesson",
+      "missHint": "Miss one? You’ll get a quick review of that part, then retake the recap.",
+      "noSkipping": "No skipping in the recap"
+    },
+    "review": {
+      "badge": "Quick review",
+      "retake": "Retake the recap"
+    },
+    "result": {
+      "title": "Lesson passed!",
+      "xp": "+{xp} XP",
+      "xpLabel": "earned",
+      "streak": "{days, plural, one {# day} other {# days}}",
+      "streakLabel": "streak",
+      "recap": "{correct} / {total}",
+      "recapLabel": "recap correct",
+      "unlocked": "Unlocked in your timeline",
+      "due": "Due {date}"
+    },
+    "answers": {
+      "title": "Your answers",
+      "yours": "Your answer",
+      "correct": "Correct answer",
+      "skipped": "Skipped",
+      "back": "Back to results"
+    },
+    "start": "Start",
+    "stepOverview": "Step {number} · Overview",
+    "requiredByHr": "Assigned by HR · Required",
+    "basedOn": "This lesson is based on",
+    "openSource": "Open source",
+    "overviewMeta": "About {minutes} min · +{xp} XP · Final recap to pass",
+    "questionSort": "Question {number} of {total} · Sort",
+    "pickOne": "Pick one answer",
+    "sortedCount": "{sorted} of {total} sorted",
+    "sortHere": "Put it here",
+    "checkToRecap": "Continue to recap"
   }
 }
