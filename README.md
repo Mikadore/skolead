@@ -521,7 +521,8 @@ later setup and deploy runs.
 ### Deploy, backup, restore and rollback
 
 On a push to `main`, Actions waits for quality and API tests, publishes the image,
-then runs `uv run pyinfra inventory.py deploy.py` in the `production` environment.
+then runs `uv run pyinfra --yes inventory.py deploy.py` in the `production`
+environment. `--yes` lets the noninteractive runner execute the planned changes.
 The deploy pulls the GHCR image by digest, waits for PostgreSQL, takes and verifies
 a database backup, applies Payload migrations, seeds the demo accounts, and waits
 for `/api/health` to report `database: reachable`. A migration failure leaves the

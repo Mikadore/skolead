@@ -39,7 +39,7 @@ For a manual deploy, also provide `SSH_KEY_PATH`, `IMAGE_DIGEST`, `GHCR_USER`,
 `GITHUB_TOKEN`, and both demo passwords, then run:
 
 ```sh
-uv run pyinfra inventory.py deploy.py
+uv run pyinfra --yes inventory.py deploy.py
 ```
 
 The deploy refreshes Compose, `.env`, and scripts; uploads GHCR and seed inputs as
