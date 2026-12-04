@@ -88,9 +88,8 @@ between Czech and English.
 
 ## Known limitations
 
-- The home page is a placeholder in this version. Use **Learn** to select a lesson.
 - Lesson step progress is saved in the current browser, not synchronized across
-  devices. The holiday completion and follow-up are not yet connected end to end;
+  devices. The company holiday lesson and follow-up also use browser-local state;
   the displayed streak and timeline tasks are placeholders.
 - AI chat requires a configured, working provider. Knowledge retrieval uses
   keyword-based search; answers are not guaranteed and conversations are not saved.
