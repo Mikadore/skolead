@@ -183,6 +183,10 @@ export interface KnowledgeTopic {
   title: string;
   description?: string | null;
   order?: number | null;
+  /**
+   * Stable identifier used by the seed. The topic "tools" gets its own overview page.
+   */
+  slug?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -195,6 +199,15 @@ export interface Article {
   title: string;
   topic: number | KnowledgeTopic;
   order?: number | null;
+  /**
+   * Optional. Gives the article the address /knowledge-base/<slug>.
+   */
+  slug?: string | null;
+  contentType: 'lesson' | 'document' | 'presentation' | 'link' | 'tool';
+  /**
+   * Where the original lives, e.g. SharePoint or Intranet.
+   */
+  source?: string | null;
   summary?: string | null;
   /**
    * Terms the learner or AI may use when searching this article.
@@ -202,6 +215,12 @@ export interface Article {
   keywords?: string[] | null;
   video?: (number | null) | Media;
   body: string;
+  tool?: {
+    url?: string | null;
+    access?: string | null;
+  };
+  keywords?: string[] | null;
+  questions?: string[] | null;
   links?:
     | {
         label: string;
@@ -345,6 +364,7 @@ export interface KnowledgeTopicsSelect<T extends boolean = true> {
   title?: T;
   description?: T;
   order?: T;
+  slug?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -356,10 +376,21 @@ export interface ArticlesSelect<T extends boolean = true> {
   title?: T;
   topic?: T;
   order?: T;
+  slug?: T;
+  contentType?: T;
+  source?: T;
   summary?: T;
   keywords?: T;
   video?: T;
   body?: T;
+  tool?:
+    | T
+    | {
+        url?: T;
+        access?: T;
+      };
+  keywords?: T;
+  questions?: T;
   links?:
     | T
     | {

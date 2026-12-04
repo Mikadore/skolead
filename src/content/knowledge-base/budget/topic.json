@@ -1,0 +1,139 @@
+{
+  "slug": "budget",
+  "order": 4,
+  "title": { "en": "Budget & cost control", "cs": "Rozpočet a řízení nákladů" },
+  "description": {
+    "en": "Cost centres, the budget cycle and purchase approvals: the money side of running a team.",
+    "cs": "Nákladová střediska, rozpočtový cyklus a schvalování nákupů: finanční stránka vedení týmu."
+  },
+  "articles": [
+    {
+      "slug": "cost-centre-basics",
+      "title": {
+        "en": "Understanding your cost centre",
+        "cs": "Jak rozumět svému nákladovému středisku"
+      },
+      "summary": {
+        "en": "What a cost centre is, what your team spends money on and which numbers to watch each month.",
+        "cs": "Co je nákladové středisko, za co tým utrácí a která čísla sledovat každý měsíc."
+      },
+      "contentType": "document",
+      "source": "Controlling",
+      "keywords": {
+        "en": [
+          "cost centre",
+          "cost center",
+          "budget",
+          "personnel costs",
+          "overtime costs",
+          "variance",
+          "controlling",
+          "monthly report"
+        ],
+        "cs": [
+          "nákladové středisko",
+          "rozpočet",
+          "osobní náklady",
+          "přesčasy",
+          "odchylka",
+          "controlling"
+        ]
+      },
+      "questions": {
+        "en": [
+          "What is a cost centre?",
+          "Which costs does my team budget include?",
+          "How do I read the monthly cost report?"
+        ],
+        "cs": ["Co je nákladové středisko?", "Jak číst měsíční report nákladů?"]
+      },
+      "links": [
+        {
+          "label": { "en": "Power BI dashboards", "cs": "Dashboardy Power BI" },
+          "url": "/knowledge-base/power-bi"
+        }
+      ]
+    },
+    {
+      "slug": "annual-budget-cycle",
+      "title": {
+        "en": "The annual budget cycle",
+        "cs": "Roční rozpočtový cyklus"
+      },
+      "summary": {
+        "en": "Plan, approve, track and forecast: what happens when, and what is expected from a team lead.",
+        "cs": "Plán, schválení, sledování a výhled: co se kdy děje a co se očekává od vedoucího týmu."
+      },
+      "contentType": "presentation",
+      "source": "SharePoint",
+      "keywords": {
+        "en": [
+          "budget planning",
+          "budget cycle",
+          "forecast",
+          "headcount planning",
+          "investment request",
+          "fiscal year",
+          "controller"
+        ],
+        "cs": [
+          "plánování rozpočtu",
+          "rozpočtový cyklus",
+          "výhled",
+          "forecast",
+          "plán počtu zaměstnanců"
+        ]
+      },
+      "questions": {
+        "en": [
+          "When is the budget for next year planned?",
+          "What is the difference between a budget and a forecast?",
+          "How do I request money for a new investment?"
+        ],
+        "cs": ["Kdy se plánuje rozpočet na další rok?", "Jaký je rozdíl mezi rozpočtem a výhledem?"]
+      }
+    },
+    {
+      "slug": "purchase-requests-and-approvals",
+      "title": {
+        "en": "Purchase requests and approvals",
+        "cs": "Nákupní požadavky a schvalování"
+      },
+      "summary": {
+        "en": "How to order what your team needs, from catalogue items to larger purchases, and who approves what.",
+        "cs": "Jak objednat, co tým potřebuje – od katalogových položek po větší nákupy – a kdo co schvaluje."
+      },
+      "contentType": "document",
+      "source": "Intranet",
+      "keywords": {
+        "en": [
+          "purchase request",
+          "purchase requisition",
+          "approval limit",
+          "SAP",
+          "purchase order",
+          "goods receipt",
+          "procurement",
+          "ordering"
+        ],
+        "cs": [
+          "nákupní požadavek",
+          "objednávka",
+          "schvalovací limit",
+          "SAP",
+          "příjem zboží",
+          "nákup"
+        ]
+      },
+      "questions": {
+        "en": [
+          "How do I order equipment for my team?",
+          "Who approves a purchase request?",
+          "Why has an invoice not been paid?"
+        ],
+        "cs": ["Jak objednat vybavení pro tým?", "Kdo schvaluje nákupní požadavek?"]
+      },
+      "links": [{ "label": { "en": "SAP", "cs": "SAP" }, "url": "/knowledge-base/sap" }]
+    }
+  ]
+}

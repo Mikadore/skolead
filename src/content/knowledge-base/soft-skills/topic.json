@@ -1,0 +1,118 @@
+{
+  "slug": "soft-skills",
+  "order": 2,
+  "title": { "en": "Communication & soft skills", "cs": "Komunikace a měkké dovednosti" },
+  "description": {
+    "en": "Feedback, one-to-ones and conflict: the everyday conversations that build trust.",
+    "cs": "Zpětná vazba, rozhovory jeden na jednoho a konflikty: každodenní rozhovory, které budují důvěru."
+  },
+  "articles": [
+    {
+      "slug": "giving-feedback-sbi",
+      "title": {
+        "en": "Giving feedback with the SBI model",
+        "cs": "Zpětná vazba podle modelu SBI"
+      },
+      "summary": {
+        "en": "Situation, Behaviour, Impact – a simple structure for praise and criticism that people can act on.",
+        "cs": "Situace, chování, dopad – jednoduchá struktura pro pochvalu i kritiku, se kterou lidé umí pracovat."
+      },
+      "contentType": "lesson",
+      "source": "ŠkoLead",
+      "video": "sbi-feedback-overview.mp4",
+      "keywords": {
+        "en": [
+          "feedback",
+          "SBI",
+          "situation behaviour impact",
+          "praise",
+          "criticism",
+          "difficult conversation",
+          "coaching"
+        ],
+        "cs": [
+          "zpětná vazba",
+          "SBI",
+          "situace chování dopad",
+          "pochvala",
+          "kritika",
+          "obtížný rozhovor"
+        ]
+      },
+      "questions": {
+        "en": [
+          "How do I give constructive feedback?",
+          "How do I criticise someone without making them defensive?",
+          "What is the SBI model?"
+        ],
+        "cs": ["Jak dát konstruktivní zpětnou vazbu?", "Co je model SBI?"]
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Center for Creative Leadership: Feedback that works",
+            "cs": "Center for Creative Leadership: Feedback that works"
+          },
+          "url": "https://www.ccl.org/wp-content/uploads/2017/03/Feedback-that-works-Flyer_A4-Final-v4.pdf"
+        }
+      ]
+    },
+    {
+      "slug": "effective-one-on-ones",
+      "title": {
+        "en": "Running effective one-to-ones",
+        "cs": "Jak vést rozhovory jeden na jednoho"
+      },
+      "summary": {
+        "en": "A 30-minute format for regular one-to-ones, with question ideas for each part.",
+        "cs": "Třicetiminutový formát pravidelných schůzek jeden na jednoho s náměty na otázky."
+      },
+      "contentType": "lesson",
+      "source": "ŠkoLead",
+      "keywords": {
+        "en": ["one-to-one", "1:1", "check-in", "coaching", "agenda", "employee engagement"],
+        "cs": ["one-to-one", "1:1", "pravidelná schůzka", "koučink", "agenda"]
+      },
+      "questions": {
+        "en": [
+          "How often should I have one-to-ones?",
+          "What should I ask in a one-to-one?",
+          "How do I structure a 1:1 meeting?"
+        ],
+        "cs": ["Jak často mít schůzky 1:1?", "Na co se ptát na schůzce 1:1?"]
+      }
+    },
+    {
+      "slug": "handling-team-conflict",
+      "title": {
+        "en": "Handling conflict in the team",
+        "cs": "Řešení konfliktů v týmu"
+      },
+      "summary": {
+        "en": "The five conflict styles and a step-by-step approach to mediating between two colleagues.",
+        "cs": "Pět stylů řešení konfliktu a postup, jak urovnat spor mezi dvěma kolegy."
+      },
+      "contentType": "lesson",
+      "source": "ŠkoLead",
+      "keywords": {
+        "en": [
+          "conflict",
+          "mediation",
+          "Thomas-Kilmann",
+          "disagreement",
+          "team tension",
+          "difficult colleague"
+        ],
+        "cs": ["konflikt", "mediace", "spor", "napětí v týmu", "neshoda"]
+      },
+      "questions": {
+        "en": [
+          "Two people in my team do not get along – what do I do?",
+          "When should I step into a conflict?",
+          "What are the conflict handling styles?"
+        ],
+        "cs": ["Dva lidé v týmu spolu nevycházejí – co dělat?", "Kdy zasáhnout do konfliktu?"]
+      }
+    }
+  ]
+}

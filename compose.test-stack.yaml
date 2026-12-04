@@ -36,4 +36,5 @@ services:
 
   migrate:
     image: !override skolead:test
+    volumes: !reset []
     restart: 'no'

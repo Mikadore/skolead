@@ -88,6 +88,10 @@ services:
       db:
         condition: service_healthy
     user: node
+    # The seed uploads knowledge base images; Payload stores them in
+    # <working_dir>/media, which must be the volume the app serves from.
+    volumes:
+      - media:/ops/media
     command: ['pnpm', 'db:migrate']
     logging:
       driver: json-file

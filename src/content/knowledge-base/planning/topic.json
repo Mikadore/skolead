@@ -1,0 +1,163 @@
+{
+  "slug": "planning",
+  "order": 3,
+  "title": { "en": "Planning & work allocation", "cs": "Plánování a rozdělování práce" },
+  "description": {
+    "en": "Priorities, delegation, shift capacity and goals: getting the right work done by the right people.",
+    "cs": "Priority, delegování, kapacita směn a cíle: aby správnou práci dělali správní lidé."
+  },
+  "articles": [
+    {
+      "slug": "prioritising-with-eisenhower",
+      "title": {
+        "en": "Prioritising with the Eisenhower matrix",
+        "cs": "Stanovení priorit pomocí Eisenhowerovy matice"
+      },
+      "summary": {
+        "en": "Sort tasks by urgency and importance so firefighting does not eat your whole week.",
+        "cs": "Rozřaďte úkoly podle naléhavosti a důležitosti, aby vám hašení požárů nesnědlo celý týden."
+      },
+      "contentType": "lesson",
+      "source": "ŠkoLead",
+      "keywords": {
+        "en": [
+          "prioritisation",
+          "Eisenhower matrix",
+          "urgent important",
+          "time management",
+          "to-do list",
+          "weekly planning"
+        ],
+        "cs": [
+          "priority",
+          "Eisenhowerova matice",
+          "naléhavé a důležité",
+          "time management",
+          "plánování týdne"
+        ]
+      },
+      "questions": {
+        "en": [
+          "How do I decide what to work on first?",
+          "I have too many tasks – what can I drop?",
+          "What is the Eisenhower matrix?"
+        ],
+        "cs": ["Jak se rozhodnout, co dělat jako první?", "Mám příliš úkolů – co vynechat?"]
+      }
+    },
+    {
+      "slug": "delegation-and-raci",
+      "title": {
+        "en": "Delegation and the RACI matrix",
+        "cs": "Delegování a matice RACI"
+      },
+      "summary": {
+        "en": "How to hand over work well and make responsibilities visible with RACI.",
+        "cs": "Jak dobře předat práci a zviditelnit odpovědnosti pomocí matice RACI."
+      },
+      "contentType": "document",
+      "source": "SharePoint",
+      "keywords": {
+        "en": [
+          "delegation",
+          "RACI",
+          "responsibility",
+          "accountability",
+          "roles",
+          "work allocation",
+          "empowerment"
+        ],
+        "cs": ["delegování", "RACI", "odpovědnost", "role", "rozdělení práce"]
+      },
+      "questions": {
+        "en": [
+          "How do I delegate a task properly?",
+          "What does RACI stand for?",
+          "Who is accountable when several people work on a task?"
+        ],
+        "cs": ["Jak správně delegovat úkol?", "Co znamená RACI?"]
+      }
+    },
+    {
+      "slug": "shift-and-capacity-planning",
+      "title": {
+        "en": "Shift and capacity planning basics",
+        "cs": "Základy plánování směn a kapacit"
+      },
+      "summary": {
+        "en": "Compare demand with available hours, plan for leave and sickness, and spot gaps weeks ahead.",
+        "cs": "Porovnejte potřebu s dostupnými hodinami, počítejte s dovolenými a nemocí a odhalte mezery s předstihem."
+      },
+      "contentType": "document",
+      "source": "Intranet",
+      "keywords": {
+        "en": [
+          "shift plan",
+          "capacity",
+          "staffing",
+          "workforce planning",
+          "holiday planning",
+          "overtime",
+          "multi-skilling",
+          "skill matrix"
+        ],
+        "cs": [
+          "plán směn",
+          "kapacita",
+          "obsazení",
+          "dovolené",
+          "přesčasy",
+          "zastupitelnost",
+          "matice dovedností"
+        ]
+      },
+      "questions": {
+        "en": [
+          "How do I plan shifts around summer holidays?",
+          "How much buffer should I plan for sickness?",
+          "What is a skill matrix?"
+        ],
+        "cs": ["Jak naplánovat směny o letních dovolených?", "Jakou rezervu nechat na nemocnost?"]
+      },
+      "links": [
+        {
+          "label": { "en": "Microsoft Planner", "cs": "Microsoft Planner" },
+          "url": "/knowledge-base/microsoft-planner"
+        }
+      ]
+    },
+    {
+      "slug": "smart-goals",
+      "title": {
+        "en": "Setting SMART goals",
+        "cs": "Stanovení cílů metodou SMART"
+      },
+      "summary": {
+        "en": "Write goals that are specific, measurable, achievable, relevant and time-bound.",
+        "cs": "Formulujte cíle konkrétní, měřitelné, dosažitelné, relevantní a časově ohraničené."
+      },
+      "contentType": "lesson",
+      "source": "ŠkoLead",
+      "keywords": {
+        "en": [
+          "goals",
+          "SMART",
+          "objectives",
+          "targets",
+          "KPI",
+          "performance review",
+          "development plan"
+        ],
+        "cs": ["cíle", "SMART", "KPI", "hodnocení výkonu", "rozvojový plán"]
+      },
+      "questions": {
+        "en": [
+          "How do I write a good goal for an employee?",
+          "What does SMART stand for?",
+          "How many goals should a team member have?"
+        ],
+        "cs": ["Jak napsat dobrý cíl pro zaměstnance?", "Co znamená SMART?"]
+      }
+    }
+  ]
+}

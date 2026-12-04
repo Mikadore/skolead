@@ -1,0 +1,303 @@
+{
+  "slug": "tools",
+  "order": 5,
+  "title": { "en": "Tools", "cs": "Nástroje" },
+  "description": {
+    "en": "The everyday tools of a team lead: what each one is for, how to get access and where to open it. Internal systems and links are placeholders.",
+    "cs": "Každodenní nástroje vedoucího týmu: k čemu slouží, jak získat přístup a kde je otevřít. Interní systémy a odkazy jsou zástupné."
+  },
+  "articles": [
+    {
+      "slug": "microsoft-outlook",
+      "title": { "en": "Microsoft Outlook", "cs": "Microsoft Outlook" },
+      "summary": {
+        "en": "Email, calendar, shared mailboxes and meeting room booking.",
+        "cs": "E-mail, kalendář, sdílené schránky a rezervace zasedaček."
+      },
+      "contentType": "tool",
+      "source": "Microsoft 365",
+      "tool": {
+        "url": "https://outlook.office.com",
+        "access": {
+          "en": "Included with every company account. Shared team mailboxes are requested through the IT Service Desk.",
+          "cs": "Součást každého firemního účtu. Sdílené týmové schránky se objednávají přes IT Service Desk."
+        }
+      },
+      "keywords": {
+        "en": [
+          "Outlook",
+          "email",
+          "calendar",
+          "meeting room",
+          "shared mailbox",
+          "out of office",
+          "Microsoft 365"
+        ],
+        "cs": ["Outlook", "e-mail", "kalendář", "zasedačka", "sdílená schránka", "nepřítomnost"]
+      },
+      "questions": {
+        "en": [
+          "How do I book a meeting room?",
+          "How do I set an out-of-office reply?",
+          "How do I get a shared team mailbox?"
+        ],
+        "cs": ["Jak zarezervovat zasedačku?", "Jak nastavit automatickou odpověď?"]
+      }
+    },
+    {
+      "slug": "microsoft-teams",
+      "title": { "en": "Microsoft Teams", "cs": "Microsoft Teams" },
+      "summary": {
+        "en": "Chat, online meetings and team channels – the main place for team communication.",
+        "cs": "Chat, online schůzky a týmové kanály – hlavní místo pro týmovou komunikaci."
+      },
+      "contentType": "tool",
+      "source": "Microsoft 365",
+      "tool": {
+        "url": "https://teams.microsoft.com",
+        "access": {
+          "en": "Included with every company account. New teams for departments are created on request via the IT Service Desk (placeholder process).",
+          "cs": "Součást každého firemního účtu. Nové týmy pro oddělení se zakládají na žádost přes IT Service Desk (zástupný proces)."
+        }
+      },
+      "keywords": {
+        "en": [
+          "Teams",
+          "chat",
+          "video call",
+          "channel",
+          "online meeting",
+          "shift huddle",
+          "Microsoft 365"
+        ],
+        "cs": ["Teams", "chat", "videohovor", "kanál", "online schůzka"]
+      },
+      "questions": {
+        "en": [
+          "How do I create a channel for my team?",
+          "Should I use chat or a channel?",
+          "How do I share a file in Teams?"
+        ],
+        "cs": ["Jak vytvořit kanál pro tým?", "Použít chat, nebo kanál?"]
+      }
+    },
+    {
+      "slug": "sharepoint-and-onedrive",
+      "title": { "en": "SharePoint & OneDrive", "cs": "SharePoint a OneDrive" },
+      "summary": {
+        "en": "Where documents live: personal files in OneDrive, shared team and department documents in SharePoint.",
+        "cs": "Kde jsou dokumenty: osobní soubory v OneDrive, sdílené týmové dokumenty v SharePointu."
+      },
+      "contentType": "tool",
+      "source": "Microsoft 365",
+      "tool": {
+        "url": "https://www.microsoft365.com",
+        "access": {
+          "en": "OneDrive is included with every account. Access to department SharePoint sites is granted by the site owner – ask your manager who that is.",
+          "cs": "OneDrive je součástí každého účtu. Přístup k SharePointu oddělení uděluje vlastník webu – zeptejte se nadřízeného."
+        }
+      },
+      "keywords": {
+        "en": [
+          "SharePoint",
+          "OneDrive",
+          "documents",
+          "file sharing",
+          "intranet",
+          "version history",
+          "permissions"
+        ],
+        "cs": ["SharePoint", "OneDrive", "dokumenty", "sdílení souborů", "intranet", "oprávnění"]
+      },
+      "questions": {
+        "en": [
+          "Where should I store team documents?",
+          "How do I restore an older version of a file?",
+          "Who can give me access to a SharePoint site?"
+        ],
+        "cs": ["Kam ukládat týmové dokumenty?", "Jak obnovit starší verzi souboru?"]
+      }
+    },
+    {
+      "slug": "microsoft-planner",
+      "title": { "en": "Microsoft Planner", "cs": "Microsoft Planner" },
+      "summary": {
+        "en": "Simple task boards for team actions, improvement ideas and onboarding checklists.",
+        "cs": "Jednoduché nástěnky úkolů pro týmové akce, nápady na zlepšení a adaptační checklisty."
+      },
+      "contentType": "tool",
+      "source": "Microsoft 365",
+      "tool": {
+        "url": "https://planner.cloud.microsoft",
+        "access": {
+          "en": "Included with every company account. A plan can be added as a tab to any Teams channel.",
+          "cs": "Součást každého firemního účtu. Plán lze přidat jako kartu do libovolného kanálu v Teams."
+        }
+      },
+      "keywords": {
+        "en": ["Planner", "tasks", "kanban", "action list", "to do", "board", "Microsoft 365"],
+        "cs": ["Planner", "úkoly", "kanban", "seznam akcí", "nástěnka"]
+      },
+      "questions": {
+        "en": ["How do I track team actions?", "How do I assign a task to a colleague?"],
+        "cs": ["Jak sledovat týmové úkoly?", "Jak přiřadit úkol kolegovi?"]
+      }
+    },
+    {
+      "slug": "power-bi",
+      "title": { "en": "Power BI dashboards", "cs": "Dashboardy Power BI" },
+      "summary": {
+        "en": "KPI dashboards for output, quality, absence and cost centre numbers.",
+        "cs": "Dashboardy s KPI pro výkon, kvalitu, nepřítomnost a náklady střediska."
+      },
+      "contentType": "tool",
+      "source": "Microsoft 365",
+      "tool": {
+        "url": "https://app.powerbi.com",
+        "access": {
+          "en": "Viewing shared dashboards requires a licence assigned by IT. Access to each report is granted by its owner (placeholder process).",
+          "cs": "Prohlížení sdílených dashboardů vyžaduje licenci přidělenou IT. Přístup ke každému reportu uděluje jeho vlastník (zástupný proces)."
+        }
+      },
+      "keywords": {
+        "en": ["Power BI", "dashboard", "KPI", "report", "absence rate", "cost report", "data"],
+        "cs": ["Power BI", "dashboard", "KPI", "report", "nemocnost", "náklady"]
+      },
+      "questions": {
+        "en": [
+          "Where can I see my team's KPIs?",
+          "How do I get access to a Power BI report?",
+          "How do I see the sickness rate of my team?"
+        ],
+        "cs": ["Kde najdu KPI svého týmu?", "Jak získat přístup k reportu Power BI?"]
+      }
+    },
+    {
+      "slug": "sap",
+      "title": {
+        "en": "SAP (purchasing and cost reports)",
+        "cs": "SAP (nákup a nákladové reporty)"
+      },
+      "summary": {
+        "en": "Placeholder: the ERP system for purchase requests, goods receipts and cost centre reports.",
+        "cs": "Zástupný text: ERP systém pro nákupní požadavky, příjem zboží a reporty nákladových středisek."
+      },
+      "contentType": "tool",
+      "source": "Intranet",
+      "tool": {
+        "url": "https://sap.example.com",
+        "access": {
+          "en": "Placeholder: request the role \"Team lead – purchasing and reporting\" through the IT Service Desk. Approval by your manager is required.",
+          "cs": "Zástupný text: požádejte o roli „Vedoucí týmu – nákup a reporting“ přes IT Service Desk. Je nutné schválení nadřízeným."
+        }
+      },
+      "keywords": {
+        "en": [
+          "SAP",
+          "ERP",
+          "purchase requisition",
+          "goods receipt",
+          "cost centre report",
+          "transaction"
+        ],
+        "cs": ["SAP", "ERP", "nákupní požadavek", "příjem zboží", "report střediska"]
+      },
+      "questions": {
+        "en": [
+          "How do I create a purchase request in SAP?",
+          "How do I confirm a goods receipt?",
+          "Where is my cost centre report?"
+        ],
+        "cs": ["Jak vytvořit nákupní požadavek v SAP?", "Jak potvrdit příjem zboží?"]
+      }
+    },
+    {
+      "slug": "people-portal",
+      "title": { "en": "People Portal (HR self-service)", "cs": "People Portal (HR samoobsluha)" },
+      "summary": {
+        "en": "Placeholder: approve leave, record absences, check overtime and see your team's org chart.",
+        "cs": "Zástupný text: schvalování dovolené, evidence nepřítomností, přehled přesčasů a organizační schéma týmu."
+      },
+      "contentType": "tool",
+      "source": "Intranet",
+      "tool": {
+        "url": "https://people.example.com",
+        "access": {
+          "en": "Placeholder: leader functions are switched on automatically when HR registers you as the manager of a team.",
+          "cs": "Zástupný text: funkce pro vedoucí se zapnou automaticky, jakmile vás HR zaeviduje jako vedoucího týmu."
+        }
+      },
+      "keywords": {
+        "en": [
+          "HR portal",
+          "self-service",
+          "leave approval",
+          "absence",
+          "overtime",
+          "org chart",
+          "payslip"
+        ],
+        "cs": [
+          "HR portál",
+          "samoobsluha",
+          "schválení dovolené",
+          "nepřítomnost",
+          "přesčasy",
+          "výplatní páska"
+        ]
+      },
+      "questions": {
+        "en": [
+          "How do I approve a leave request?",
+          "Where do I record a sick day?",
+          "How do I check overtime of my team?"
+        ],
+        "cs": ["Jak schválit žádost o dovolenou?", "Kde zapsat nemoc?"]
+      }
+    },
+    {
+      "slug": "it-service-desk",
+      "title": { "en": "IT Service Desk", "cs": "IT Service Desk" },
+      "summary": {
+        "en": "Placeholder: order accounts, hardware and access rights, and report IT problems.",
+        "cs": "Zástupný text: objednávka účtů, hardwaru a přístupových práv a hlášení IT problémů."
+      },
+      "contentType": "tool",
+      "source": "Intranet",
+      "tool": {
+        "url": "https://servicedesk.example.com",
+        "access": {
+          "en": "Placeholder: open to every employee. Urgent production issues: call the hotline listed on the portal.",
+          "cs": "Zástupný text: přístupné všem zaměstnancům. Urgentní problémy ve výrobě: volejte linku uvedenou na portálu."
+        }
+      },
+      "keywords": {
+        "en": [
+          "IT support",
+          "service desk",
+          "ticket",
+          "access request",
+          "new account",
+          "hardware",
+          "password reset"
+        ],
+        "cs": [
+          "IT podpora",
+          "service desk",
+          "tiket",
+          "žádost o přístup",
+          "nový účet",
+          "reset hesla"
+        ]
+      },
+      "questions": {
+        "en": [
+          "How do I order a laptop and accounts for a new employee?",
+          "How do I report an IT problem?",
+          "How do I reset my password?"
+        ],
+        "cs": ["Jak objednat notebook a účty pro nového zaměstnance?", "Jak nahlásit IT problém?"]
+      }
+    }
+  ]
+}

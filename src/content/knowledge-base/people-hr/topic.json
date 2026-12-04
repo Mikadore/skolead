@@ -1,0 +1,165 @@
+{
+  "slug": "people-hr",
+  "order": 1,
+  "title": { "en": "People & HR", "cs": "Lidé a HR" },
+  "description": {
+    "en": "Onboarding, labour law basics and absences: the HR side of leading a team.",
+    "cs": "Adaptace, základy pracovního práva a nepřítomnosti: personální stránka vedení týmu."
+  },
+  "articles": [
+    {
+      "slug": "onboarding-new-team-member",
+      "title": {
+        "en": "Onboarding a new team member",
+        "cs": "Adaptace nového člena týmu"
+      },
+      "summary": {
+        "en": "A 30-60-90 day plan and a first-week checklist for welcoming new colleagues.",
+        "cs": "Plán na 30, 60 a 90 dní a kontrolní seznam pro první týden nového kolegy."
+      },
+      "contentType": "document",
+      "source": "SharePoint",
+      "keywords": {
+        "en": [
+          "onboarding",
+          "new hire",
+          "first day",
+          "buddy",
+          "30-60-90 plan",
+          "probation",
+          "induction"
+        ],
+        "cs": ["adaptace", "nový zaměstnanec", "první den", "patron", "zkušební doba", "nástup"]
+      },
+      "questions": {
+        "en": [
+          "What should I prepare before a new employee starts?",
+          "How do I plan the first 90 days of a new team member?",
+          "What is a buddy and do I need one?"
+        ],
+        "cs": [
+          "Co připravit před nástupem nového zaměstnance?",
+          "Jak naplánovat prvních 90 dní nového člena týmu?"
+        ]
+      },
+      "links": [
+        {
+          "label": {
+            "en": "IT Service Desk: order access",
+            "cs": "IT Service Desk: objednat přístupy"
+          },
+          "url": "/knowledge-base/it-service-desk"
+        }
+      ]
+    },
+    {
+      "slug": "czech-labour-law-essentials",
+      "title": {
+        "en": "Czech labour law essentials for team leads",
+        "cs": "Základy českého pracovního práva pro vedoucí týmů"
+      },
+      "summary": {
+        "en": "Probation, notice, working time, overtime and leave: the key rules of the Labour Code in plain language.",
+        "cs": "Zkušební doba, výpověď, pracovní doba, přesčasy a dovolená: klíčová pravidla zákoníku práce srozumitelně."
+      },
+      "contentType": "document",
+      "source": "HR policies",
+      "keywords": {
+        "en": [
+          "labour code",
+          "zákoník práce",
+          "probation period",
+          "notice period",
+          "overtime",
+          "working time",
+          "annual leave",
+          "rest period",
+          "flexi-amendment"
+        ],
+        "cs": [
+          "zákoník práce",
+          "zkušební doba",
+          "výpovědní doba",
+          "přesčas",
+          "pracovní doba",
+          "dovolená",
+          "odpočinek"
+        ]
+      },
+      "questions": {
+        "en": [
+          "How long can a probation period be?",
+          "How much overtime can I order?",
+          "When does the notice period start?",
+          "How many weeks of annual leave does an employee get?"
+        ],
+        "cs": [
+          "Jak dlouhá může být zkušební doba?",
+          "Kolik přesčasů mohu nařídit?",
+          "Kdy začíná běžet výpovědní doba?"
+        ]
+      },
+      "links": [
+        {
+          "label": {
+            "en": "CMS: the 2025 flexible amendment to the Czech Labour Code",
+            "cs": "CMS: flexibilní novela zákoníku práce 2025"
+          },
+          "url": "https://cms.law/en/cze/legal-updates/updated-adapting-to-change-navigating-the-flexible-amendment-to-the-czech-labour-code"
+        },
+        {
+          "label": {
+            "en": "Expats.cz: new notice periods and probation lengths",
+            "cs": "Expats.cz: nové výpovědní a zkušební doby"
+          },
+          "url": "https://www.expats.cz/czech-news/article/czechia-s-new-labor-code-new-notice-periods-probation-lengths-and-more-what-you-need-to-know1"
+        }
+      ]
+    },
+    {
+      "slug": "handling-absences",
+      "title": {
+        "en": "Handling sick leave and absences",
+        "cs": "Nemocenská a další nepřítomnosti"
+      },
+      "summary": {
+        "en": "What to do when someone calls in sick, how absences are recorded and how to hold a return-to-work talk.",
+        "cs": "Co dělat, když někdo onemocní, jak se nepřítomnost eviduje a jak vést rozhovor po návratu."
+      },
+      "contentType": "document",
+      "source": "People Portal",
+      "keywords": {
+        "en": [
+          "sick leave",
+          "absence",
+          "sick note",
+          "eNeschopenka",
+          "return to work",
+          "people portal",
+          "shift cover"
+        ],
+        "cs": [
+          "nemocenská",
+          "pracovní neschopnost",
+          "eNeschopenka",
+          "nepřítomnost",
+          "návrat do práce"
+        ]
+      },
+      "questions": {
+        "en": [
+          "What do I do when an employee calls in sick?",
+          "Who pays sick pay in the first two weeks?",
+          "How do I record an absence?"
+        ],
+        "cs": ["Co dělat, když zaměstnanec onemocní?", "Kdo platí náhradu mzdy první dva týdny?"]
+      },
+      "links": [
+        {
+          "label": { "en": "People Portal", "cs": "People Portal" },
+          "url": "/knowledge-base/people-portal"
+        }
+      ]
+    }
+  ]
+}

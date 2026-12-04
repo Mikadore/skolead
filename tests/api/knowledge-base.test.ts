@@ -69,4 +69,24 @@ describe('knowledge base main path', () => {
     expect(page.status).toBe(200)
     expect(await page.text()).toContain('Test leadership article')
   })
+
+  it('serves the seeded content by slug, the tools overview and search metadata', async () => {
+    const tools = await learner.request('/knowledge-base/tools')
+    expect(tools.status).toBe(200)
+    expect(await tools.text()).toContain('Microsoft Teams')
+
+    const article = await learner.request('/knowledge-base/giving-feedback-sbi')
+    expect(article.status).toBe(200)
+    expect(await article.text()).toContain('/content/sbi-model.webp')
+
+    const api = await learner.request(
+      '/api/articles?locale=cs&where[slug][equals]=microsoft-outlook&depth=0',
+    )
+    const { docs } = (await api.json()) as {
+      docs: { contentType: string; keywords: string[]; tool: { url: string } }[]
+    }
+    expect(docs[0]?.contentType).toBe('tool')
+    expect(docs[0]?.keywords).toContain('zasedačka')
+    expect(docs[0]?.tool.url).toMatch(/^https:\/\//)
+  })
 })
