@@ -39,7 +39,7 @@ const mainNav: NavItem[] = [
   { key: 'home', href: '/home', icon: House },
   { key: 'learn', href: '/learn', icon: BookOpen, soon: true },
   { key: 'timeline', href: '/timeline', icon: Calendar, soon: true },
-  { key: 'myTeam', href: '/team', icon: Users, soon: true },
+  { key: 'myTeam', href: '/team', icon: Users },
   { key: 'knowledgeBase', href: '/knowledge-base', icon: Search },
 ]
 

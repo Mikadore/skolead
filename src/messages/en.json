@@ -128,5 +128,45 @@
     "soon": "Soon",
     "soonHint": "This page is not built yet",
     "notice": "Placeholder page: everything marked \"Placeholder\" is sample content or sample data, and links marked \"Soon\" lead to pages that are not built yet."
+  },
+  "team": {
+    "eyebrow": "My team · {count, plural, one {# person} other {# people}}",
+    "title": "My team",
+    "subtitle": "Know who you lead and find anyone on your team quickly.",
+    "searchPlaceholder": "Search by name, role or tag",
+    "results": "{count, plural, one {# person found} other {# people found}}",
+    "noResults": "Nobody matches your search.",
+    "roles": {
+      "shiftSupervisor": "Shift supervisor",
+      "qualityInspector": "Quality inspector",
+      "maintenanceTechnician": "Maintenance technician",
+      "logisticsCoordinator": "Logistics coordinator",
+      "lineOperator": "Line operator",
+      "productionPlanner": "Production planner"
+    },
+    "tags": {
+      "lineA": "Line A",
+      "lineB": "Line B",
+      "nightShift": "Night shift",
+      "onCall": "On call",
+      "quality": "Quality",
+      "logistics": "Logistics",
+      "planning": "Planning"
+    },
+    "add": {
+      "button": "Add member",
+      "title": "Add a team member",
+      "temporary": "Temporary: added members are kept only until you reload the page.",
+      "name": "Full name",
+      "role": "Role",
+      "tags": "Tags",
+      "cancel": "Cancel",
+      "submit": "Add member",
+      "added": "{name} was added to your team.",
+      "errors": {
+        "nameRequired": "Enter a name.",
+        "nameTooLong": "Use at most 80 characters."
+      }
+    }
   }
 }
