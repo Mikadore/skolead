@@ -20,7 +20,6 @@ import { LanguageSwitcher } from '@/components/locale/language-switcher'
 import { PlaceholderBadge } from '@/components/placeholder-badge'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Progress } from '@/components/ui/progress'
 import { Separator } from '@/components/ui/separator'
 import type { AuthenticatedUser } from '@/server/auth'
 import { APP_NAME } from '@/lib/site'
@@ -46,18 +45,8 @@ const mainNav: NavItem[] = [
 
 const lessonStudioHref = '/studio'
 
-export interface SidebarStreak {
-  /** Consecutive active days. */
-  days: number
-  /** Current day of the onboarding programme. */
-  day: number
-  /** Length of the onboarding programme in days. */
-  total: number
-}
-
 export interface AppSidebarProps {
   user: Pick<AuthenticatedUser, 'email' | 'name' | 'role'>
-  streak: SidebarStreak
   className?: string
   /** Called when a link is followed, e.g. to close the mobile menu. */
   onNavigate?: () => void
@@ -111,19 +100,18 @@ function SidebarLink({
 
 /**
  * Main navigation for signed-in learner pages: brand, navigation, onboarding
- * streak, current user, language and sign-out. Shared by every page in the `(app)`
+ * current user, language and sign-out. Shared by every page in the `(app)`
  * route group through `AppShell`.
  *
  * "Lesson studio" is shown to administrators only; that is a UI affordance,
  * the studio itself must enforce access on the server.
  */
-export function AppSidebar({ user, streak, className, onNavigate }: AppSidebarProps) {
+export function AppSidebar({ user, className, onNavigate }: AppSidebarProps) {
   const t = useTranslations('sidebar')
   const tNav = useTranslations('nav')
   // A full page load drops the router cache, so signed-in pages cannot be revisited.
   const { signOut, isPending } = useSignOut(() => window.location.replace('/login'))
   const pathname = usePathname()
-  const progress = Math.min(100, Math.round((streak.day / streak.total) * 100))
 
   return (
     <div
@@ -180,51 +168,36 @@ export function AppSidebar({ user, streak, className, onNavigate }: AppSidebarPr
         ) : null}
       </nav>
 
-      <section className="flex flex-col gap-2 rounded-2xl bg-sidebar-accent p-4">
-        <PlaceholderBadge />
-        <p className="flex items-center gap-2 font-semibold">
-          <Zap aria-hidden className="size-5 text-sidebar-primary" />
-          {t('streak.title', { days: streak.days })}
-        </p>
-        <p className="text-sm text-sidebar-foreground/70">
-          {t('streak.progress', { day: streak.day, total: streak.total })}
-        </p>
-        <Progress
-          value={progress}
-          aria-label={t('streak.progress', { day: streak.day, total: streak.total })}
-          className="mt-1 h-1.5 bg-sidebar-foreground/15 *:data-[slot=progress-indicator]:bg-sidebar-primary"
-        />
-      </section>
-
-      <div className="flex items-center gap-3 px-1">
-        <span
-          aria-hidden
-          className="flex size-11 shrink-0 items-center justify-center rounded-full bg-sidebar-primary font-semibold text-sidebar-primary-foreground"
-        >
-          {initials(user)}
-        </span>
-        <span className="flex min-w-0 flex-col leading-tight">
-          <span className="truncate font-semibold">{user.name || user.email}</span>
-          <span className="truncate text-sm text-sidebar-foreground/70">
-            {t(`roles.${user.role}`)}
+      {/* Pinned to the bottom of the sidebar: profile, language and sign-out. */}
+      <div className="mt-auto flex flex-col gap-4">
+        <div className="flex items-center gap-3 px-1">
+          <span
+            aria-hidden
+            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-sidebar-primary font-semibold text-sidebar-primary-foreground"
+          >
+            {initials(user)}
           </span>
-        </span>
-      </div>
-
-      {/* Pinned to the bottom of the sidebar. */}
-      <div className="mt-auto flex items-center justify-between gap-2">
-        <LanguageSwitcher variant="sidebar" />
-        <Button
-          variant="outline"
-          size="icon"
-          aria-label={tNav('logout')}
-          title={tNav('logout')}
-          disabled={isPending}
-          onClick={() => void signOut()}
-          className="size-11 rounded-xl border-sidebar-border bg-transparent text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground dark:bg-transparent"
-        >
-          <LogOut aria-hidden />
-        </Button>
+          <span className="flex min-w-0 flex-col leading-tight">
+            <span className="truncate font-semibold">{user.name || user.email}</span>
+            <span className="truncate text-sm text-sidebar-foreground/70">
+              {t(`roles.${user.role}`)}
+            </span>
+          </span>
+        </div>
+        <div className="flex items-center justify-between gap-2">
+          <LanguageSwitcher variant="sidebar" />
+          <Button
+            variant="outline"
+            size="icon"
+            aria-label={tNav('logout')}
+            title={tNav('logout')}
+            disabled={isPending}
+            onClick={() => void signOut()}
+            className="size-11 rounded-xl border-sidebar-border bg-transparent text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground dark:bg-transparent"
+          >
+            <LogOut aria-hidden />
+          </Button>
+        </div>
       </div>
     </div>
   )

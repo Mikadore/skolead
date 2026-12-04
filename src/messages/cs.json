@@ -106,10 +106,6 @@
       "lessonStudio": "Studio lekcí",
       "hrBadge": "HR"
     },
-    "streak": {
-      "title": "{days, plural, one {# den} few {# dny} other {# dní}} v řadě",
-      "progress": "Den {day} z prvních {total}"
-    },
     "roles": {
       "admin": "Administrátor",
       "user": "Uživatel"
