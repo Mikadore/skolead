@@ -209,10 +209,6 @@ export interface Article {
    */
   source?: string | null;
   summary?: string | null;
-  /**
-   * Terms the learner or AI may use when searching this article.
-   */
-  keywords?: string[] | null;
   video?: (number | null) | Media;
   body: string;
   tool?: {
@@ -380,7 +376,6 @@ export interface ArticlesSelect<T extends boolean = true> {
   contentType?: T;
   source?: T;
   summary?: T;
-  keywords?: T;
   video?: T;
   body?: T;
   tool?:
