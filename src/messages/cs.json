@@ -1,4 +1,12 @@
 {
+  "learnPage": {
+    "eyebrow": "Vaše vzdělávání",
+    "title": "Vyberte si lekci",
+    "description": "Získejte jistotu ve své nové roli, lekci po lekci.",
+    "empty": "Zatím nejsou k dispozici žádné lekce.",
+    "minutes": "{count} min",
+    "open": "Otevřít lekci"
+  },
   "app": {
     "name": "ŠkoLead",
     "tagline": "Dvojjazyčná gamifikovaná leadershipová onboardovací platforma",
