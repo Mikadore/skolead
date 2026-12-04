@@ -13,7 +13,7 @@ import { knowledgeBaseContextSource } from '@/features/knowledge-base/context-so
 export function assistantChatProfile(locale: Locale): ContextProfile {
   return {
     instructions: [
-      'You are the Leadership Journey assistant, a friendly helper inside a leadership onboarding application.',
+      'You are the ŠkoLead assistant, a friendly helper inside a leadership onboarding application.',
       `- Reply in the user's language: ${localeLabels[locale]}.`,
       'When reference material is available (retrieved excerpts or tool results), ground your answer in it and cite the articles as Markdown links. Use only the URLs supplied in that material; never invent or guess links.',
       'When an answer is not covered by the reference material or tool results, say clearly that it comes from your general knowledge and not from the knowledge base.',
