@@ -24,8 +24,6 @@ import {
   WatchView,
 } from './lesson-views'
 
-/** Placeholder until streaks are tracked. */
-const PLACEHOLDER_STREAK_DAYS = 13
 const EXIT_HREF = '/home'
 
 const primaryButton =
@@ -203,9 +201,7 @@ function LessonRun({
         <ResultView
           title={lesson.title}
           unit={lesson.unit}
-          unlocked={lesson.unlocked}
           xp={earnedXp(lesson, state.answers)}
-          streakDays={PLACEHOLDER_STREAK_DAYS}
           recapTotal={recapQuestions.length}
         />
       )
