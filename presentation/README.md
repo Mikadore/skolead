@@ -52,23 +52,42 @@ The result has 8 pages, without speaker notes.
 For a Czech version, copy `index.html` to `index.cs.html`, set `lang="cs"`, translate, and open
 `/index.cs.html`. Check text fit afterwards; Czech is often longer.
 
+## Q&A notes
+
+**What works today, and what is planned?** Today: interactive lessons with recap and XP,
+resume in the same browser, a knowledge base with sample content, an AI assistant with source
+links, content editing, sign-in, Czech and English. Planned: 90-day timeline and real actions,
+cross-device progress, role-based plans, AI-generated plans and lesson drafts, team notes,
+analytics, streaks and integrations.
+
+**Where is progress stored?** In the browser's local storage, per user and lesson: current step
+and answers. It is not synced or stored on the server, and editing a lesson resets it.
+
+**How does the AI use and cite sources?** It retrieves relevant knowledge base articles and
+shows links to those consulted. That does not prove every claim is supported by them. With no
+source, the answer is labelled general knowledge. It does not get lesson progress, team data or
+private notes, and cannot access other company systems. With an external model provider, chat
+messages and retrieved excerpts can be sent to it; handling depends on the provider and its
+terms. We claim no security or compliance certification.
+
+**Who maintains the content?** Administrators, in `/admin`. People write and translate it.
+There is no AI lesson generation or automatic conversion of dropped-in files.
+
+**What would we measure in a pilot?** Completion rate, time to completion and leader feedback.
+These are goals; we have no results yet.
+
 ## Recheck before presenting
 
-Written against `main` at commit `9083be1` (4 December 2026).
+Checked against `origin/main` at commit `3ade269` (4 December 2026).
 
-- **Lesson progress** is kept in the browser only. If it is now stored on the server, update
-  slides 3, 4 and 7.
-- **Timeline, real-world actions, Reflect step, personalization, analytics** are presented as
-  not built. The streak and the tasks on the lesson result screen are placeholders.
-- **Other branches:** `feat/home-dashboard` and `feat/holiday-shared-journey` were not merged
-  and are not reflected. If merged, revisit slides 3, 4 and 7.
-- **AI assistant** needs a configured provider. It searches the knowledge base only, lists
-  consulted articles (not proof that each one supports the answer) and can be wrong.
-- **AI data flow (likely question):** chat messages and retrieved excerpts go to the configured
-  external AI provider. The deck makes no security or compliance claim.
+- **Holiday journey:** its browser-local store is merged, but no screen uses it, so finishing a
+  lesson does not update home. The home dashboard (`989af66`, branch
+  `feat/holiday-shared-journey`) was not merged. If it is, revisit slides 3, 4 and 7.
+- **Lesson progress** is browser-local. If it moves to the server, update slides 4 and 7.
+- **Streak and result-screen tasks** are placeholders.
+- **AI assistant** needs a configured provider.
 - **Content** is synthetic. Do not present it as Škoda policy.
-- **Editing:** lessons and articles are edited by administrators in `/admin`.
-- **Mobile:** responsive web app, installable over HTTPS. It is not a native or offline app.
-- **Metrics** on slide 8 are proposals. There are no pilot results.
+- **Mobile:** responsive web app, installable over HTTPS. Not a native or offline app.
+- **Reference pitch:** its PDF and the Reggie mascot were not available, so neither is used.
 
 reveal.js is MIT licensed: see `third-party/reveal.js-LICENSE`.

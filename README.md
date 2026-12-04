@@ -774,8 +774,8 @@ and labels answers that used no sources as general knowledge.
 
 ## Team & members
 
-- Team: TODO
-- Members: TODO
+- Team: Tare’s Bros
+- Members: Hai Nam Dinh, Borna Bošnjak, Emil Meissner, Peter Čellár, Tatiana Rebrošová
 
 ## Data processing status (2026-12-03)
 
