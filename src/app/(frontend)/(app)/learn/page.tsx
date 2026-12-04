@@ -27,7 +27,7 @@ export default async function LearnPage() {
   return (
     <div className="min-h-full bg-muted/50">
       <div className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-8 sm:py-14">
-        <p className="text-sm font-semibold uppercase tracking-wide text-emerald-700">
+        <p className="text-sm font-semibold tracking-wide text-emerald-700 uppercase">
           {t('eyebrow')}
         </p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">{t('title')}</h1>

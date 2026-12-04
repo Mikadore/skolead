@@ -35,6 +35,7 @@ From a fresh clone:
    `GROQ_API_KEY` or `OPENROUTER_API_KEY`. The app can run without an AI key.
    Configure OpenCode separately for the data pipeline; the app's AI settings
    do not necessarily configure the OpenCode CLI.
+
 3. Install the data pipeline's Python dependencies and start the application:
 
    ```sh
@@ -72,9 +73,9 @@ the processing pipeline.
 - Lesson selection: [http://localhost:3000/learn](http://localhost:3000/learn)
 - Content administration: [http://localhost:3000/admin](http://localhost:3000/admin)
 
-| Account | Email | Password |
-| --- | --- | --- |
-| Demo user | `user@example.com` | `DemoUser123!` |
+| Account            | Email               | Password        |
+| ------------------ | ------------------- | --------------- |
+| Demo user          | `user@example.com`  | `DemoUser123!`  |
 | Demo administrator | `admin@example.com` | `DemoAdmin123!` |
 
 These are local development defaults from `.env.example`. The seed creates
