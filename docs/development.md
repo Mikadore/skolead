@@ -265,8 +265,8 @@ rename its row.
 
 The player (`src/features/lesson/`) checks answers and saves in-progress steps
 in browser localStorage, per user and lesson. Editing a lesson resets that
-progress. The holiday journey hook provides browser-local completion and action
-state, but the lesson player does not currently report its outcome to that hook.
+progress. The company holiday lesson also records completion and follow-up action
+state through the browser-local journey hook.
 The result screen's streak is a placeholder and its tasks are not created in a
 timeline.
 
@@ -753,7 +753,7 @@ and labels answers that used no sources as general knowledge.
 ## Known limitations and intentional omissions
 
 - Lesson step progress is stored in the browser; it is not synced between devices.
-  The holiday journey hook exists, but lesson outcomes are not yet wired to it.
+  The company holiday journey completion and follow-up are browser-local too.
 - No public registration, password recovery, email verification, OAuth/MFA.
 - No conversation persistence, agent orchestration, embeddings or vector search:
   AI retrieval is purely lexical (title/keyword/question weights, diacritic
