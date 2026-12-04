@@ -179,10 +179,16 @@ function testDatabaseUrl(): string {
  * Environment for every host process (build, migrations, seed, Next.js). It
  * mirrors the AI wiring of compose.test.yaml and forces the disposable test
  * database URL, so nothing spawned here can reach the development database.
+ * Real provider credentials from the developer's environment are stripped:
+ * the mock AI must be the only configured candidate.
  */
 function hostProcessEnv(databaseUrl: string, mockPort: number, appUrl: string): NodeJS.ProcessEnv {
+  const env: NodeJS.ProcessEnv = { ...process.env }
+  for (const key of Object.keys(env)) {
+    if (/^(GEMINI|GROQ|OPENROUTER)_(API_KEY|MODEL)$/.test(key)) delete env[key]
+  }
   return {
-    ...process.env,
+    ...env,
     NEXT_TELEMETRY_DISABLED: '1',
     HUSKY: '0',
     NODE_ENV: 'production',

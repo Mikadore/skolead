@@ -11,7 +11,8 @@ import { AiNotConfiguredError, AiUnavailableError, recordFailure, describeError 
 import { getModelForCandidate } from './models'
 import { applySuccess, isEligible } from './registry'
 import { getAttemptOrder } from './routing'
-import type { AiCandidateState } from './types'
+import { candidateMeetsRequirements } from './capabilities'
+import type { AiCandidateSelection, AiCandidateState, AiModelRequirements } from './types'
 
 /**
  * Routed language model.
@@ -26,6 +27,8 @@ import type { AiCandidateState } from './types'
  * - Disabled, unconfigured and cooled-down candidates are skipped (unchecked
  *   candidates stay eligible). Cooled-down candidates are tried as a last
  *   resort when nothing else is left.
+ * - Candidates that do not meet the requirements (tool support, minimum
+ *   per-request tokens) are skipped; pass requirements through `getAiModel`.
  * - Health state is updated after every attempt.
  * - Streaming falls back before the first content part is emitted; after
  *   that the active stream is never restarted.
@@ -39,6 +42,9 @@ const contentPartTypes = new Set([
   'reasoning-delta',
   'tool-input-start',
   'tool-input-delta',
+  'tool-call',
+  'source',
+  'file',
 ])
 
 function isContentPart(part: LanguageModelV4StreamPart): boolean {
@@ -54,13 +60,16 @@ function asV4(model: LanguageModel): LanguageModelV4 {
   throw new Error('Provider returned an unsupported language model version')
 }
 
-async function orderedCandidates(): Promise<AiCandidateState[]> {
+async function orderedCandidates(requirements?: AiModelRequirements): Promise<AiCandidateState[]> {
   const order = await getAttemptOrder()
   const configured = order.filter((entry) => entry.candidate.credentialsConfigured)
-  const eligible = configured.filter(isEligible)
+  const meeting = configured.filter((entry) =>
+    candidateMeetsRequirements(entry.candidate, requirements),
+  )
+  const eligible = meeting.filter(isEligible)
   // Last resort: when every candidate is cooling down, try them anyway
   // instead of failing without an attempt.
-  return eligible.length > 0 ? eligible : configured
+  return eligible.length > 0 ? eligible : meeting
 }
 
 class RoutedLanguageModel implements LanguageModelV4 {
@@ -69,8 +78,15 @@ class RoutedLanguageModel implements LanguageModelV4 {
   readonly modelId = 'auto'
   readonly supportedUrls: Record<string, RegExp[]> = {}
 
+  constructor(
+    private readonly options: {
+      requirements?: AiModelRequirements
+      onCandidateSelected?: (selection: AiCandidateSelection) => void
+    } = {},
+  ) {}
+
   async doGenerate(options: LanguageModelV4CallOptions): Promise<LanguageModelV4GenerateResult> {
-    const candidates = await orderedCandidates()
+    const candidates = await orderedCandidates(this.options.requirements)
     if (candidates.length === 0) {
       throw new AiNotConfiguredError('No AI provider is configured')
     }
@@ -81,6 +97,7 @@ class RoutedLanguageModel implements LanguageModelV4 {
       try {
         const result = await asV4(getModelForCandidate(candidate.candidate)).doGenerate(options)
         applySuccess(candidate, Date.now() - startedAt)
+        this.reportSelection(candidate)
         return result
       } catch (error) {
         lastError = error
@@ -93,7 +110,7 @@ class RoutedLanguageModel implements LanguageModelV4 {
   }
 
   async doStream(options: LanguageModelV4CallOptions): Promise<LanguageModelV4StreamResult> {
-    const candidates = await orderedCandidates()
+    const candidates = await orderedCandidates(this.options.requirements)
     if (candidates.length === 0) {
       throw new AiNotConfiguredError('No AI provider is configured')
     }
@@ -105,6 +122,7 @@ class RoutedLanguageModel implements LanguageModelV4 {
         const underlying = asV4(getModelForCandidate(candidate.candidate))
         const { stream } = await underlying.doStream(options)
         const forwarded = await forwardUntilFirstContent(stream, candidate, startedAt)
+        this.reportSelection(candidate)
         return { stream: forwarded }
       } catch (error) {
         lastError = error
@@ -114,6 +132,14 @@ class RoutedLanguageModel implements LanguageModelV4 {
     throw new AiUnavailableError(
       `All AI providers failed. Last failure: ${describeError(lastError)}`,
     )
+  }
+
+  /** Reports the chosen candidate for the current step (no secrets). */
+  private reportSelection(candidate: AiCandidateState): void {
+    this.options.onCandidateSelected?.({
+      provider: candidate.candidate.provider,
+      modelId: candidate.candidate.modelId,
+    })
   }
 }
 
@@ -191,15 +217,31 @@ const globalForAiModel = globalThis as unknown as {
   __skoleadRoutedModel__?: LanguageModel
 }
 
+/** Optional per-request behaviour of `getAiModel`. */
+export interface AiModelOptions {
+  /** Skip candidates that cannot serve the request (tools, token caps). */
+  requirements?: AiModelRequirements
+  /** Called with the candidate chosen for each generation step (no secrets). */
+  onCandidateSelected?: (selection: AiCandidateSelection) => void
+}
+
 /**
  * Shared server-side entry point for AI features:
  *
  *   const result = await generateText({ model: await getAiModel(), prompt: '...' })
  *
+ * With requirements, only candidates that meet them are tried; the model
+ * reports each step's chosen candidate through `onCandidateSelected`.
+ *
  * Throws `AiNotConfiguredError` when AI is disabled or nothing is configured;
  * errors from exhausted candidates are `AiUnavailableError`.
  */
-export async function getAiModel(): Promise<LanguageModel> {
-  globalForAiModel.__skoleadRoutedModel__ ??= new RoutedLanguageModel()
-  return globalForAiModel.__skoleadRoutedModel__
+export async function getAiModel(options?: AiModelOptions): Promise<LanguageModel> {
+  if (!options) {
+    // Default routing is shared across requests; requirement-aware instances
+    // are cheap wrappers and are created per call.
+    globalForAiModel.__skoleadRoutedModel__ ??= new RoutedLanguageModel()
+    return globalForAiModel.__skoleadRoutedModel__
+  }
+  return new RoutedLanguageModel(options)
 }

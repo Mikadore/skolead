@@ -212,6 +212,65 @@ describe('streaming with the mock AI', () => {
     expect(streamedText(await response.text())).toContain('Hello from the mock AI server!')
   })
 
+  it('reports automatically retrieved knowledge base sources as message metadata', async ({
+    skip,
+  }) => {
+    skip(!mockAiEnabled, streamingSkipReason)
+
+    const response = await disposable.session.request('/api/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: chatBody('How do I onboard a new hire on their first day?'),
+    })
+
+    expect(response.status).toBe(200)
+    const sources = streamedMetadata(await response.text()).flatMap(
+      (metadata) => (Array.isArray(metadata.sources) ? metadata.sources : []) as unknown[],
+    )
+    expect(sources.length).toBeGreaterThan(0)
+    for (const source of sources) {
+      expect(source).toMatchObject({
+        sourceId: 'knowledge-base',
+        title: expect.any(String),
+      })
+      expect(String((source as { url?: string }).url)).toContain('/knowledge-base/')
+    }
+  })
+
+  it('reports the answering model as message metadata', async ({ skip }) => {
+    skip(!mockAiEnabled, streamingSkipReason)
+
+    const response = await disposable.session.request('/api/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: chatBody('Hello'),
+    })
+
+    expect(response.status).toBe(200)
+    const models = streamedMetadata(await response.text()).flatMap(
+      (metadata) => (Array.isArray(metadata.models) ? metadata.models : []) as unknown[],
+    )
+    expect(models).toContainEqual({ provider: 'openai-compatible', modelId: 'mock-model' })
+  })
+
+  it('completes the searchKnowledge tool round trip with the mock', async ({ skip }) => {
+    skip(!mockAiEnabled, streamingSkipReason)
+
+    const response = await disposable.session.request('/api/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: chatBody('MOCK-SEARCH onboarding'),
+    })
+
+    expect(response.status).toBe(200)
+    const sse = await response.text()
+    // The loop must end with an answer even though the first step was a tool call.
+    expect(streamedText(sse)).toContain('Hello from the mock AI server!')
+    const types = streamedTypes(sse)
+    expect(types).toContain('tool-input-available')
+    expect(types).toContain('tool-output-available')
+  })
+
   it('accepts locale "cs" and assistant messages in the history', async ({ skip }) => {
     skip(!mockAiEnabled, streamingSkipReason)
 
@@ -247,6 +306,40 @@ function streamedText(sse: string): string {
     }
   }
   return text
+}
+
+/** Chunk types of a UI message stream (SSE), in stream order. */
+function streamedTypes(sse: string): string[] {
+  const types: string[] = []
+  for (const line of sse.split('\n')) {
+    if (!line.startsWith('data: ')) continue
+    try {
+      const event = JSON.parse(line.slice('data: '.length)) as { type?: string }
+      if (typeof event.type === 'string') types.push(event.type)
+    } catch {
+      // Framing lines that are not JSON objects carry no type.
+    }
+  }
+  return types
+}
+
+/** Message metadata events of a UI message stream (SSE), in stream order. */
+function streamedMetadata(sse: string): Array<Record<string, unknown>> {
+  const metadata: Array<Record<string, unknown>> = []
+  for (const line of sse.split('\n')) {
+    if (!line.startsWith('data: ')) continue
+    try {
+      const event = JSON.parse(line.slice('data: '.length)) as {
+        messageMetadata?: Record<string, unknown>
+      }
+      if (event.messageMetadata && typeof event.messageMetadata === 'object') {
+        metadata.push(event.messageMetadata)
+      }
+    } catch {
+      // Framing lines that are not JSON objects carry no metadata.
+    }
+  }
+  return metadata
 }
 
 describe('with AI disabled', () => {

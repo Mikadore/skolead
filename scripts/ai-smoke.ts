@@ -6,17 +6,22 @@
  * 2. real inference health probes of every configured provider,
  * 3. routed text generation with automatic fallback,
  * 4. routed streaming,
- * 5. routed structured output with a Zod schema.
+ * 5. routed structured output with a Zod schema,
+ * 6. real tool-call support per candidate (OpenRouter allowlist entries that
+ *    fail this check must be removed from the registry).
  *
  * Run with: pnpm ai:smoke   (reads .env; uses the mock when AI_BASE_URL
  * points at the local mock server and real providers otherwise)
  */
 import 'dotenv/config'
 
-import { generateText, Output, streamText } from 'ai'
+import { generateText, Output, streamText, tool, isStepCount } from 'ai'
 import { z } from 'zod'
 
 import { getAiModel, getAiOverview, recheckAllCandidates } from '@/server/ai'
+import { getModelForCandidate } from '@/server/ai/models'
+
+const TOOL_CHECK_TIMEOUT_MS = 45_000
 
 async function main(): Promise<void> {
   console.log('Probing configured providers...')
@@ -63,8 +68,66 @@ async function main(): Promise<void> {
   })
   console.log('  ->', JSON.stringify(reply.output ?? reply.text))
 
+  console.log('\n4. Tool-call check per candidate...')
+  const weatherTool = tool({
+    description: 'Look up the current weather of a city.',
+    inputSchema: z.object({ city: z.string() }),
+    execute: async ({ city }) => `${city}: sunny, 21°C`,
+  })
+  let toolCapable = 0
+  const checkable = overview.candidates.filter(
+    (candidate) => candidate.credentialsConfigured && candidate.enabled,
+  )
+  for (const candidate of checkable) {
+    const controller = new AbortController()
+    const timer = setTimeout(() => controller.abort(), TOOL_CHECK_TIMEOUT_MS)
+    try {
+      const result = await generateText({
+        model: getModelForCandidate({
+          id: candidate.id,
+          provider: candidate.provider,
+          modelId: candidate.modelId,
+          displayName: candidate.displayName,
+          credentialsConfigured: true,
+          contextWindow: 0,
+          maxRequestTokens: 0,
+          tools: true,
+        }),
+        prompt: 'Use the get_weather tool to look up the weather in Prague, then report it.',
+        tools: { get_weather: weatherTool },
+        stopWhen: isStepCount(3),
+        maxOutputTokens: 1024,
+        maxRetries: 0,
+        abortSignal: controller.signal,
+      })
+      if (result.steps.some((step) => step.toolCalls.length > 0)) {
+        toolCapable += 1
+        console.log(`  [${candidate.attemptOrder}] ${candidate.displayName}: TOOL-OK`)
+      } else {
+        console.log(
+          `  [${candidate.attemptOrder}] ${candidate.displayName}: TOOL-FAIL (no tool call)`,
+        )
+        if (candidate.provider === 'openrouter') {
+          console.log(`    -> remove ${candidate.modelId} from OPENROUTER_FREE_ALLOWLIST`)
+        }
+      }
+    } catch (error) {
+      console.log(
+        `  [${candidate.attemptOrder}] ${candidate.displayName}: TOOL-FAIL (${error instanceof Error ? error.message : error})`,
+      )
+      if (candidate.provider === 'openrouter') {
+        console.log(`    -> remove ${candidate.modelId} from OPENROUTER_FREE_ALLOWLIST`)
+      }
+    } finally {
+      clearTimeout(timer)
+    }
+  }
+  console.log(`  ${toolCapable}/${checkable.length} candidates called the tool.`)
+
   const operational = overview.candidates.filter((c) => c.health === 'operational')
   console.log(`\nDone. ${operational.length}/${overview.candidates.length} candidates operational.`)
+  // Exit explicitly: imported Payload modules keep timers alive.
+  process.exit(0)
 }
 
 main().catch((error: unknown) => {

@@ -12,9 +12,11 @@ services:
     environment:
       # Inside the Compose network the database hostname is "db".
       DATABASE_URL: postgresql://${POSTGRES_USER:-leadership}:${POSTGRES_PASSWORD:-development-only}@db:5432/${POSTGRES_DB:-leadership}
-      APP_URL: http://localhost:3000
       # Git hooks are a host-side concern; never run them in containers.
       HUSKY: '0'
+      # APP_URL is not set here: it comes from .env, because the public origin
+      # (e.g. a Tailscale/Cloudflare hostname) drives Payload's serverURL and
+      # CSRF allowlist and must match how the app is actually reached.
     volumes:
       # Source bind mount for hot reloading.
       - .:/app

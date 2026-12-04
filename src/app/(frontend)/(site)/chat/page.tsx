@@ -13,7 +13,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 /**
- * Protected AI integration test view. Requires a session; shows a friendly
+ * Protected knowledge-aware AI chat. Requires a session; shows a friendly
  * notice when the AI subsystem is not configured instead of failing.
  */
 export default async function ChatPage() {

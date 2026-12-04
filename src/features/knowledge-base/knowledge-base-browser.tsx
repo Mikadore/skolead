@@ -12,15 +12,8 @@ import { articleContentTypes, type ArticleContentType } from '@/schemas/knowledg
 import { cn } from '@/lib/utils'
 
 import { ContentTypeIcon } from './components'
+import { normalize } from './search'
 import type { KnowledgeListItem, KnowledgeTopicSummary } from './queries'
-
-/** Lowercase without diacritics, so "prescas" finds "přesčas". */
-function normalize(value: string): string {
-  return value
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .toLowerCase()
-}
 
 export function KnowledgeBaseBrowser({
   topics,

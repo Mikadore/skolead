@@ -608,20 +608,80 @@ AI_MODEL=
 
 ### Providers and default attempt order
 
-| #   | Candidate ID        | Provider          | Default model           |
-| --- | ------------------- | ----------------- | ----------------------- |
-| 1   | `gemini-flash-lite` | Google Gemini     | `gemini-3.5-flash-lite` |
-| 2   | `gemini-flash`      | Google Gemini     | `gemini-flash-latest`   |
-| 3   | `groq-gpt-oss-120b` | Groq              | `openai/gpt-oss-120b`   |
-| 4   | `openrouter-free`   | OpenRouter        | `openrouter/free`       |
-| 5   | `openai-compatible` | OpenAI-compatible | `AI_MODEL` or `default` |
+| #   | Candidate ID                       | Provider          | Default model                            |
+| --- | ---------------------------------- | ----------------- | ---------------------------------------- |
+| 1   | `gemini-flash-lite`                | Google Gemini     | `gemini-3.5-flash-lite`                  |
+| 2   | `gemini-flash`                     | Google Gemini     | `gemini-flash-latest`                    |
+| 3   | `groq-gpt-oss-120b`                | Groq              | `openai/gpt-oss-120b`                    |
+| 4   | `openrouter-nemotron-3-ultra-free` | OpenRouter        | `nvidia/nemotron-3-ultra-550b-a55b:free` |
+| 5   | `openai-compatible`                | OpenAI-compatible | `AI_MODEL` or `default`                  |
 
-Setting `GEMINI_MODEL` replaces both Gemini candidates with a single one.
+Setting `GEMINI_MODEL` replaces both Gemini candidates with a single one, and
+`OPENROUTER_MODEL` replaces the free-model allowlist with a single custom
+candidate. Each allowlisted model is its own candidate with its own health
+state and admin ordering; keep only models that pass the real tool-call check
+in `pnpm ai:smoke` (the script prints which entries to remove — as of
+2026-12-04 `google/gemma-4-31b-it:free` failed it and was removed).
+
 Administrators can reorder, enable/disable and recheck candidates on the
 **AI status** card on the Payload admin dashboard (`/admin`); preferences
-persist in the `ai-routing` global and apply immediately. Health is probed
-with real inference at server startup and refreshed by actual requests, with
-a short cooldown after failures.
+persist in the `ai-routing` global and apply immediately. Stored preferences
+that reference removed candidate ids are skipped. Health is probed with real
+inference at server startup and refreshed by actual requests, with a short
+cooldown after failures.
+
+Every candidate also declares hand-maintained capabilities in
+`src/server/ai/registry.ts`: `contextWindow`, `maxRequestTokens` (the
+practical per-request cap, e.g. a free-tier tokens-per-minute limit — every
+tool step resends the context, so it applies per step) and `tools`. Requests
+can state requirements (`getAiModel({ requirements: { tools: true } })`) and
+are then routed only through candidates that meet them; `getModelLimits`
+returns the smallest limits among the candidates that can be tried so request
+budgets never overflow the candidate that actually answers. When no candidate
+qualifies for tools, features run without them.
+
+### The context API (`src/server/ai/context/`)
+
+Features describe what the model may know in a **context profile**, and
+`prepareContext` turns it into `streamText`/`generateText` options:
+
+```ts
+import { getAiModel } from '@/server/ai'
+import { prepareContext } from '@/server/ai/context/prepare'
+import { assistantChatProfile } from '@/features/assistant/profile'
+
+const prepared = await prepareContext(
+  assistantChatProfile(locale),
+  { user, locale }, // access scope for every source read
+  { messages }, // or { input: 'one-off prompt' } for structured generation
+)
+
+const result = streamText({
+  model: await getAiModel(prepared.tools ? { requirements: { tools: true } } : undefined),
+  system: prepared.instructions,
+  messages: prepared.messages,
+  ...prepared, // tools, stopWhen, prepareStep, maxOutputTokens
+})
+```
+
+`prepareContext` fills the token budget in order — pinned documents, source
+summaries, then automatic search results by priority — trims the oldest
+history while always keeping the latest user message, and delimits retrieved
+text as reference material so it can never act as instructions. When tools
+are available, the model can also call the two generic tools
+`searchKnowledge({ query, source? })` and `readDocument({ source, id, offset? })`,
+which share one per-request result budget; the last step always answers
+without tools.
+
+**Adding a source or profile** (no core changes needed):
+
+1. Implement `ContextSource` (`src/server/ai/context/types.ts`): `id`,
+   `description`, `search`, `get`, optional `summarize`. Enforce access with
+   `overrideAccess: false` and the requesting user.
+2. List the source in a `ContextProfile` with `auto`, `tools` and a
+   `priority` — see `src/features/assistant/profile.ts` for the chat
+   profile.
+3. Build the context with `prepareContext` in the feature's server code.
 
 ### Using AI in features
 
@@ -653,17 +713,23 @@ const { output } = await generateText({
 
 `getAiModel()` throws `AiNotConfiguredError` when AI is disabled or nothing
 is configured and `AiUnavailableError` when every provider fails. Verify your
-setup without starting the app with `pnpm ai:smoke`.
+setup without starting the app with `pnpm ai:smoke` (it also checks tool-call
+support per candidate).
 
 `POST /api/chat` remains the streaming chat endpoint: authentication, input
 validation, size limits and locale handling are unchanged, and it returns a
-clear 503 when AI is unavailable.
+clear 503 when AI is unavailable. The chat is knowledge-aware: it retrieves
+knowledge base articles automatically, can search and read them through
+tools, reports consulted sources and the answering model under each answer,
+and labels answers that used no sources as general knowledge.
 
 ## Known limitations and intentional omissions
 
 - No onboarding domain collections yet (missions, journeys, achievements…) — by design.
 - No public registration, password recovery, email verification, OAuth/MFA.
-- No conversation persistence, RAG, embeddings or agent orchestration.
+- No conversation persistence, agent orchestration, embeddings or vector search:
+  AI retrieval is purely lexical (title/keyword/question weights, diacritic
+  folding, prefix matching) and context is assembled per request, never stored.
 - Knowledge base image illustrations are bundled from the processed onboarding assets;
   raw videos and source files are not copied into the database.
 - The knowledge base has localized article keyword metadata and a simple lexical

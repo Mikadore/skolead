@@ -1,6 +1,8 @@
 import { z } from 'zod'
+import type { UIMessage } from 'ai'
 
 import { localeSchema } from '@/i18n/config'
+import { contextDocumentRefSchema } from '@/schemas/ai-context'
 
 /**
  * Contract for POST /api/chat. Text-only chat messages, deliberately
@@ -33,6 +35,24 @@ export const chatRequestSchema = z.object({
 
 export type ChatMessage = z.infer<typeof chatMessageSchema>
 export type ChatRequest = z.infer<typeof chatRequestSchema>
+
+/**
+ * Assistant message metadata streamed with the response: the sources included
+ * automatically (on `start`) and the model that answered each step (on
+ * `finish`). Both halves merge into one metadata object on the client.
+ */
+export const chatMessageMetadataSchema = z.object({
+  sources: z.array(contextDocumentRefSchema).max(10).optional(),
+  models: z
+    .array(z.object({ provider: z.string(), modelId: z.string() }))
+    .max(10)
+    .optional(),
+})
+
+export type ChatMessageMetadata = z.infer<typeof chatMessageMetadataSchema>
+
+/** The chat's UI message type: text parts plus the metadata above. */
+export type ChatUIMessage = UIMessage<ChatMessageMetadata>
 
 /**
  * Fits the client's chat history to the contract above. `useChat` history also
