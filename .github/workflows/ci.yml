@@ -60,7 +60,11 @@ jobs:
 
       - name: Production build
         run: |
+          cache_key="$(printf '%s' "$GITHUB_REF" | sha256sum | cut -c1-12)"
+          cache_volume="skolead-next-${cache_key}"
+          docker volume create "$cache_volume" >/dev/null
           docker run --rm \
+            --mount "type=volume,source=${cache_volume},target=/app/.next/cache" \
             -e DATABASE_URL=postgresql://ci:ci@127.0.0.1:5432/ci \
             -e PAYLOAD_SECRET=ci-placeholder-secret-0000000000000000000000 \
             leadership-journey:ci \
