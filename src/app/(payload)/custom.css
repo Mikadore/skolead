@@ -1,4 +1,7 @@
 /*
- * Custom styles for the Payload admin interface. Empty by default.
+ * Custom styles for the Payload admin interface.
  * See https://payloadcms.com/docs/admin/customization
  */
+html[data-theme] {
+  font-size: clamp(15px, calc(13px + 0.3125vw), 18px);
+}
