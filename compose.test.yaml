@@ -1,5 +1,10 @@
-# Test-only override loaded by tests/global-setup.ts. Do not include this file
-# in development or production Compose commands.
+# Test-only override: points the app at the OpenAI-compatible mock AI server
+# baked into the test-runner image. The ephemeral API and browser stack applies
+# compose.test-stack.yaml after this file; that final override builds the local
+# image and uses an in-memory DB.
+#
+# The mock is only reachable on the Compose network (and on
+# 127.0.0.1:8787 for host-native development); it never talks to the internet.
 services:
   app:
     build:

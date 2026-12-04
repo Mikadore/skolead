@@ -7,8 +7,3 @@ services:
         - type=gha,scope=skolead-api
       cache_to:
         - type=gha,scope=skolead-api,mode=max,ignore-error=true
-
-  init:
-    build:
-      cache_from:
-        - type=gha,scope=skolead-api

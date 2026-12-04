@@ -16,8 +16,8 @@ ENV NEXT_TELEMETRY_DISABLED=1 \
     npm_config_store_dir=/pnpm/store
 # Debian slim with reliable glibc for native dependencies (sharp, swc).
 RUN npm install -g "pnpm@${PNPM_VERSION}" --no-fund --no-audit \
-    && mkdir -p /app /pnpm/store \
-    && chown -R node:node /app /pnpm
+    && mkdir -p /app /ops /pnpm/store \
+    && chown -R node:node /app /ops /pnpm
 WORKDIR /app
 # Unprivileged user (uid 1000) so files generated in mounted volumes stay
 # writable from the host without root-owned artifacts in the repository.
@@ -93,6 +93,16 @@ WORKDIR /app
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
+# Keep Payload's migration and seed runtime beside the standalone app. The
+# dependency tree comes from the lockfile-only stage so source edits do not
+# reinstall packages.
+COPY --from=deps --chown=node:node /app/node_modules /ops/node_modules
+COPY --from=build --chown=node:node /app/package.json /ops/package.json
+COPY --from=build --chown=node:node /app/tsconfig.json /ops/tsconfig.json
+COPY --from=build --chown=node:node /app/src /ops/src
+# The build stage holds only app inputs (test edits must not invalidate the
+# production build layer), so the seed script comes from the init stage.
+COPY --from=init --chown=node:node /app/scripts /ops/scripts
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]

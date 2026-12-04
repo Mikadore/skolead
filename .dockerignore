@@ -5,6 +5,7 @@
 .husky
 .vscode
 .idea
+infra
 
 # Dependencies and build outputs (installed/built inside the image).
 node_modules

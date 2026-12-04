@@ -86,11 +86,21 @@ async function waitForApplication(): Promise<void> {
 export default async function startTestStack(): Promise<() => void> {
   const setupStartedAt = performance.now()
   profilePhase('remove previous stack', removeStack)
-  profilePhase('build images', () => compose('build', 'app', 'init'))
-  profilePhase('start database', () => compose('up', '-d', 'db'))
-  profilePhase('run migrations', () => compose('run', '--rm', 'init'))
+  // app and migrate share one local test-runner tag, so build it only once.
+  profilePhase('build images', () => compose('build', 'app'))
+  profilePhase('start database', () => compose('up', '-d', '--wait', 'db'))
+  profilePhase('run migrations', () => compose('run', '--rm', '--no-deps', 'migrate'))
   profilePhase('seed demo accounts', () =>
-    compose('run', '--rm', '-e', 'DEMO_ACCOUNTS_ENABLED=true', 'init', 'pnpm', 'db:seed'),
+    compose(
+      'run',
+      '--rm',
+      '--no-deps',
+      '-e',
+      'DEMO_ACCOUNTS_ENABLED=true',
+      'migrate',
+      'pnpm',
+      'db:seed',
+    ),
   )
   profilePhase('start application and test mock', () => compose('up', '-d', 'app'))
   await profileAsyncPhase('wait for application health', waitForApplication)
