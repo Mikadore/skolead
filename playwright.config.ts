@@ -1,7 +1,14 @@
 import { defineConfig, devices } from '@playwright/test'
 
-import { baseUrl } from './tests/api/support/env'
+import { baseUrl, hostStack, reserveAppPort } from './tests/api/support/env'
 
+/**
+ * Host-native mode binds the test application to a free port instead of 3100.
+ * Playwright evaluates this config before global setup runs, so the port is
+ * picked and recorded here (TEST_APP_PORT); global setup and the test workers
+ * then resolve the same port through tests/api/support/env.ts.
+ */
+const appUrl = hostStack ? `http://localhost:${await reserveAppPort()}` : baseUrl
 /**
  * Browser tests for developers, run locally - never in CI (no browser
  * installs there). tests/global-setup.ts starts a fresh ephemeral stack with
@@ -24,7 +31,7 @@ export default defineConfig({
   workers: 1,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: baseUrl,
+    baseURL: appUrl,
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },

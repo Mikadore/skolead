@@ -312,11 +312,13 @@ component, run `pnpm generate:importmap`.
     runs generated-artifact validation, `pnpm check` (which also covers the test
     sources), a production build, and the infra Ruff, mypy and pytest checks. No
     deployment secrets or database are required.
-  - **API tests** — runs `pnpm test:api`, which starts the ephemeral test stack
-    (see [Testing](#testing)). Browser tests never run in CI.
-  - **Publish and deploy** — only on `main`; publishes the runner image to GHCR
-    under the commit SHA, then deploys the published digest. Pull requests never
-    publish or deploy.
+  - **API tests** — run concurrently with the rest of the pipeline and never
+    gate publishing or deployment: `pnpm test:api` against the host-native
+    ephemeral test stack (see [Testing](#testing)). Browser tests never run in
+    CI.
+  - **Publish and deploy** — only on `main`, and as soon as the quality job
+    succeeds; publishes the runner image to GHCR under the commit SHA, then
+    deploys the published digest. Pull requests never publish or deploy.
 
 ## Testing
 
@@ -333,7 +335,8 @@ below; the application services and persistence layer are real.
 
 The tests never use the development (or any other existing) database. Every
 `pnpm test:api` and `pnpm test:browser` run starts its own stack in global
-setup (`tests/global-setup.ts`) and removes it afterwards:
+setup (`tests/global-setup.ts`) and removes it afterwards. The default stack
+mode runs fully in Docker:
 
 - a separate Compose project, `leadership-journey-test`
   (`compose.prod.yaml` + `compose.test.yaml` + `compose.test-stack.yaml`);
@@ -359,10 +362,40 @@ Next.js. It streams a fixed chat response, exists only in the ephemeral test
 image, and keeps chat tests from contacting an external AI provider. Production
 and development app images do not contain or start it.
 
+### Host-native test stack (opt-in)
+
+`TEST_HOST_STACK=1` runs the same suite without building the Docker app image,
+which is what CI does (see below). Next.js and the mock AI run directly on the
+host; Docker only provides a disposable PostgreSQL database:
+
+- the app is built with `pnpm build` and served by `next start` on a free
+  loopback port (recorded in `TEST_APP_PORT`; preset it to pin one), and the
+  mock AI from `tests/mock-ai/` runs on another free port wired to the app
+  through `AI_BASE_URL`. Random ports keep the tests clear of anything else
+  running on the machine - a foreign listener on the mock's default 8787
+  cannot answer the tests instead;
+- the database is the same in-memory PostgreSQL container as the Docker stack
+  (`leadership-journey-test` Compose project), published on the dedicated
+  loopback port 5433 by `compose.test-host.yaml`;
+- migrations and seeding run on the host (`pnpm db:migrate`, `pnpm db:seed`)
+  against that database. Its connection URL is always constructed from
+  `POSTGRES_*` and port 5433 - never from the development `DATABASE_URL` - so
+  the development database cannot be touched;
+- teardown stops the app and mock processes and removes the database container
+  and Compose project after the run (`TEST_KEEP_STACK=1` keeps everything
+  alive, as in CI). App and mock output is appended to
+  `test-results/stack-app.log` and `test-results/stack-mock.log` for
+  debugging.
+
+A crashed run can leave the host processes behind (they are not managed by
+Compose); kill them before the next run. The browser tests share the same
+global setup and can opt in the same way.
+
 ### Running the tests
 
 ```sh
 pnpm test:api            # all API tests (Vitest run mode)
+TEST_HOST_STACK=1 pnpm test:api   # same suite on the host-native stack
 pnpm test:api:watch      # watch mode (the stack is built once per session)
 pnpm profile:api         # time stack phases and list slowest API tests
 

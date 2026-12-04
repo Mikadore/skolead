@@ -1,0 +1,9 @@
+# Host-native test stack override (TEST_HOST_STACK=1, see tests/global-setup.ts).
+# Next.js and the mock AI run on the host; Docker provides only the disposable
+# in-memory database, published on a dedicated loopback port so it can never be
+# confused with a development database on 5432. The stack is a separate Compose
+# project (leadership-journey-test) and is removed after the run.
+services:
+  db:
+    ports:
+      - '127.0.0.1:5433:5432'
