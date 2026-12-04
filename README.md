@@ -11,9 +11,8 @@ and must be resolved as part of that work:
 # Leadership Journey — hackathon project
 
 A bilingual (English/Czech), gamified leadership onboarding platform. This repository
-currently contains the **application foundation**: a single Next.js modular monolith with
-Payload CMS, tRPC, PostgreSQL, Docker-based development and CI. The onboarding domain
-(content models, gamification) is built on top of this scaffold.
+contains a single Next.js modular monolith with Payload CMS, tRPC, PostgreSQL,
+Docker-based development and CI, plus a localized knowledge base.
 
 ## Architecture
 
@@ -243,9 +242,17 @@ handler and server action. The full rules are in
 ## Payload admin
 
 The admin interface lives at `/admin`, provided by Payload with the Czech and English
-admin UI languages enabled. Collections: `users` (identity + role). Add new
+admin UI languages enabled. Collections include `users` (identity + role), `media`,
+`knowledge-topics`, and `articles`. Add new
 collections under `src/collections/`, register them in `src/payload.config.ts`, then
-run `pnpm generate:all` and create a migration.
+run `pnpm generate:all` and create a migration. Knowledge base topics and articles
+are edited in `/admin`; select the content locale before editing localized fields.
+Upload images and videos under Media, then embed an image in an article body with
+Markdown such as `![team workshop](/content/workshop.webp)`. Select an uploaded video
+in the article's Overview video field. Uploads are limited to 100 MB. In production,
+uploads live in the Docker `media` volume and are not included in the PostgreSQL-only
+database backup. Keep videos below 100 MB: Cloudflare Tunnel plans below Business
+commonly cap request bodies there, and the largest local video is 96 MB.
 
 The dashboard shows an **AI status** card (`src/components/admin/ai-status-overview.tsx`)
 with provider health and routing controls (administrator only). The persisted
@@ -368,6 +375,10 @@ setup/teardown phases, and the slowest test files and individual tests. It uses
 the stack for inspection.
 
 ### Rules the tests follow
+
+We are time-constrained, so tests are a basic sanity check of the main path. Do not
+spend significant time on full coverage or keeping every test in the codebase passing;
+report verification failures honestly.
 
 - Tests that mutate anything, or could lock an account, create their own
   **disposable users** (`test-<uuid>@example.com`) through the admin session
@@ -497,7 +508,8 @@ The later read-only public demo account is not part of this deployment. It needs
 new role and corresponding server-side access rules before it can be exposed.
 
 The service worker and PWA installation require HTTPS (or localhost for testing).
-Persistent media storage can be added later without changing this deployment flow.
+Uploaded knowledge base media is stored in the persistent Docker `media` volume. The
+PostgreSQL backup does not include that volume; back up media separately if required.
 
 ## Internationalization
 
@@ -593,7 +605,8 @@ clear 503 when AI is unavailable.
 - No onboarding domain collections yet (missions, journeys, achievements…) — by design.
 - No public registration, password recovery, email verification, OAuth/MFA.
 - No conversation persistence, RAG, embeddings or agent orchestration.
-- No uploads/Media collection yet (add one plus `sharp` when needed).
+- Knowledge base media is uploaded directly; raw videos and source data are not seeded.
+- Markdown raw HTML, search, drafts, and sample knowledge base content are out of scope.
 - The service worker caches `/_next/static/` (hashed assets), `/icons/` and
   `/manifest.webmanifest` only; nothing authenticated.
 - Unauthorized users hitting `/admin` receive a server-side 307 redirect to

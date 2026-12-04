@@ -120,6 +120,13 @@
     "sampleHeading": "Sample section {number}",
     "sampleText": "This is placeholder text for checking how the page scrolls. A new leader spends the first weeks meeting the team, learning how decisions are made and agreeing on priorities with their manager. Small, regular habits — a weekly one-to-one, a short retrospective, a clear written plan — build trust faster than big announcements. Scroll down to hide the top bar on a phone, and scroll up to bring it back."
   },
+  "knowledgeBase": {
+    "title": "Knowledge base",
+    "empty": "No topics yet. Check back soon.",
+    "back": "Back to knowledge base",
+    "relatedLinks": "Related links",
+    "videoUnsupported": "Your browser cannot play this video."
+  },
   "placeholder": {
     "label": "Placeholder",
     "soon": "Soon",

@@ -120,6 +120,13 @@
     "sampleHeading": "Ukázková sekce {number}",
     "sampleText": "Toto je zástupný text pro vyzkoušení posouvání stránky. Nový lídr tráví první týdny seznamováním s týmem, poznáváním toho, jak se přijímají rozhodnutí, a domlouváním priorit se svým nadřízeným. Malé pravidelné návyky — týdenní schůzka jeden na jednoho, krátká retrospektiva, jasný písemný plán — budují důvěru rychleji než velká oznámení. Posuňte stránku dolů a horní lišta se na telefonu skryje, posuňte ji nahoru a lišta se vrátí."
   },
+  "knowledgeBase": {
+    "title": "Znalostní báze",
+    "empty": "Zatím tu nejsou žádná témata. Zkuste to později.",
+    "back": "Zpět na znalostní bázi",
+    "relatedLinks": "Související odkazy",
+    "videoUnsupported": "Váš prohlížeč neumí toto video přehrát."
+  },
   "placeholder": {
     "label": "Ukázka",
     "soon": "Brzy",
