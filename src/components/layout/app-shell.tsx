@@ -4,10 +4,9 @@ import { useEffect, useState } from 'react'
 import { useTranslations } from 'next-intl'
 import { Menu } from 'lucide-react'
 
-import { AppSidebar, type AppSidebarProps } from '@/components/layout/app-sidebar'
+import { AppSidebar, BrandLogo, type AppSidebarProps } from '@/components/layout/app-sidebar'
 import { Button } from '@/components/ui/button'
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
-import { APP_NAME } from '@/lib/site'
 import { cn } from '@/lib/utils'
 
 /** Ignore scroll jitter smaller than this many pixels. */
@@ -97,7 +96,7 @@ export function AppShell({
               <AppSidebar {...sidebarProps} onNavigate={() => setOpen(false)} />
             </SheetContent>
           </Sheet>
-          <span className="truncate font-semibold tracking-tight">{APP_NAME}</span>
+          <BrandLogo className="pr-1" />
         </header>
 
         <main className="flex-1">{children}</main>

@@ -100,6 +100,7 @@
     "nav": {
       "home": "Domů",
       "learn": "Učení",
+      "topicMap": "Mapa témat",
       "timeline": "Časová osa",
       "myTeam": "Můj tým",
       "knowledgeBase": "Znalostní báze",
@@ -118,10 +119,42 @@
   },
   "knowledgeBase": {
     "title": "Znalostní báze",
+    "heading": "Najděte cokoli",
+    "subtitle": "Jedno vyhledávání napříč lekcemi, dokumenty, prezentacemi, odkazy a nástroji.",
+    "items": "{count, plural, one {# položka} few {# položky} other {# položek}}",
     "empty": "Zatím tu nejsou žádná témata. Zkuste to později.",
+    "searchPlaceholder": "Hledat ve znalostní bázi",
+    "filterLabel": "Filtrovat podle typu",
+    "all": "Vše",
+    "types": {
+      "lesson": "Lekce",
+      "document": "Dokumenty",
+      "presentation": "Prezentace",
+      "link": "Odkazy",
+      "tool": "Nástroje"
+    },
+    "typeLabels": {
+      "lesson": "Lekce",
+      "document": "Dokument",
+      "presentation": "Prezentace",
+      "link": "Odkaz",
+      "tool": "Nástroj"
+    },
+    "browseByTopic": "Procházet podle témat",
+    "results": "{count, plural, one {# výsledek} few {# výsledky} other {# výsledků}}",
+    "noResults": "Hledání nic nenašlo. Zkuste jiné slovo nebo zrušte filtry.",
+    "clearFilters": "Zrušit filtry",
     "back": "Zpět na znalostní bázi",
     "relatedLinks": "Související odkazy",
-    "videoUnsupported": "Váš prohlížeč neumí toto video přehrát."
+    "keywords": "Klíčová slova",
+    "videoUnsupported": "Váš prohlížeč neumí toto video přehrát.",
+    "tools": {
+      "back": "Zpět na nástroje",
+      "open": "Otevřít nástroj",
+      "guide": "Přečíst návod",
+      "access": "Jak získat přístup",
+      "placeholderNote": "Interní nástroje, adresy a postupy přístupu jsou v této ukázce smyšlené."
+    }
   },
   "placeholder": {
     "label": "Ukázka",

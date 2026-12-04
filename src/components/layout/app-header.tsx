@@ -1,5 +1,6 @@
 import { headers } from 'next/headers'
 import { getTranslations } from 'next-intl/server'
+import Image from 'next/image'
 import Link from 'next/link'
 import { ShieldCheck, Sparkles } from 'lucide-react'
 
@@ -21,8 +22,14 @@ export async function AppHeader() {
     <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur supports-[backdrop-filter]:bg-background/70">
       <div className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
         <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight">
-          <span className="flex size-7 items-center justify-center rounded-md bg-primary text-sm text-primary-foreground">
-            LJ
+          <span className="flex size-8 items-center justify-center rounded-lg bg-sidebar px-1.5">
+            <Image
+              src="/brand/skolead-mark.png"
+              alt=""
+              width={256}
+              height={128}
+              className="w-full"
+            />
           </span>
           <span className="hidden sm:inline">{APP_NAME}</span>
         </Link>

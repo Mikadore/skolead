@@ -100,6 +100,7 @@
     "nav": {
       "home": "Home",
       "learn": "Learn",
+      "topicMap": "Topic map",
       "timeline": "Timeline",
       "myTeam": "My team",
       "knowledgeBase": "Knowledge base",
@@ -118,10 +119,42 @@
   },
   "knowledgeBase": {
     "title": "Knowledge base",
+    "heading": "Find anything",
+    "subtitle": "One search across lessons, documents, presentations, links and tools.",
+    "items": "{count, plural, one {# item} other {# items}}",
     "empty": "No topics yet. Check back soon.",
+    "searchPlaceholder": "Search the knowledge base",
+    "filterLabel": "Filter by type",
+    "all": "All",
+    "types": {
+      "lesson": "Lessons",
+      "document": "Documents",
+      "presentation": "Presentations",
+      "link": "Links",
+      "tool": "Tools"
+    },
+    "typeLabels": {
+      "lesson": "Lesson",
+      "document": "Document",
+      "presentation": "Presentation",
+      "link": "Link",
+      "tool": "Tool"
+    },
+    "browseByTopic": "Browse by topic",
+    "results": "{count, plural, one {# result} other {# results}}",
+    "noResults": "Nothing matches your search. Try another word or clear the filters.",
+    "clearFilters": "Clear filters",
     "back": "Back to knowledge base",
     "relatedLinks": "Related links",
-    "videoUnsupported": "Your browser cannot play this video."
+    "keywords": "Keywords",
+    "videoUnsupported": "Your browser cannot play this video.",
+    "tools": {
+      "back": "Back to tools",
+      "open": "Open tool",
+      "guide": "Read the guide",
+      "access": "How to get access",
+      "placeholderNote": "Internal tools, addresses and access steps are examples for this demo."
+    }
   },
   "placeholder": {
     "label": "Placeholder",

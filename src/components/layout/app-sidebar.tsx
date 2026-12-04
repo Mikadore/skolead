@@ -1,5 +1,6 @@
 'use client'
 
+import Image from 'next/image'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useTranslations } from 'next-intl'
@@ -8,6 +9,7 @@ import {
   Calendar,
   House,
   LogOut,
+  Network,
   PenLine,
   Search,
   Users,
@@ -22,10 +24,10 @@ import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import type { AuthenticatedUser } from '@/server/auth'
-import { APP_NAME } from '@/lib/site'
+import { BRAND_NAME } from '@/lib/site'
 import { cn } from '@/lib/utils'
 
-type NavKey = 'home' | 'learn' | 'timeline' | 'myTeam' | 'knowledgeBase'
+type NavKey = 'home' | 'learn' | 'topicMap' | 'timeline' | 'myTeam' | 'knowledgeBase'
 
 interface NavItem {
   key: NavKey
@@ -38,6 +40,7 @@ interface NavItem {
 const mainNav: NavItem[] = [
   { key: 'home', href: '/home', icon: House },
   { key: 'learn', href: '/learn', icon: BookOpen, soon: true },
+  { key: 'topicMap', href: '/topic-map', icon: Network, soon: true },
   { key: 'timeline', href: '/timeline', icon: Calendar, soon: true },
   { key: 'myTeam', href: '/team', icon: Users },
   { key: 'knowledgeBase', href: '/knowledge-base', icon: Search },
@@ -98,6 +101,30 @@ function SidebarLink({
   )
 }
 
+/** White ŠkoLead mark and wordmark; for dark (emerald) backgrounds only. */
+export function BrandLogo({ className }: { className?: string }) {
+  return (
+    <span className={cn('flex items-center gap-2', className)}>
+      <Image
+        src="/brand/skolead-mark.png"
+        alt=""
+        width={256}
+        height={128}
+        priority
+        className="h-5 w-auto"
+      />
+      <Image
+        src="/brand/skolead-wordmark.png"
+        alt={BRAND_NAME}
+        width={729}
+        height={120}
+        priority
+        className="h-[1.15rem] w-auto"
+      />
+    </span>
+  )
+}
+
 /**
  * Main navigation for signed-in learner pages: brand, navigation, onboarding
  * current user, language and sign-out. Shared by every page in the `(app)`
@@ -124,14 +151,9 @@ export function AppSidebar({ user, className, onNavigate }: AppSidebarProps) {
         IMPORTANT TODO: `(app)` pages have no link back to `/` and none to `/admin`.
         Accepted while pages and navigation are redone; see README "IMPORTANT TODO".
       */}
-      <Link href="/home" className="flex items-center gap-3 px-1" onClick={onNavigate}>
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sidebar-primary text-sidebar-primary-foreground">
-          <Zap aria-hidden className="size-5" />
-        </span>
-        <span className="flex flex-col leading-tight">
-          <span className="text-lg font-bold tracking-tight">{APP_NAME}</span>
-          <span className="text-xs text-sidebar-foreground/70">{t('tagline')}</span>
-        </span>
+      <Link href="/home" className="flex flex-col gap-2 px-1" onClick={onNavigate}>
+        <BrandLogo />
+        <span className="text-xs text-sidebar-foreground/70">{t('tagline')}</span>
       </Link>
 
       <nav aria-label={t('navLabel')} className="flex flex-col gap-1">
