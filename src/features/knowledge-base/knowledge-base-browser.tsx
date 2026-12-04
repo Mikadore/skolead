@@ -39,7 +39,7 @@ export function KnowledgeBaseBrowser({
     [topics],
   )
 
-  // Searchable text per article: title, summary, keywords, questions, topic, source.
+  // Searchable text per article: full Markdown body and all search metadata.
   const haystacks = useMemo(
     () =>
       new Map(
@@ -49,6 +49,7 @@ export function KnowledgeBaseBrowser({
             [
               article.title,
               article.summary,
+              article.searchText,
               article.source,
               topicTitles.get(article.topicId),
               ...article.keywords,

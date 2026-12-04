@@ -1,12 +1,98 @@
 {
-  "slug": "soft-skills",
+  "slug": "growth-and-culture",
   "order": 2,
-  "title": { "en": "Communication & soft skills", "cs": "Komunikace a měkké dovednosti" },
+  "title": {
+    "en": "Growth, culture and soft skills",
+    "cs": "Rozvoj, kultura a měkké dovednosti"
+  },
   "description": {
-    "en": "Feedback, one-to-ones and conflict: the everyday conversations that build trust.",
-    "cs": "Zpětná vazba, rozhovory jeden na jednoho a konflikty: každodenní rozhovory, které budují důvěru."
+    "en": "Feedback, one-to-ones, conflict, development and healthy team habits.",
+    "cs": "Zpětná vazba, individuální rozhovory, konflikty, rozvoj a zdravé týmové návyky."
   },
   "articles": [
+    {
+      "slug": "put-values-into-practice",
+      "title": {
+        "en": "Put values into practice",
+        "cs": "Proměňte hodnoty v každodenní jednání"
+      },
+      "summary": {
+        "en": "Translate broad values into small, visible choices in everyday work.",
+        "cs": "Převeďte obecné hodnoty do drobných a viditelných rozhodnutí v každodenní práci."
+      },
+      "links": [],
+      "keywords": {
+        "en": ["put", "values", "into", "practice", "growth", "culture", "translate", "broad"],
+        "cs": [
+          "proměňte",
+          "hodnoty",
+          "každodenní",
+          "jednání",
+          "rozvoj",
+          "kultura",
+          "převeďte",
+          "obecné"
+        ]
+      },
+      "contentType": "lesson",
+      "source": "Knowledge base",
+      "order": 1
+    },
+    {
+      "slug": "make-a-development-plan",
+      "title": {
+        "en": "Make a practical development plan",
+        "cs": "Vytvořte praktický plán rozvoje"
+      },
+      "summary": {
+        "en": "Choose one useful capability, a real work opportunity, and a date to review progress.",
+        "cs": "Vyberte jednu užitečnou kompetenci, konkrétní příležitost v práci a termín vyhodnocení."
+      },
+      "links": [],
+      "keywords": {
+        "en": ["make", "practical", "development", "plan", "growth", "culture", "choose", "one"],
+        "cs": ["vytvořte", "praktický", "plán", "rozvoje", "rozvoj", "kultura", "vyberte", "jednu"]
+      },
+      "contentType": "lesson",
+      "source": "Knowledge base",
+      "order": 2
+    },
+    {
+      "slug": "hold-useful-progress-check-ins",
+      "title": {
+        "en": "Hold useful progress check-ins",
+        "cs": "Veďte užitečné průběžné rozhovory"
+      },
+      "summary": {
+        "en": "Keep performance conversations regular, two-way, and focused on expectations and support.",
+        "cs": "Veďte rozhovory o výkonu pravidelně, obousměrně a se zaměřením na očekávání a podporu."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "CIPD: performance management",
+            "cs": "CIPD: řízení pracovního výkonu"
+          },
+          "url": "https://www.cipd.org/en/knowledge/factsheets/performance-factsheet"
+        }
+      ],
+      "keywords": {
+        "en": ["hold", "useful", "progress", "check", "ins", "growth", "culture", "keep"],
+        "cs": [
+          "veďte",
+          "užitečné",
+          "průběžné",
+          "rozhovory",
+          "rozvoj",
+          "kultura",
+          "výkonu",
+          "pravidelně"
+        ]
+      },
+      "contentType": "lesson",
+      "source": "Knowledge base",
+      "order": 3
+    },
     {
       "slug": "giving-feedback-sbi",
       "title": {
@@ -55,7 +141,8 @@
           },
           "url": "https://www.ccl.org/wp-content/uploads/2017/03/Feedback-that-works-Flyer_A4-Final-v4.pdf"
         }
-      ]
+      ],
+      "order": 4
     },
     {
       "slug": "effective-one-on-ones",
@@ -80,7 +167,8 @@
           "How do I structure a 1:1 meeting?"
         ],
         "cs": ["Jak často mít schůzky 1:1?", "Na co se ptát na schůzce 1:1?"]
-      }
+      },
+      "order": 5
     },
     {
       "slug": "handling-team-conflict",
@@ -112,7 +200,9 @@
           "What are the conflict handling styles?"
         ],
         "cs": ["Dva lidé v týmu spolu nevycházejí – co dělat?", "Kdy zasáhnout do konfliktu?"]
-      }
+      },
+      "order": 6
     }
-  ]
+  ],
+  "legacyTitle": "Growth and culture"
 }

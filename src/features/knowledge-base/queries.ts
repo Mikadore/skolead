@@ -9,6 +9,7 @@ export interface KnowledgeListItem {
   href: string
   title: string
   summary: string | null
+  searchText: string
   contentType: ArticleContentType
   source: string | null
   topicId: number
@@ -54,6 +55,7 @@ export async function listKnowledgeBase(locale: Locale, user: User) {
         slug: true,
         title: true,
         summary: true,
+        body: true,
         contentType: true,
         source: true,
         topic: true,
@@ -79,6 +81,7 @@ export async function listKnowledgeBase(locale: Locale, user: User) {
       href: articleHref(article),
       title: article.title,
       summary: article.summary ?? null,
+      searchText: article.body,
       contentType: article.contentType,
       source: article.source ?? null,
       topicId: typeof article.topic === 'object' ? article.topic.id : article.topic,
@@ -134,7 +137,7 @@ export async function getKnowledgeContext(query: string, locale: Locale, user: U
     .map((article) => {
       const keywords = Array.isArray(article.keywords) ? article.keywords.join(' ') : ''
       const searchable =
-        `${article.title} ${article.summary ?? ''} ${keywords} ${article.body}`.toLocaleLowerCase(
+        `${article.title} ${article.summary ?? ''} ${keywords} ${(article.questions ?? []).join(' ')} ${article.body}`.toLocaleLowerCase(
           locale,
         )
       const score = terms.reduce((total, term) => total + (searchable.includes(term) ? 1 : 0), 0)
@@ -155,5 +158,10 @@ export async function getToolsOverview(locale: Locale, user: User) {
   const { topics, articles } = await listKnowledgeBase(locale, user)
   const topic = topics.find((candidate) => candidate.slug === TOOLS_TOPIC_SLUG)
   if (!topic) return null
-  return { topic, tools: articles.filter((article) => article.topicId === topic.id) }
+  return {
+    topic,
+    tools: articles.filter(
+      (article) => article.topicId === topic.id && article.contentType === 'tool',
+    ),
+  }
 }

@@ -41,6 +41,7 @@ const articleManifestSchema = z.object({
 
 const topicManifestSchema = z.object({
   slug: slugSchema,
+  legacyTitle: z.string().optional(),
   order: z.number().int(),
   title: localizedText,
   description: localizedText.optional(),
@@ -146,8 +147,28 @@ async function upsertTopic(
     limit: 1,
     overrideAccess: true,
   })
-  const found = existing.docs[0]
-  if (found && !refresh) return found.id
+  const byTitle = existing.docs[0]
+    ? undefined
+    : await payload.find({
+        collection: 'knowledge-topics',
+        locale: 'en',
+        where: { title: { equals: topic.legacyTitle ?? topic.title.en } },
+        limit: 1,
+        overrideAccess: true,
+      })
+  const found = existing.docs[0] ?? byTitle?.docs[0]
+  if (found && !refresh) {
+    if (!found.slug) {
+      await payload.update({
+        collection: 'knowledge-topics',
+        id: found.id,
+        data: { slug: topic.slug },
+        locale: 'en',
+        overrideAccess: true,
+      })
+    }
+    return found.id
+  }
 
   const data = (locale: Locale) => ({
     slug: topic.slug,
@@ -201,8 +222,16 @@ async function upsertArticle(
     limit: 1,
     overrideAccess: true,
   })
-  const found = existing.docs[0]
-  if (found && !refresh) return
+  const byTitle = existing.docs[0]
+    ? undefined
+    : await payload.find({
+        collection: 'articles',
+        locale: 'en',
+        where: { title: { equals: article.title.en } },
+        limit: 1,
+        overrideAccess: true,
+      })
+  const found = existing.docs[0] ?? byTitle?.docs[0]
 
   const video = article.video
     ? await ensureMedia(article.video, pick(article.title, 'en') ?? article.slug)
@@ -233,6 +262,29 @@ async function upsertArticle(
         url: link.url,
       })),
     }
+  }
+
+  if (found && !refresh) {
+    for (const locale of ['en', 'cs'] as const) {
+      const localized = await data(locale)
+      await payload.update({
+        collection: 'articles',
+        id: found.id,
+        data: {
+          slug: article.slug,
+          contentType: article.contentType,
+          source: article.source,
+          ...(found.keywords?.length ? {} : { keywords: localized.keywords }),
+          ...(article.questions ? { questions: localized.questions } : {}),
+          ...(article.tool ? { tool: localized.tool } : {}),
+          ...(video ? { video: video.id } : {}),
+        },
+        locale,
+        overrideAccess: true,
+      })
+    }
+    log(`[seed] updated metadata for article ${article.slug}`)
+    return
   }
 
   const english = await data('en')

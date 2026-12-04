@@ -22,7 +22,7 @@ media/<file>                     images and videos used by the articles
   `/knowledge-base/tools`; its articles use `"contentType": "tool"` and a
   `tool` block with the launch URL and access instructions.
 
-The seed only creates missing topics and articles (matched by slug). After
+The seed creates missing topics and articles (matched by slug), and backfills new metadata on existing seeded records without overwriting edited article bodies. After
 editing these files, run `pnpm db:seed --refresh-knowledge-base` to overwrite
 the seeded records (admin edits to them are lost).
 Media are matched by file name and never re-uploaded: give a changed image a

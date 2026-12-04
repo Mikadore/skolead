@@ -23,11 +23,11 @@ export default async function KnowledgeBasePage() {
         subtitle={t('subtitle')}
       />
       <div className="mx-auto w-full max-w-5xl px-4 py-8 sm:px-8 lg:px-12">
-      {topics.length === 0 ? (
+        {topics.length === 0 ? (
           <p className="text-muted-foreground">{t('empty')}</p>
-      ) : (
+        ) : (
           <KnowledgeBaseBrowser topics={topics} articles={articles} />
-      )}
+        )}
       </div>
     </div>
   )

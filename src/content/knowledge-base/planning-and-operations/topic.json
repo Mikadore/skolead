@@ -1,12 +1,107 @@
 {
-  "slug": "planning",
+  "slug": "planning-and-operations",
   "order": 3,
-  "title": { "en": "Planning & work allocation", "cs": "Plánování a rozdělování práce" },
+  "title": {
+    "en": "Planning, work allocation and team operations",
+    "cs": "Plánování, rozdělení práce a chod týmu"
+  },
   "description": {
-    "en": "Priorities, delegation, shift capacity and goals: getting the right work done by the right people.",
-    "cs": "Priority, delegování, kapacita směn a cíle: aby správnou práci dělali správní lidé."
+    "en": "Prioritisation, capacity, delegation, leave and practical team routines.",
+    "cs": "Priority, kapacita, delegování, dovolená a praktické týmové postupy."
   },
   "articles": [
+    {
+      "slug": "plan-leave-fairly",
+      "title": {
+        "en": "Plan leave fairly",
+        "cs": "Plánujte dovolenou spravedlivě"
+      },
+      "summary": {
+        "en": "Balance team coverage with employee preferences and confirm the applicable local rules.",
+        "cs": "Vyvažte zajištění provozu a přání zaměstnanců a ověřte platná místní pravidla."
+      },
+      "links": [
+        {
+          "label": {
+            "en": "Czech State Labour Inspection Office: annual leave",
+            "cs": "Státní úřad inspekce práce: dovolená"
+          },
+          "url": "https://suip.gov.cz/web/en/a3b-en-minimalni-delka-dovolene-za-kalendarni-rok-nebo-jeji-pomerna-cast"
+        }
+      ],
+      "keywords": {
+        "en": ["plan", "leave", "fairly", "planning", "team", "operations", "balance", "coverage"],
+        "cs": [
+          "plánujte",
+          "dovolenou",
+          "spravedlivě",
+          "plánování",
+          "chod",
+          "týmu",
+          "vyvažte",
+          "zajištění"
+        ]
+      },
+      "contentType": "lesson",
+      "source": "Knowledge base",
+      "order": 1
+    },
+    {
+      "slug": "prepare-for-a-team-shutdown",
+      "title": {
+        "en": "Prepare for a team shutdown",
+        "cs": "Připravte tým na hromadnou dovolenou"
+      },
+      "summary": {
+        "en": "Use a short readiness check for handovers, safety, coverage, and the first day back.",
+        "cs": "Použijte krátkou kontrolu předání práce, bezpečnosti, pohotovosti a prvního dne po návratu."
+      },
+      "links": [],
+      "keywords": {
+        "en": [
+          "prepare",
+          "team",
+          "shutdown",
+          "planning",
+          "operations",
+          "short",
+          "readiness",
+          "check"
+        ],
+        "cs": [
+          "připravte",
+          "tým",
+          "hromadnou",
+          "dovolenou",
+          "plánování",
+          "chod",
+          "týmu",
+          "použijte"
+        ]
+      },
+      "contentType": "lesson",
+      "source": "Knowledge base",
+      "order": 2
+    },
+    {
+      "slug": "run-a-workshop-with-follow-through",
+      "title": {
+        "en": "Run a workshop with follow-through",
+        "cs": "Veďte workshop s návaznými kroky"
+      },
+      "summary": {
+        "en": "Start with a clear outcome, protect discussion time, and assign owners to the decisions.",
+        "cs": "Začněte jasným výsledkem, nechte prostor pro diskusi a určete vlastníky dohodnutých kroků."
+      },
+      "links": [],
+      "keywords": {
+        "en": ["run", "workshop", "follow", "through", "planning", "team", "operations", "start"],
+        "cs": ["veďte", "workshop", "návaznými", "kroky", "plánování", "chod", "týmu", "začněte"]
+      },
+      "contentType": "lesson",
+      "source": "Knowledge base",
+      "order": 3
+    },
     {
       "slug": "prioritising-with-eisenhower",
       "title": {
@@ -43,7 +138,8 @@
           "What is the Eisenhower matrix?"
         ],
         "cs": ["Jak se rozhodnout, co dělat jako první?", "Mám příliš úkolů – co vynechat?"]
-      }
+      },
+      "order": 4
     },
     {
       "slug": "delegation-and-raci",
@@ -76,7 +172,8 @@
           "Who is accountable when several people work on a task?"
         ],
         "cs": ["Jak správně delegovat úkol?", "Co znamená RACI?"]
-      }
+      },
+      "order": 5
     },
     {
       "slug": "shift-and-capacity-planning",
@@ -121,10 +218,14 @@
       },
       "links": [
         {
-          "label": { "en": "Microsoft Planner", "cs": "Microsoft Planner" },
+          "label": {
+            "en": "Microsoft Planner",
+            "cs": "Microsoft Planner"
+          },
           "url": "/knowledge-base/microsoft-planner"
         }
-      ]
+      ],
+      "order": 6
     },
     {
       "slug": "smart-goals",
@@ -157,7 +258,9 @@
           "How many goals should a team member have?"
         ],
         "cs": ["Jak napsat dobrý cíl pro zaměstnance?", "Co znamená SMART?"]
-      }
+      },
+      "order": 7
     }
-  ]
+  ],
+  "legacyTitle": "Planning and team operations"
 }

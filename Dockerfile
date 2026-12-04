@@ -54,7 +54,7 @@ FROM deps AS init
 ENV NODE_ENV=production
 COPY --chown=node:node tsconfig.json ./tsconfig.json
 COPY --chown=node:node src ./src
-COPY --chown=node:node scripts/seed.ts scripts/seed-knowledge-base.ts ./scripts/
+COPY --chown=node:node scripts/seed.ts ./scripts/
 
 # ------------------------------------------------------------------------------
 # build: production compilation; must not require real secrets or a database
