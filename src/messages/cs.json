@@ -128,5 +128,45 @@
     "soon": "Brzy",
     "soonHint": "Tato stránka zatím není hotová",
     "notice": "Zástupná stránka: vše označené „Ukázka“ je ukázkový obsah nebo ukázková data a odkazy označené „Brzy“ vedou na stránky, které zatím nejsou hotové."
+  },
+  "team": {
+    "eyebrow": "Můj tým · {count, plural, one {# člověk} few {# lidé} other {# lidí}}",
+    "title": "Můj tým",
+    "subtitle": "Mějte přehled o tom, koho vedete, a rychle najděte kohokoli z týmu.",
+    "searchPlaceholder": "Hledat podle jména, role nebo štítku",
+    "results": "{count, plural, one {Nalezen # člověk} few {Nalezeni # lidé} other {Nalezeno # lidí}}",
+    "noResults": "Hledání neodpovídá nikdo z týmu.",
+    "roles": {
+      "shiftSupervisor": "Mistr směny",
+      "qualityInspector": "Kontrolorka kvality",
+      "maintenanceTechnician": "Technik údržby",
+      "logisticsCoordinator": "Koordinátorka logistiky",
+      "lineOperator": "Operátor linky",
+      "productionPlanner": "Plánovačka výroby"
+    },
+    "tags": {
+      "lineA": "Linka A",
+      "lineB": "Linka B",
+      "nightShift": "Noční směna",
+      "onCall": "Pohotovost",
+      "quality": "Kvalita",
+      "logistics": "Logistika",
+      "planning": "Plánování"
+    },
+    "add": {
+      "button": "Přidat člena",
+      "title": "Přidat člena týmu",
+      "temporary": "Dočasné: přidaní členové zůstanou jen do obnovení stránky.",
+      "name": "Celé jméno",
+      "role": "Role",
+      "tags": "Štítky",
+      "cancel": "Zrušit",
+      "submit": "Přidat člena",
+      "added": "{name} byl(a) přidán(a) do týmu.",
+      "errors": {
+        "nameRequired": "Zadejte jméno.",
+        "nameTooLong": "Použijte nejvýše 80 znaků."
+      }
+    }
   }
 }
